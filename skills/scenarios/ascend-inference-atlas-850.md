@@ -4,7 +4,7 @@
 built from Atlas 850 or 850E compute nodes.** It covers:
 
 - the native-UB bus plane inside a SuperPoD;
-- the RoCE or UBoE parameter plane between SuperPoDs;
+- the UBoE parameter plane between SuperPoDs;
 - the business, storage and management planes.
 
 Huawei's networking guide [1] is the source, and it is an HLD reference for the LLD to be
@@ -17,8 +17,7 @@ Deployment Guide for the Ascend Scenario > Parameter Plane Network Configuration
 
 1. [unifiedbus.md](../techniques/unifiedbus.md): what UB and UBoE are, the UBoE
    encapsulation, and how it compares with RoCEv2.
-2. [roce.md](../techniques/roce.md): the RoCE parameter-plane option and lossless
-   Ethernet.
+2. [roce.md](../techniques/roce.md): lossless Ethernet, the storage plane's transport.
 3. [spine-leaf-clos.md](../techniques/spine-leaf-clos.md): the non-blocking leaf-spine
    rules the parameter and storage planes follow, and the rail and plane vocabulary.
    [multipath-load-balancing.md](../techniques/multipath-load-balancing.md): the
@@ -58,7 +57,7 @@ non-blocking [1]. The bus plane never leaves its SuperPoD.
 Figure 1 draws the 32-card build: each SuperPoD has one LingQu 550 Box C as its L1 bus
 switch (see the sizing table below).
 
-**Node to UB mapping [1]:**
+### Node to UB mapping [1]
 
 - **Drawers and ports:** a node has two NPU drawers, A1 (NPUs 1–4) and A2 (NPUs 5–8).
   Each drawer has 16 UB ports, and each pair of NPUs shares 8 of them.
@@ -69,7 +68,9 @@ switch (see the sizing table below).
 - **Port mapping:** NPUs 1/2 use drawer ports 9–16 and NPUs 3/4 use ports 1–8. A2
   follows the same pattern.
 
-**UB links per NPU.** Figures 4-18 and 4-20 show 18 UB links per NPU, split across its
+### UB links per NPU
+
+Figures 4-18 and 4-20 show 18 UB links per NPU, split across its
 two dies [1]:
 
 | Die | Link | Count | Bandwidth |
@@ -77,30 +78,18 @@ two dies [1]:
 | Die1 | Mesh to the other NPUs in the node ("8P Mesh") | 7 | 2.8 Tbit/s (assumed) |
 | Die1 | Host-to-device, to the CPU ("H2D 2口UB") | 2 | 0.8 Tbit/s (assumed) |
 | Die0 | Bus plane, out of the chassis ("8口UB 出框") | 8 | 3.2 Tbit/s (400G each, documented) |
-| Die0 | To the parameter-plane NIC or UBoE module ("1口UB") | 1 | 0.4 Tbit/s (assumed) |
+| Die0 | To the parameter-plane NIC or UBoE module ("1口UB") | 1 | 0.4 Tbit/s (one 400G parameter port per NPU, Table 3-2) |
 
 - **Documented:** only the bus-plane speed. Each 800G OSFP is shared by two NPUs at 400G
   each [1], which is why the LingQu bus switches use 800G ports.
 - **Assumed:** every UB link runs at the same 400G, about 7.2 Tbit/s per NPU in total.
-  - The single NIC link fits this: 8 NPUs with one 400G link each match the node's
-    8 × 400G parameter-plane ports [1].
+  - The single module link fits this: 8 NPUs with one 400G link each match the node's
+    8 × 400G parameter-plane ports, one per NPU (Table 3-2) [1].
   - The 7 mesh links follow from a full mesh of 8 NPUs. The figure draws the mesh but
     doesn't print the number.
   - The guide gives no speed for the mesh or H2D links.
-- **Concurrent use of link classes:**
-  - The bus-plane links and the NIC link are separate physical UB links [1], so the
-    hardware can carry traffic on both at once.
-  - Whether a job does so is up to HCCL, Huawei's collective communication library. HCCL
-    picks its inter-server algorithm adaptively. One option, **Pipeline**, uses
-    intra-server and inter-server links concurrently and suits large transfers with
-    several cards per server [2].
-  - That guide describes servers in general and predates the Atlas 850/UB generation. It
-    doesn't map its link classes onto the bus and parameter planes.
-  - With uniform 400G links, the parameter plane adds at most 0.4 Tbit/s to an NPU's
-    3.2 Tbit/s of bus-plane bandwidth. Its value is reaching outside the SuperPoD, not
-    extra bandwidth inside it.
 
-**Sizing by SuperPoD size [1]:**
+### Sizing by SuperPoD size [1]
 
 | Cards (nodes) | Tiers | L1 switches | L2 switches | Dual-planes cabled |
 |---|---|---|---|---|
@@ -111,7 +100,7 @@ two dies [1]:
 | 384 (48) | L1 + L2 | 192 × Box B | 16 × Box C (4 bus cabinets) | 4 of 4 |
 | 768 (96) | L1 + L2 | 384 × Box B | 32 × Box C (8 bus cabinets) | 4 of 4 |
 
-**Two-tier cabling rules [1]:**
+### Two-tier cabling rules [1]
 
 - **One L1 per dual-plane:** each node's dual-plane goes to its own L1 Box B, so each node
   uses a group of 4 L1 switches.
@@ -126,7 +115,7 @@ two dies [1]:
   - through the TwinPort halves at 768 cards. Groups 1–48 put TwinPort-1 on cabinets 1–4
     and TwinPort-2 on cabinets 5–8; groups 49–96 do the reverse (Tables 4-4/4-5).
 
-**Design judgment:**
+### Design judgment
 
 - **32 and 64 cards leave dual-plane 7/8 uncabled.** These sizes have 3/4 of the bus
   bandwidth of the 96-card build. Point this out if a customer compares per-card bus
@@ -135,144 +124,149 @@ two dies [1]:
   4 Box B per node plus the L2 cabinets. The 96-card single-tier build is the last one
   without that cost.
 
-## Parameter plane (RoCE or UBoE)
+## Parameter plane (UBoE)
 
-The parameter plane carries collective communication and data exchange between
-SuperPoDs. It stays separate from the other planes so that other traffic can't congest
-it. It is leaf-spine at 1:1 with two planes: one tier for small clusters, two tiers for
-medium and large ones [1].
+The plane carries collective communication and data exchange between SuperPoDs. It stays
+separate from the other planes so that other traffic can't congest it. It is leaf-spine at
+1:1 with two planes: one tier for small clusters, two tiers for medium and large ones [1].
 
-Every node has 8 × 400G ports. The NIC module decides how the NPUs map onto them [1]:
+### Rail, plane and the stack model [1]
 
-| | UB EXP module (RoCE, 1825 NIC) | UBoE pass-through module |
-|---|---|---|
-| NPU mapping | 2 NPUs per NIC; each NIC has 2 × 400GE ports | 1 NPU per UBoE module; 2 × 400GE ports bonded per NPU |
-| Two planes per NPU | Only when the NIC's two ports are bonded (semi-offloaded LACP; the NIC fails over to the surviving port at half bandwidth). Without the bond each NPU gets one port, giving one plane. | Always (bonded) |
-| Rail options | Combined rail (合轨), dual-homed (single rail, 2 planes), 2-rail 2-plane, 8-rail single-plane | Combined rail, dual-homed, 2-rail 2-plane, 4-rail 2-plane |
-| Max scale (two-tier box) | 16K on XH9230 spines; the worked example is 16,128 with plane-escape links | 32K on XH9330 spines; the worked example is 32,256 with plane-escape links |
-
-**Vocabulary [1]:**
-
-- A **rail** is how many switches one node connects to.
-- A **plane** is how many switches one NPU connects to.
+- A **rail** is how many switches one node connects to; a **plane** is how many switches
+  one NPU connects to.
 - **Dual-homed** means every NPU reaches 2 leaves, and each leaf sees all 8 NPUs of the
-  node. The guide recommends dual-homing for two-tier designs. Adjacent 400GE ports land
-  on two leaves as single-fibre links (M-LAG Lite).
+  node. The guide recommends it for two-tier designs.
+- **The split is structural in the communication stack, not only in the cabling.** The
+  operator layer decides whether a level is the parameter plane from that level's link
+  protocol — the top level is flagged as UBoE when its links are UBoE [7]. Underneath,
+  every peer link carries a protocol and a network layer, with RoCE, UBoE, UB_RTP and UB_TP
+  classified as **inter-SuperPoD** and intra-SuperPoD links as UB (UB_CTP, UB_MEM) [8]. On
+  the Atlas 850 topologies the in-node mesh is layer 0 and the UB CLOS — this bus plane —
+  is layer 1; the 350L board's own topology file ships those two mixed in layer 0 and the
+  stack separates them at load, which matters if anyone reads the file instead of the
+  runtime graph [8].
 
-**Switch counts [1].** Leaves are XH9230 (128 × 400GE) with 64 ports down and 64 up.
+### Ports, mapping and host settings [1]
 
-| Module | Cards | Spines | Leaves |
-|---|---|---|---|
-| RoCE | 128 | — (1 leaf, single tier) | 1 |
-| RoCE | 2K / 4K / 8K | 16 / 32 / 64 × XH9230 | 32 / 64 / 128 |
-| RoCE | 16,128 | 128 × XH9230 (2 planes × 64) | 252 used (256 listed) |
-| UBoE | 128 | — (single tier) | 1 |
-| UBoE | 8K | 64 × XH9230 (Table 4-9), or 32 × XH9330 in the TwinPort example (Table 4-12) | 128 |
-| UBoE | 16K | 64 × XH9330 (128 × 800G, TwinPort to 256 leaf links) | 256 |
-| UBoE | 32,256 | 128 × XH9330 (2 planes × 64) | 504 used (512 listed) |
+A compute node has 8 × 400G QSFP parameter ports, four per NPU drawer, and Table 3-2 maps
+**one port per NPU** — two NPUs per FLEX IO card, two ports per card.
 
-**Escape-link variants [1]:**
+- **NPU mapping:** one NPU per UBoE pass-through module. The guide describes the module
+  bonding two QSFP port groups so an NPU spreads load over both and reaches two leaves;
+  against Table 3-2's one port per NPU, two planes therefore come out of a single 400G port
+  (two 200G halves) rather than two 400G links. Settle the module's port schedule in the
+  LLD before the cabling table is frozen.
+- **Rail options:** combined rail (合轨), dual-homed (single rail, two planes), 2-rail
+  2-plane, 4-rail 2-plane.
+- **Lossless class:** PFC on priority 4, with UBoE mapping DSCP 33 to priority 4. Match the
+  switches' PFC/ECN queue and DSCP classification to this (see
+  [qos.md](../techniques/qos.md)).
+- **MTU:** 9000 on the ports, bonds and logical interfaces.
+- **IP addressing:** one IP per NPU bond. The example alternates two subnets between odd
+  and even NPUs under each leaf group, with the leaf as gateway and also as the
+  network-detection target. Dual ARP sending then turns on automatically.
+- **Bond resilience:** when an optical module or fibre in the bond fails, the NIC
+  automatically re-selects the path inside the bond, so the two planes survive one member
+  going down [1].
+- **Persistence:** runtime `ip`/`sysctl` settings are lost on reboot. The guide persists
+  them with NetworkManager dispatcher hooks, and in containerised deployments the
+  scheduler must not mark the NPU interfaces as unmanaged.
 
-- Each spine gives up 2 downlinks to connect to the same-numbered spine in the other
-  plane. These links carry traffic only when a bond's far end fails, so they are idle in
-  normal running.
-- If both endpoints and switches can detect remote faults, the escape links can be
-  dropped. The design then reaches 16,384 (RoCE) or 32,768 (UBoE).
+### Scale, switches and cabling [1]
 
-**In Figure 1:** UBoE, dual-homed (single rail, two planes). It is the only plane for
-traffic between the two SuperPoDs.
+- **Leaf count from card count:** 64 NPU ports per leaf, so 128 leaves at 8K and 256 at
+  16K. Leaves are XH9230 (128 × 400GE) with 64 ports down and 64 up.
+- **Spine layer:** XH9230 400G at 8K, or XH9330 800G with TwinPort from 8K up; 64 × XH9330
+  at 16K and 128 × XH9330 (two planes of 64) at 32K, which is the 32,256-card worked
+  example.
+- **Escape links:** each spine gives up 2 downlinks to the same-numbered spine in the other
+  plane; they carry traffic only when a bond's far end fails, so they are idle in normal
+  running. If both endpoints and switches can detect remote faults they can be dropped, and
+  the design reaches 32,768 cards.
+- **Node optics:** the compute-side parameter interfaces use QSFP112-400G-SR4 modules [1].
+- **Spine split optics:** the XH9330-128EO spine has 128 × 800GE OSFP800 ports and the
+  XH9230-128DQ leaf 128 × 400GE QSFP112. Splitting one 800G spine port to two 400G leaves
+  is documented with OSFP-800G-DR8 on the spine and QSFP112-400G-DR4 on the leaf, over a
+  16-core to 2 × 12-core MPO/APC single-mode jumper [3]; the guide calls this "800G
+  TwinPort" and doesn't name the optics [1].
+- **Non-blocking:** each leaf's uplink bandwidth must be at least its downlink bandwidth,
+  and each leaf needs the same number of links to every spine [1]. Per-packet spraying adds
+  the uniform-speed and full-uplink requirement (see
+  [cloudfabric.md](../vendor-matrix/huawei/cloudfabric.md#ai-digital-map-and-nslb)).
 
-- **Dual-homing:** each NPU's two 400GE ports form a bond and land on the two leaves of
-  one group (plane 1 and plane 2), so each leaf sees every NPU of every node in the
-  group [1].
-- **Leaf groups:** the figure follows the guide's UBoE configuration example: two
+| Cards | Spines | Leaves |
+|---|---|---|
+| 128 | — (single tier) | 1 |
+| 8K | 64 × XH9230 (Table 4-9), or 32 × XH9330 in the TwinPort example (Table 4-12) | 128 |
+| 16K | 64 × XH9330 (128 × 800G, TwinPort to 256 leaf links) | 256 |
+| 32,256 | 128 × XH9330 (2 planes × 64) | 504 used (512 listed) |
+
+### In Figure 1
+
+UBoE, dual-homed (single rail, two planes). It is the only plane for traffic between the
+two SuperPoDs.
+
+- **Dual-homing:** each NPU's bonded links land on the two leaves of one group (plane 1 and
+  plane 2), so each leaf sees every NPU of every node in the group [1].
+- **Leaf groups:** the figure follows the guide's UBoE configuration example — two
   dual-homed leaf groups (Leaf1-1/1-2 and Leaf2-1/2-2) under shared spines, each spine
   linked to every leaf [1]. Here each SuperPoD gets one group.
-- **Spine count is assumed.** The example puts 16 nodes under each group. The guide gives
-  no switch counts below 8K cards for dual-homing; its UBoE table lists only a single
-  leaf at 128 cards (combined rail) and two-tier builds from 8K up [1]. The two spines
-  drawn are illustrative.
+- **Spine count is assumed.** The example puts 16 nodes under each group, and the guide
+  gives no switch counts below 8K cards for dual-homing — its UBoE table lists only a
+  single leaf at 128 cards (combined rail) and two-tier builds from 8K up [1]. The two
+  spines drawn are illustrative.
 
-**Host-side settings to line up with the switch team [1]:**
+### Load balancing and dual-homing [3]
 
-- **Lossless class:**
-  - Both modules enable PFC on priority 4.
-  - RoCE NICs trust DSCP, default to CoS 4, and run DCQCN.
-  - UBoE maps DSCP 33 to priority 4.
+- **NPLB-ER, assumed enabled.** The leaves spray every packet across their uplinks and the
+  UBoE endpoints reorder. NPLB-ER selects the sprayed traffic per mode, one licence each;
+  UBoE traffic is mode3, and every mode excludes Rail Group and dynamic load balancing.
+- **Rail Group and NSLB are out, not layered.** NPLB-ER excludes Rail Group, and static
+  NSLB is rail-group based, so the two are alternatives rather than layers. Neither licence
+  belongs in this BOM, and Rail Group's best case — one task, power-of-two card count, 1:1
+  — is a training profile that inference doesn't match anyway.
+- **M-LAG Lite dual-homing stays.** A dual-homed plane uses M-LAG Lite, a separate feature
+  from M-LAG: its leaves have no peer link and keep separate control planes (see
+  [cloudengine.md](../vendor-matrix/huawei/cloudengine.md#m-lag-lite)) [1]. NPLB-ER doesn't
+  require standalone leaves, so the AI Digital Map's no-M-LAG restriction — which is about
+  NSLB — is moot here.
+- **The prerequisite is the endpoint, not the switch.** Switch support is covered by the XH
+  leaf licences; whether the UBoE module reorders packets is a device and driver capability
+  the networking guide doesn't state [1]. If it doesn't, mode3 can't be enabled and the
+  load-balancing plan has to change — settle it before the BOM is fixed. See
+  [cloudengine.md](../vendor-matrix/huawei/cloudengine.md#nplb-er) and
+  [multipath-load-balancing.md](../techniques/multipath-load-balancing.md).
 
-  Match the switches' PFC/ECN queue and DSCP classification to this (see
-  [qos.md](../techniques/qos.md)).
-- **MTU:** 9000 on the RoCE ports, bonds and logical interfaces.
-- **IP addressing:**
-  - RoCE: one IP per NPU logical port, and per-source policy routing (one routing table
-    per NPU) to the leaf gateway.
-  - UBoE: one IP per NPU bond. The example alternates two subnets between odd and even
-    NPUs under each leaf group, with the leaf as gateway and also as the network-detection
-    target.
-- **ARP:**
-  - RoCE needs `arp_filter`/`arp_ignore`/`arp_announce`/`arp_notify` tuning and
-    bond-mode dual ARP sending, enabled per NIC.
-  - On UBoE, dual ARP sending turns on automatically.
-- **LLDP:** enabled on the RoCE NIC physical ports.
-- **Persistence:** runtime `ip`/`sysctl` settings are lost on reboot. The guide persists
-  them with NetworkManager dispatcher hooks. In containerised deployments, the scheduler
-  must not mark the NPU interfaces as unmanaged.
+### What the plane can do for a single pod
 
-**Choosing RoCE or UBoE:**
+With one SuperPoD there are no inter-SuperPoD collectives, so the plane has no collective
+duty at all. What it still buys:
 
-- **Scale:** leaf counts per card are the same for both: 64 NPU ports per leaf, so 128
-  leaves at 8K and 256 at 16K. The difference is the spine layer.
-  - **Up to 8K:** both modules can run on the same switches, XH9230 leaves and XH9230
-    spines (Tables 4-8 and 4-9). The UBoE example also shows 8K on 32 × XH9330 spines
-    (Table 4-12) [1].
-  - **Above 8K:**
-    - RoCE stays on XH9230 spines: 128 at 16K, two planes of 64 in the worked example.
-    - UBoE moves to XH9330 800G spines with TwinPort and reaches 32K cards on two tiers
-      [1].
-- **Non-blocking rules:** each leaf's uplink bandwidth must be at least its downlink
-  bandwidth, and each leaf needs the same number of links to every spine [1]. NSLB adds
-  uniform-speed and full-uplink rules (see
-  [cloudfabric.md](../vendor-matrix/huawei/cloudfabric.md#ai-digital-map-and-nslb)).
-- **NSLB and dual-homing:**
-  - A dual-homed parameter plane uses M-LAG Lite [1]. iMaster NCE-Fabric's AI Digital
-    Map (NSLB) requires standalone leaves and doesn't support M-LAG (see
-    [cloudfabric.md](../vendor-matrix/huawei/cloudfabric.md#ai-digital-map-and-nslb)).
-  - M-LAG Lite is a separate feature, not M-LAG: its leaves have no peer link and keep
-    separate control planes (see
-    [cloudengine.md](../vendor-matrix/huawei/cloudengine.md#m-lag-lite)). The restriction
-    names M-LAG, so it doesn't rule out a dual-homed parameter plane.
-- **NSLB mode:** dynamic NSLB-DP needs the compute platform integrated with the
-  controller, so network operations then depend on compute operations. Static NSLB avoids
-  that dependency.
-- **Load balancing for inference:**
-  - Huawei describes Rail Group's best case for AI training: a single task, a power-of-two
-    card count, and a 1:1 ratio [3]. An inference cluster runs many concurrent jobs and
-    seldom matches that profile.
-  - For UBoE, the alternative is per-packet spraying with NPLB-ER mode3 on the XH leaves.
-    It needs its own licence, excludes Rail Group, and needs the endpoints to reorder
-    packets [3].
-  - The networking guide doesn't say whether the UBoE module reorders [1]. Settle that
-    before adding NPLB-ER to the BOM. See
-    [cloudengine.md](../vendor-matrix/huawei/cloudengine.md#nplb-er) for the switch rules
-    and [multipath-load-balancing.md](../techniques/multipath-load-balancing.md) for the
-    alternatives.
-- **Spine split optics (UBoE design):**
-  - The XH9330-128EO spine has 128 × 800GE OSFP800 ports. The XH9230-128DQ leaf has
-    128 × 400GE QSFP112 ports [3].
-  - Splitting one 800G spine port to two 400G leaves is documented with OSFP-800G-DR8 on
-    the spine and QSFP112-400G-DR4 on the leaf, over a 16-core to 2 × 12-core MPO/APC
-    single-mode jumper [3].
-  - The Ascend guide calls this "800G TwinPort" and doesn't name the optics [1].
-- **Existing RoCE estate:** RoCE fits a fabric already tuned and monitored for RoCEv2.
-  Tooling keyed on UDP 4791 won't recognise UBoE on 4792 (see
-  [unifiedbus.md](../techniques/unifiedbus.md#design-considerations)).
-- **Cabling flexibility:** the RoCE module is the only one offering 8-rail
-  single-plane. The guide also notes the RoCE module can't currently split an X4 port
-  into X2.
+- **An IP address on every NPU.** One IP per NPU bond makes this the only NPU-side
+  IP/RDMA path between nodes [1]. Without the plane the NPUs are reachable only over UB.
+- **Cross-server KV cache.** Prefill-to-decode transfer, and a KV pool held in peer NPUs'
+  HBM, are point-to-point flows that need exactly that IP path. Each NPU's link is 400G
+  (one port per NPU, Table 3-2), and the traffic shares this plane's leaf-spine and its
+  lossless queue (priority 4 / DSCP 33).
+- **A second data path next to the bus plane.** The bus-plane links and the NIC link are
+  separate physical UB links, so both can carry traffic at once, and HCCL has an option
+  that does — its Pipeline algorithm uses intra- and inter-server links
+  concurrently [1], [2]. Per NPU 400G against 3.2 Tbit/s of bus plane is a 12.5% ceiling,
+  ~17% at 32 and 64 cards where the bus plane runs at three quarters because dual-plane 7/8
+  is left uncabled. Two limits: a single flow uses one member of the NPU's bond unless the
+  endpoints reorder, so expect half of it; and every flow is latency-bound at small sizes,
+  so only large transfers gain. Do not read the bus plane as latency-free by comparison —
+  it is switched too, and from 192 cards both its tiers meet over 800G TwinPort optics
+  while only the node-to-L1 hop is copper [1]. What the second path adds is the parameter
+  plane's own optics, NIC and UBoE-over-IP stack; measure that before assuming small
+  messages are unaffected.
+- **The growth path past the pod.** The bus plane carries every collective and stops at
+  768 cards; this plane's leaf-spine is already the fabric a second SuperPoD plugs into, so
+  building it now is what makes the cluster extensible rather than rebuilt.
 
 ## Business plane
 
-**Design [1]:**
+### Design [1]
 
 - **Traffic:** scheduling and management, provisioning, system access between compute
   and storage nodes, software upgrades and image pulls. Business and storage each use
@@ -283,7 +277,9 @@ traffic between the two SuperPoDs.
   down, 6 × 100GE up and 2 × 100GE for the M-LAG peer link, giving 2:1. The 100GE
   aggregation layer runs at 1:1.
 
-**In Figure 1:** the plane is drawn as spine-leaf. The leaves are the guide's access
+### In Figure 1
+
+The plane is drawn as spine-leaf. The leaves are the guide's access
 pairs and the spines its aggregation layer. The leaves are TORs and, like the storage
 and management TORs, sit inside their plane's box:
 
@@ -309,7 +305,7 @@ uses DPCF models:
 
 ## Storage plane
 
-**Design [1]:**
+### Design [1]
 
 - **Traffic:** data from external storage, such as inference images and video.
 - **Node ports:** 2 × 200GE (typical) to two leaves, with two IPs and no bond.
@@ -317,7 +313,9 @@ uses DPCF models:
   both layers. The guide uses RoCE with OceanStor Pacific. For third-party storage,
   follow the storage vendor.
 
-**In Figure 1:** CloudEngine leaf-spine with DPFR.
+### In Figure 1
+
+CloudEngine leaf-spine with DPFR.
 
 - **Why not the guide's switches:** XH9230 and CE9866 both support DPFR, but both are
   128 × 400GE switches facing 200GE node ports, and XH switches are kept to the parameter
@@ -339,7 +337,7 @@ uses DPCF models:
   table lists the CE8875-24BQ8DQ for 200GE access with CE9855-32DQ or CE9865-4C
   aggregation, and the CE6885-48YS8CQ for 25GE access with CE16800-X aggregation [4].
 
-**Leaf pairing follows the host bond, not the port's location** [4]:
+### Leaf pairing follows the host bond, not the port's location [4]
 
 - multi-IP non-bond or bond1: standalone leaves, with a distributed VLAN gateway when both
   server IPs must share a subnet and a floating IP;
@@ -352,7 +350,7 @@ bond1). The business ports already use bond4 [1], so their TORs are M-LAG pairs.
 
 ## Management plane
 
-**Design [1]:**
+### Design [1]
 
 - **Fabric:** Layer 2 from TOR to EOR, with a centralised gateway on an EOR M-LAG pair
   and Layer 3 to the core using a dynamic routing protocol.
@@ -368,7 +366,9 @@ bond1). The business ports already use bond4 [1], so their TORs are M-LAG pairs.
   guide's overall-design figure hangs the management nodes off the business access
   switches and the OOB switch, which matches that option.
 
-**In Figure 1:** one card per TOR role (in-band, OOB, O&M) under the EOR pair, with the
+### In Figure 1
+
+One card per TOR role (in-band, OOB, O&M) under the EOR pair, with the
 pairing stated in a note, to keep the plane compact. The EOR pair links up to the DC core.
 
 ## Software placement
@@ -388,10 +388,13 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
 
 - **Cluster size:** SuperPoD size (32–768 cards), which sets the bus-plane tiers, and
   total card count, which sets the parameter-plane tier and spine model.
-- **NIC module:** RoCE or UBoE (see the comparison above). This also fixes which
-  rail options are available.
+- **UBoE module reorder capability:** the design assumes mode3 is licensable, so this is
+  the one open question — does the module reorder packets? If it does not, mode3 is out
+  and the load-balancing plan has to change.
 - **Rail option:** dual-homed is recommended. 2-rail, 4-rail and 8-rail spread each node
-  across more leaves.
+  across more leaves — and with NPLB-ER enabled there is no rail-group construct to match,
+  so dual-homing stands on its own merits (resilience, two planes) rather than on rail
+  alignment.
 - **Remote-fault detection:** whether the endpoints and switches support it, which decides
   whether the design needs plane-escape links.
 - **Storage:** OceanStor Pacific, OceanStor A800 (AIDP) or third-party. This decides
@@ -447,3 +450,16 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
 [6] "iMaster CCAE Product Documentation (Standard)," Huawei, V100R026C10, Library Version
     06, Nov. 20, 2026 (HedEx library EDOC1100584299, login required). Verify in: Glossary >
     C (CCAE). Confirmed Nov. 29, 2026.
+
+[7] HCCL source repository, Huawei, gitcode.com/cann/hccl @ 7dd166f5c4d7585fa876587f85b5b3e597c77c28,
+    2026-11-28. Verify in: src/ops/op_common/topo_info (the top-level protocol
+    classification that flags a level as UBoE) and docs/en/architecture (the three-layer
+    split: collective operators, communicator management, base communication).
+    Confirmed Nov. 29, 2026.
+
+[8] HCOMM source repository, Huawei, gitcode.com/cann/hcomm @ fa155ba71ef0d7e3c64234a2b5862b4bdbf57a99,
+    2026-11-28. Verify in: src/coll_communicator_mgr/rank_graph/rank_graph_builder (RoCE,
+    UBoE, UB_RTP and UB_TP classified as inter-SuperPoD protocols) and
+    src/coll_communicator_mgr/rank_graph/phy_topo_builder (the Atlas 850 topology files by
+    board ID, and the split of 350L UB CLOS edges from layer 0 to layer 1).
+    Confirmed Nov. 29, 2026.
