@@ -5,7 +5,7 @@
   IETF. RDMA allows applications to read/write remote memory directly without
   involving the remote CPU, delivering microsecond-scale latency, near-zero CPU
   load, and line-rate bandwidth — benefits that drive its use in HPC, distributed
-  storage, and AI/GPU training (see [ai-gpu-fabric.md](ai-gpu-fabric.md)).
+  storage, and AI/GPU training.
 - The authoritative specification is **IBTA Annex A17 (RoCE v2, 2014)**. There is no
   IETF RFC for RoCE; the IETF's RDMA-over-Ethernet standard is iWARP (RFC 5040) [1].
 - **In practice, "RoCE" today means RoCE v2.** RoCE v1 (IBTA Annex A16, 2010) was an
@@ -340,14 +340,16 @@ stateDiagram-v2
 
 ## Relationship to other techniques
 
-- [ai-gpu-fabric.md](ai-gpu-fabric.md) — RoCE is the dominant transport for GPU
-  collective communication (NCCL, RCCL) in Ethernet-based training clusters; the
-  lossless-Ethernet requirements and rail-optimized topology are inseparable from
-  RoCE's design constraints.
+- [unifiedbus.md](unifiedbus.md) — Huawei UBoE, the closest analogue: UB's transport and
+  transaction layers over UDP/IP (port 4792) with its own ICRC. On Ascend parameter
+  planes, UBoE is offered as an alternative to RoCE.
 - [spine-leaf-clos.md](spine-leaf-clos.md) — RoCE fabrics typically use a
   non-blocking spine-leaf Clos underlay; oversubscription directly throttles
   collective-operation completion time and is generally avoided for RoCE
-  workloads.
+  workloads. RoCE is the dominant transport for GPU collective communication
+  (NCCL, RCCL) on Ethernet; rail cabling is covered there.
+- [multipath-load-balancing.md](multipath-load-balancing.md) — spreading RoCE's few
+  large flows beyond per-flow ECMP; per-packet methods need NICs that reorder.
 - [evpn.md](evpn.md) / [vxlan.md](vxlan.md) — EVPN-VXLAN overlays add
   encapsulation overhead and VTEP processing that is incompatible with RoCE's
   microsecond-latency target; RoCE traffic typically runs on the underlay,

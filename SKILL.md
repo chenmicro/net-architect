@@ -1,6 +1,6 @@
 ---
 name: net-architect
-description: Use for network architecture and design — data center fabric (spine-leaf, EVPN-VXLAN, AI/GPU fabrics), campus (wired/wireless, NAC), SD-WAN/SASE, and WAN/MPLS/segment routing. Use to design, review, size, or compare enterprise or service-provider topologies; to evaluate or pick a vendor or platform (Cisco, Arista, Juniper, Huawei, Extreme Networks, Cato, IBM, Netis, Dynatrace, NETSCOUT); or to look up an IETF RFC/draft or vendor spec sheet.
+description: Use for network architecture and design — data center fabric (spine-leaf, EVPN-VXLAN, AI cluster networks), campus (wired/wireless, NAC), SD-WAN/SASE, and WAN/MPLS/segment routing. Use to design, review, size, or compare enterprise or service-provider topologies; to evaluate or pick a vendor or platform (Cisco, Arista, Juniper, Huawei, Extreme Networks, Cato, IBM, Netis, Dynatrace, NETSCOUT); or to look up an IETF RFC/draft or vendor spec sheet.
 ---
 
 # net-architect
@@ -44,6 +44,7 @@ match; fall through to step 2.
 | Multi-site DC with cross-site workload mobility | [multi-site-workload-mobility.md](skills/scenarios/multi-site-workload-mobility.md) | spine-leaf-clos.md, evpn.md, multi-tenancy.md, cisco/aci.md, cisco/nxos-epbr.md |
 | Cross-vendor DCI: Cisco ↔ Huawei CloudFabric | [cross-vendor-dci-interconnect.md](skills/scenarios/cross-vendor-dci-interconnect.md) | cisco/aci.md or cisco/nxos-vxlan.md, huawei/cloudfabric.md, evpn.md, vxlan.md, bgp.md, multi-tenancy.md |
 | ACI → Huawei CloudFabric migration: pre-design questionnaire | [aci-to-cloudfabric-migration.md](skills/scenarios/aci-to-cloudfabric-migration.md) | cisco/aci.md, huawei/cloudfabric.md |
+| Ascend inference cluster (Atlas 850/850E): bus, parameter, storage, business and management planes | [ascend-inference-atlas-850.md](skills/scenarios/ascend-inference-atlas-850.md) | unifiedbus.md, roce.md, spine-leaf-clos.md, multipath-load-balancing.md, qos.md, huawei/cloudengine.md, huawei/cloudfabric.md |
 
 ### 2. Techniques
 
@@ -53,12 +54,13 @@ apply. Each file is a single atomic technique.
 
 | Technique | File | Covers |
 |---|---|---|
-| Spine-Leaf (Clos) Fabric | [spine-leaf-clos.md](skills/techniques/spine-leaf-clos.md) | Clos topology, oversubscription, ECMP/hashing, BGP underlay |
+| Spine-Leaf (Clos) Fabric | [spine-leaf-clos.md](skills/techniques/spine-leaf-clos.md) | Clos topology, oversubscription, ECMP entropy, BGP underlay, rails and planes |
+| Multipath Load Balancing | [multipath-load-balancing.md](skills/techniques/multipath-load-balancing.md) | Why per-flow ECMP fails for few large flows; flowlet, per-packet spraying, UET endpoint spraying, pinning, central path computation; Cisco DLB, Huawei Rail Group/NPLB-ER/NSLB |
 | VXLAN | [vxlan.md](skills/techniques/vxlan.md) | Encapsulation, VTEPs, VNI, RFC 7348, VXLAN-GBP, VXLAN-GPE, ACI iVXLAN |
 | EVPN | [evpn.md](skills/techniques/evpn.md) | BGP control plane, route types 1-5, anycast gateway, EVPN-MH |
 | Multi-Tenancy (DC) | [multi-tenancy.md](skills/techniques/multi-tenancy.md) | VRF-lite, route-target import/export, VNI numbering |
 | RoCE | [roce.md](skills/techniques/roce.md) | RDMA over Ethernet, RoCEv2, PFC/ECN/DCQCN, iWARP vs. InfiniBand, Verbs |
-| AI/GPU Fabric | [ai-gpu-fabric.md](skills/techniques/ai-gpu-fabric.md) | Lossless Ethernet, rail-optimized topology, NSLB, InfiniBand vs. Ethernet |
+| UnifiedBus (UB) / UBoE | [unifiedbus.md](skills/techniques/unifiedbus.md) | Huawei UB (灵衢) stack, UBoE encapsulation (UDP 4792, ICRC), UB2E conversion (RT/CCI/NPI), UBoE vs. RoCEv2 |
 | Fibre Channel (FC) | [fibre-channel.md](skills/techniques/fibre-channel.md) | FC stack and frame format, FLOGI/PLOGI, name server, zoning, RSCN, buffer-to-buffer credits, 64G/128G FC |
 | NVMe over Fabrics (NoF) | [nvme-of.md](skills/techniques/nvme-of.md) | NVMe transports (FC, RoCEv2, TCP), FC SAN vs. lossless-Ethernet SAN, dual-plane multipathing |
 | Core/Aggregation/Access | [core-agg-access.md](skills/techniques/core-agg-access.md) | Three-tier vs. collapsed-core, L2/L3 boundary, redundancy |
@@ -100,7 +102,7 @@ only against a legacy-version doc as unverified.
 | Cisco | [cisco/cisco.md](skills/vendor-matrix/cisco/cisco.md) | Hub: CVDs, Silicon One, Catalyst vs Nexus, IOS-XE vs NX-OS; links to ACI, NX-OS VXLAN, GPO, Nexus hardware, 7-5-2, and AgenticOps files. ePBR: [nxos-epbr.md](skills/vendor-matrix/cisco/nxos-epbr.md). Firewall clustering: [secure-firewall.md](skills/vendor-matrix/cisco/secure-firewall.md) |
 | Arista | [arista.md](skills/vendor-matrix/arista.md) | EOS/SysDB, CloudVision, Broadcom merchant silicon, low-latency (7130) |
 | Juniper | [juniper.md](skills/vendor-matrix/juniper.md) | JVDs, Junos/Junos Evolved, Mist AI, MX vs PTX |
-| Huawei | [huawei/huawei.md](skills/vendor-matrix/huawei/huawei.md) | Hub: product lines by domain, VRP, iMaster NCE, doc sources; links to [cloudfabric.md](skills/vendor-matrix/huawei/cloudfabric.md) (NCE-Fabric, Digital Map, DCI) [cloudengine.md](skills/vendor-matrix/huawei/cloudengine.md) (device capability, V300, SAN vs. standard feature differences, DPCF licensing), [digital-map.md](skills/vendor-matrix/huawei/digital-map.md) (data sources, basic navigation data), [digital-map-driver.md](skills/vendor-matrix/huawei/digital-map-driver.md) (driver package layout, JSON structure, collector capability, device mapping list), [digital-map-runbook.md](skills/vendor-matrix/huawei/digital-map-runbook.md) (Runbook: action packages, Smart CLI templates, dry run and rollback limits, VPC action prerequisites, runbook APIs), [nof-plus.md](skills/vendor-matrix/huawei/nof-plus.md) (Stellar AI Fabric intelligent lossless storage network: iNOF, RPFR/DPFR, intra-city lossless, three-site convergence), and [hisecengine-usg.md](skills/vendor-matrix/huawei/hisecengine-usg.md) (USG6000F/G firewalls: hot standby, inter-DC cluster) |
+| Huawei | [huawei/huawei.md](skills/vendor-matrix/huawei/huawei.md) | Hub: product lines by domain, VRP, iMaster NCE, doc sources; links to [cloudfabric.md](skills/vendor-matrix/huawei/cloudfabric.md) (NCE-Fabric, Digital Map, DCI) [cloudengine.md](skills/vendor-matrix/huawei/cloudengine.md) (device capability, V300, SAN vs. standard feature differences, DPCF licensing, XH9000/XH8000 Rail Group, NPLB-ER and M-LAG Lite), [digital-map.md](skills/vendor-matrix/huawei/digital-map.md) (data sources, basic navigation data), [digital-map-driver.md](skills/vendor-matrix/huawei/digital-map-driver.md) (driver package layout, JSON structure, collector capability, device mapping list), [digital-map-runbook.md](skills/vendor-matrix/huawei/digital-map-runbook.md) (Runbook: action packages, Smart CLI templates, dry run and rollback limits, VPC action prerequisites, runbook APIs), [nof-plus.md](skills/vendor-matrix/huawei/nof-plus.md) (Stellar AI Fabric intelligent lossless storage network: iNOF, RPFR/DPFR, intra-city lossless, three-site convergence), and [hisecengine-usg.md](skills/vendor-matrix/huawei/hisecengine-usg.md) (USG6000F/G firewalls: hot standby, inter-DC cluster) |
 | Extreme Networks | [extreme-networks.md](skills/vendor-matrix/extreme-networks.md) | Switch Engine / Fabric Engine (VOSS/SPBm), SLX, ExtremeCloud IQ, Extreme Fabric |
 | Cato Networks | [cato.md](skills/vendor-matrix/cato.md) | SASE/SSE tiers, backbone and PoPs, Socket/vSocket, link SLA and redundancy |
 | IBM | [ibm.md](skills/vendor-matrix/ibm.md) | QRadar QFlow collection, application identification, flow correlation |

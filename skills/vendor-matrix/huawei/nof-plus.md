@@ -777,9 +777,9 @@ silence is the finding.
 - [techniques/roce.md](../../techniques/roce.md): PFC, ECN/DCQCN, and deadlock handling,
   the machinery under the Huawei features described here (AI ECN, PFC deadlock prevention,
   anti-locking PFC).
-- [techniques/ai-gpu-fabric.md](../../techniques/ai-gpu-fabric.md): the same lossless
-  toolkit aimed at compute traffic; a storage SAN uses dual independent planes rather than
-  a rail-optimized topology.
+- [techniques/spine-leaf-clos.md](../../techniques/spine-leaf-clos.md#rails-and-planes): the
+  same lossless toolkit aimed at compute traffic; a storage SAN uses dual independent planes
+  rather than a rail-optimized topology.
 - [cloudengine.md](cloudengine.md): the switch platforms, and which of them carry the SAN
   feature set (the `-SAN` boxes and the CE16800-X) as opposed to the standard data-centre
   one.

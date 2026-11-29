@@ -155,8 +155,9 @@ fee to run the protocol. Neither specification is free to read.
   incumbent SAN that NVMe/RoCE is compared against.
 - [roce.md](roce.md): the RDMA transport under NVMe/RoCE. PFC, ECN/DCQCN, and
   deadlock handling are specified there.
-- [ai-gpu-fabric.md](ai-gpu-fabric.md): uses the same lossless-Ethernet toolkit, but
-  storage SANs use dual independent planes rather than rail-optimized topologies.
+- [spine-leaf-clos.md](spine-leaf-clos.md#rails-and-planes): AI compute networks use the
+  same lossless-Ethernet toolkit, but storage SANs use dual independent planes rather than
+  rail-optimized topologies.
 - [spine-leaf-clos.md](spine-leaf-clos.md): a NoF storage plane is a small IP Clos
   with a routed underlay.
 - [qos.md](qos.md): the lossless class for RoCEv2 must be marked consistently (802.1p

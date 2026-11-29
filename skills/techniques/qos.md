@@ -76,7 +76,7 @@ congestion management on the same flow direction.
 4. **Queue depth and buffer**: Cisco and Huawei switches have different
    buffer architectures (shared vs. per-port, deep vs. shallow).
    PFC/ECN-based lossless Ethernet for RoCEv2
-   ([roce.md](roce.md), [ai-gpu-fabric.md](ai-gpu-fabric.md)) is a separate
+   ([roce.md](roce.md)) is a separate
    concern with its own requirements beyond generic QoS.
 5. **Voice/video**: EF (DSCP 46) traffic should map to a strict-priority
    (LLQ/Priority Queue) on both sides; AF41 (DSCP 34) for interactive video
@@ -99,9 +99,6 @@ congestion management on the same flow direction.
 - [roce.md](roce.md) — PFC/ECN-based lossless Ethernet for RoCEv2 is a
   separate QoS class with its own buffer and congestion-control requirements
   beyond generic DSCP-based QoS.
-- [ai-gpu-fabric.md](ai-gpu-fabric.md) — AI/GPU fabrics have strict tail-latency
-  and loss requirements that drive the QoS design toward a small number of
-  carefully-tuned classes.
 - [core-agg-access.md](core-agg-access.md) — campus QoS design has more classes
   and explicit trust boundaries at access ports, vs. the simplified DC model.
 

@@ -14,6 +14,9 @@ Three of them are compared below: CE8865-4C, its storage-network twin CE8865-SAN
 the CE16800-X4 chassis. Earlier releases appear only in
 [Version line](#version-line-v300), which exists to say which release is current.
 
+The XH9000/XH8000 AI-cluster switches have their own documentation library and are covered
+separately, in [XH9000/XH8000](#xh9000xh8000).
+
 The device layer of the data center domain: CloudEngine switches execute what
 [CloudFabric](cloudfabric.md) plans and provisions, and can also run without a
 controller as manually configured EVPN-VXLAN. This file records what the platforms
@@ -28,14 +31,14 @@ other product lines.
   the default choice for
   [techniques/spine-leaf-clos.md](../../techniques/spine-leaf-clos.md),
   [vxlan.md](../../techniques/vxlan.md), [evpn.md](../../techniques/evpn.md), and
-  [ai-gpu-fabric.md](../../techniques/ai-gpu-fabric.md). Huawei's VXLAN header
+  [roce.md](../../techniques/roce.md). Huawei's VXLAN header
   extensions — GBP-based microsegmentation and the patented group/application
   identifiers — are documented in
   [techniques/vxlan.md](../../techniques/vxlan.md) (§Cross-vendor / variants), not
   duplicated here.
-- **AI-fabric positioning**: Huawei markets this line directly against
+- **AI cluster network positioning**: Huawei markets this line directly against
   Nvidia/Mellanox-centric and Arista/Cisco offers for RoCEv2 AI fabrics, which is worth
-  surfacing in AI/GPU fabric vendor comparisons rather than only in general DC ones.
+  surfacing in AI cluster network vendor comparisons rather than only in general DC ones.
 - **BGP/OSPF over M-LAG**: `m-lag ip address` adds a dedicated secondary IPv4 address,
   in the primary IP's subnet and unique network-wide, for routing sessions over M-LAG.
   It works in the VLANIF and VBDIF interface views; on a VBDIF only after the BD is
@@ -54,7 +57,7 @@ other product lines.
 - The VRP software version bundled with V300 host software is **VRP V800**
   (e.g. V300R022C00 ships VRP V800R022C05; V300R021C10 ships VRP V800R021C04) [3].
 - Newer V300 releases add hardware support, deeper EVPN-VXLAN scale, and
-  AI-fabric-specific capabilities (enhanced RoCEv2 tuning, larger forwarding tables)
+  AI-cluster-specific capabilities (enhanced RoCEv2 tuning, larger forwarding tables)
   within the same config model, so VRP skills carry across the release line.
 - Delta documentation accompanies the release line: the V300R024C00 set covers
   commands, traps, MIBs, YANG models, and telemetry [6]. A CLI fact — whether a
@@ -129,11 +132,103 @@ Configuration** [1], [2]:
   all three models here are on it, and on the chassis it needs the X4/X8/X16, or J series
   cards on the older CE16800 chassis [1], [2].
 - DPCF is not a SAN-model privilege: the standard twin carries it too.
+- **DPFR models** (the Data Plane Fault Awareness hardware table, V300R026C00) [1], [2]:
+  - **CE6800:** CE6855-48T8CQ, CE6855-48XS8CQ, CE6863E-48S8CQ, CE6885-48YS8CQ,
+    CE6885-48YS8CQ-T, CE6885-LL-56F (standard forwarding mode), CE6885-SAN-56F,
+    CE6885H-48YS8CQ, CE6885L-48YS8CQ.
+  - **CE8800:** CE8851-32CQ4BQ, CE8855-32CQ4BQ, CE8855-48CD8DQ, CE8855H-32CQ8DQ,
+    CE8855H-SAN-40F, CE8856-48CD8DQ, CE8865-4C, CE8865-4C-E, CE8865-SAN-4C,
+    CE8875-24BQ8DQ, CE8885-48BQ8EO.
+  - **CE9800:** CE9855-32DQ, CE9865-4C, CE9866-128DQ, CE9866-128DQ-LC, CE9866-64DQ,
+    CE9875-128EO, CE9875-64EO. The CE9866 and CE9875 have DPFR but not DPCF.
+  - **CE16800:** the X4, X8 and X16 whole-chassis, with no card condition; the
+    CE16804/08/16 only with J series cards. The list is the same for DPCF.
+- **Port profiles** [1]:
+
+  | Model | Ports | Typical role |
+  |---|---|---|
+  | CE6885-48YS8CQ | 48 × 25GE SFP28, 8 × 100GE QSFP28 | 25GE server leaf |
+  | CE8855-32CQ4BQ | 32 × 100GE QSFP28, 4 × 200GE QSFP56 | 100GE spine or aggregation |
+  | CE8875-24BQ8DQ | 24 × 200GE QSFP56, 8 × 400GE QSFP-DD | 200GE leaf |
+  | CE8885-48BQ8EO | 48 × 200GE QSFP112, 8 × 800GE OSFP800, 2 × 25GE SFP28 | 200GE leaf (first in V300R026C00) |
+  | CE9855-32DQ | 32 × 400GE QSFP-DD | 400GE spine |
+  | CE9865-4C | 4 subcard slots; sold with 4 × 8-port 400GE QSFP-DD cards (32 × 400GE) or 4 × 32-port 100GE QSFP28 cards | 400GE or 100GE spine |
+  | CE9866-128DQ | 128 × 400GE QSFP112, 2 × 10GE SFP+ | 400GE spine or leaf (DPFR only) |
+
+- **CE16800-X 100GE cards** [2]: CEX-L24CQJ (24 × 100GE QSFP28), CEX-L36CQJ (36 ×
+  100GE QSFP28), CEX-L48CQJ2 (48 × 100GE QSFP28).
 - **Limits** [1], [2]: IPv4 unicast TCP only, with hash-seed re-marking extending to IPv6
   TCP under VXLAN; no detection when the TCP reserved bits are non-zero; non-fragmented
   packets only; needs redundant ECMP or Eth-Trunk paths to recover into; pauses detection
   above 90% CPU until it falls to 75%; co-deployment with IFIT degrades awareness and
   convergence, and IFIT wins when the two are deployed independently.
+
+## XH9000/XH8000
+
+The CloudEngine XH9000/XH8000 switches are documented in their own V300R026C00 library
+[7]. Ascend parameter planes use them (see
+[ascend-inference-atlas-850.md](../../scenarios/ascend-inference-atlas-850.md)). The
+load-balancing methods below are compared with other vendors' in
+[multipath-load-balancing.md](../../techniques/multipath-load-balancing.md). Rail Group and
+NPLB-ER are mutually exclusive [7].
+
+- **Data Plane Fault Awareness:** DPFR and DPCF are licensed separately (`XH-LIC-DPFR`,
+  `XH-LIC-DPCF`). The hardware table lists every XH9000 and XH8000 model, including the
+  XH9230-128DQ and XH9330-128EO [7].
+- **DPCF with Rail Group:** for the same TCP session, DPCF takes precedence on nodes with
+  fault awareness configured, and Rail Group on nodes without it [7].
+
+### Rail Group
+
+A port-group based load-balancing mode [7]:
+
+- **Membership:** a spine puts the ports facing one leaf in the same group, and a leaf
+  puts its server-facing ports in one group.
+- **Member interfaces:** physical ports, split ports, or Eth-Trunk members. Eth-Trunk
+  interfaces, peer-link interfaces and VLANIF/VBDIF interfaces can't be members.
+- **Licence:** `XH-LIC-RG`.
+- **Maximum throughput** needs all of the following: a single task with halving traffic
+  patterns (e.g. Ring, HD); a power-of-two card count; the same cards under every leaf;
+  reshuffling only within a leaf; a true 1:1 ratio. Huawei states it for **AI training**
+  scenarios.
+- **Exclusions:** Rail Group can't be combined with ECMP per-packet load balancing,
+  dragonfly adaptive routing, UCMP, or hash consistency.
+- **Behaviour to watch:**
+  - On the XH9230/XH9330 and their siblings, traffic arriving on a port outside any
+    Rail Group isn't hashed. It always takes the first route's next hop.
+  - The function needs ECMP seed 0 and universal-id 0.
+
+### NPLB-ER
+
+Network Packet Load Balancing, Endpoint-Reorder [7]:
+
+- **How it works:** leaves spray packets across uplinks and the servers reorder them.
+- **Modes:** each selects which traffic is sprayed:
+  - mode1: RoCEv2 with the BTH reserved MSB set;
+  - mode2: RDMA Write Only;
+  - mode3: UBoE (see [unifiedbus.md](../../techniques/unifiedbus.md#cross-vendor--variants));
+  - mode4: Hyper RoCE.
+- **Licences:** one per mode.
+- **Exclusions:** every mode excludes Rail Group and dynamic load balancing.
+- **Mode2 requirements:** Layer 3 physical spine-leaf links (no Eth-Trunk or VLANIF);
+  Rail Group on the spines; SR-capable NICs on every server in the task; untagged
+  packets.
+
+### M-LAG Lite
+
+Leaf-pair dual-homing for servers, without the peer link of full M-LAG [7]. It is a
+separate feature from M-LAG, with its own configuration section [7]:
+
+- **No link between the two leaves:** there is no peer link or heartbeat link, and their
+  control planes stay separate.
+- **Shared LACP identity:** the server's LACP bond works because both leaves use the same
+  LACP system ID and priority, with member port IDs offset so they don't clash.
+- **Gateway behaviour:**
+  - The leaves must be Layer 3 gateways with the same gateway IP and MAC, and proxy ARP
+    on.
+  - They advertise per-host ARP Vlink routes to the spines. If one server link fails,
+    downstream traffic moves to the other leaf.
+  - Monitor Link ties the downlinks to the uplinks.
 
 ## References
 
@@ -142,14 +237,25 @@ Huawei, V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778, logi
 required). Verify in:
 the library title and issue metadata. Confirmed Oct. 31, 2026. For M-LAG IPs: References >
 Command Reference > High Availability > M-LAG Configuration Commands > m-lag ip address.
-Confirmed Nov. 12, 2026.
+Confirmed Nov. 12, 2026. For port profiles: Get to Know the Product > Hardware Description >
+Chassis > CE6800 > CE6885-48YS8CQ > CE6885-48YS8CQ (02355KTM); ... > CE8800 >
+CE8855-32CQ4BQ (02355KUD), CE8875-24BQ8DQ (02355SDV), CE8885-48BQ8EO (02357MFM); ... >
+CE9800 > CE9855-32DQ (02355YSE), CE9865-4C (02356BCE), CE9866-128DQ (02356KVT). For the DPFR model list:
+Configuration > Configuration Guide > High Availability Configuration > Data Plane Fault
+Awareness Configuration > Configuration Precautions for Data Plane Fault Awareness (Table
+1). Confirmed Nov. 29, 2026.
 
 [2] "CloudEngine 16800 Series Switches Product Documentation," Huawei, V300R026C00,
 Issue 01, September 2026 (HedEx library EDOC1100611763, login required). Cited for the
 per-feature "Configuration Precautions" hardware tables (iNOF, anti-locking PFC, buffer
 optimisation, data plane fault awareness, service telemetry) and the
 CE16800-X4/-X8/-X16 chassis and card list. Verify in: the library title and issue
-metadata at support.huawei.com HedEx, `docid=EDOC1100611763`. Confirmed Nov. 2, 2026.
+metadata at support.huawei.com HedEx, `docid=EDOC1100611763`. Confirmed Nov. 2, 2026. For
+the 100GE cards: Get to Know the Product > Hardware Description > Hardware Description
+(CE16800-X) > Cards > 100GE Interface Card. For the DPFR/DPCF chassis list: Configuration >
+Configuration Guide > High Availability Configuration > Data Plane Fault Awareness
+Configuration > Configuration Precautions for Data Plane Fault Awareness. Confirmed Nov. 29,
+2026.
 
 [3] "CloudEngine Switches Software Versions," Huawei Support. [Online]. Available: https://info.support.huawei.com/network/ptmngsys/Web/DC/en/version-mapping.html
 
@@ -162,3 +268,15 @@ metadata at support.huawei.com HedEx, `docid=EDOC1100611763`. Confirmed Nov. 2, 
 any specific command or default. Not re-verified Oct. 16, 2026: support.huawei.com
 was unreachable from this environment (robots policy/HTTP 403).
 Re-confirm the page and its release scope when the site is reachable.
+
+[7] "CloudEngine XH9000 and XH8000 Series Switches Product Documentation," Huawei,
+    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772, login
+    required). Verify in: Configuration > Configuration Guide > Intelligent Lossless
+    Network Configuration > Rail Group Configuration > Overview of Rail Group;
+    Configuration Precautions for Rail Group; ... > NPLB-ER Configuration >
+    Understanding NPLB-ER; Configuration Precautions for NPLB-ER; Configuration > Typical
+    Configuration Examples > Multi-Feature Configuration Examples > Example for
+    Configuring M-LAG Lite (Networking Requirements, Configuration Roadmap). Confirmed
+    Nov. 27, 2026. For DPFR/DPCF: Configuration > Configuration Guide > High Availability
+    Configuration > Data Plane Fault Awareness Configuration > Configuration Precautions
+    for Data Plane Fault Awareness. Confirmed Nov. 29, 2026.

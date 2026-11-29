@@ -449,7 +449,7 @@ unicast Neighbor Solicitations [7].
   suppression; ARP flooding vs. suppression is a primary EVPN design decision.
 - [vxlan.md](vxlan.md): VXLAN carries flooded ARP across a logical BD;
   suppression and flood policy determine which requests are replicated [8].
-- [ai-gpu-fabric.md](ai-gpu-fabric.md): RoCEv2 carries RDMA over UDP/IP on
+- [roce.md](roce.md): RoCEv2 carries RDMA over UDP/IP on
   Ethernet. Its IPv4 traffic still needs on-link IP-to-MAC resolution;
   RDMA queue-pair identifiers do not replace Ethernet addressing [1], [23].
 - [fhrp.md](fhrp.md): VRRP answers IPv4 gateway ARP with the virtual router

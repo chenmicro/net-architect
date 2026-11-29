@@ -28,14 +28,14 @@
   a design spans both DC (Arista's traditional strength) and campus/access under
   one operational pane rather than siloed tooling.
 - CloudVision's streaming-telemetry model (state pushed continuously, not
-  polled) is a meaningful differentiator for AI-fabric and other
+  polled) is a meaningful differentiator for AI-cluster and other
   congestion-sensitive designs where near-real-time buffer/queue visibility
-  matters — see [techniques/ai-gpu-fabric.md](../techniques/ai-gpu-fabric.md).
+  matters — see [techniques/roce.md](../techniques/roce.md).
 
 ## Broadcom Merchant Silicon
 
 - Arista is a merchant-silicon shop by design — Tomahawk (high-radix, DC
-  spine-leaf, increasingly AI-fabric-oriented with deep buffers and
+  spine-leaf, increasingly AI-cluster-oriented with deep buffers and
   RoCEv2-tuned features) and Trident (leaf/access-oriented, broader feature
   depth per port) are Broadcom ASIC families Arista builds switches around,
   rather than developing fully custom silicon in-house.

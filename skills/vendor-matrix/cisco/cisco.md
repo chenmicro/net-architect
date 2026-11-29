@@ -41,7 +41,9 @@
   telemetry (e.g. buffer/queue visibility for AI fabric tuning). Default choice for
   [techniques/spine-leaf-clos.md](../../techniques/spine-leaf-clos.md),
   [vxlan.md](../../techniques/vxlan.md), [evpn.md](../../techniques/evpn.md), and
-  [ai-gpu-fabric.md](../../techniques/ai-gpu-fabric.md).
+  [roce.md](../../techniques/roce.md). Nexus Dynamic Load Balancing for AI fabrics is
+  compared with other vendors' methods in
+  [multipath-load-balancing.md](../../techniques/multipath-load-balancing.md).
 - Using Catalyst gear in a DC fabric role (or vice versa) is usually a sign the
   design inherited the wrong product line rather than a deliberate choice — flag
   it if seen, since feature sets (EVPN maturity, buffer architecture, PoE) diverge

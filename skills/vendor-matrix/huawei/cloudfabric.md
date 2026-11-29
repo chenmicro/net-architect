@@ -12,6 +12,7 @@ See the [Huawei hub](huawei.md) for other product lines.
 |---|---|
 | Fabric underlay and overlay | [Role and capabilities](cloudengine.md#role-and-capabilities) |
 | Software release scope | [Version line](cloudengine.md#version-line-v300) |
+| NSLB on the AI parameter plane | [XH9000/XH8000](cloudengine.md#xh9000xh8000) (Rail Group, NPLB-ER, M-LAG Lite) |
 
 ## Digital Map (iMaster NCE-Fabric)
 
@@ -22,6 +23,43 @@ topics at all [2]. Data sources, device coverage, and limits are in
 [digital-map.md](digital-map.md). The MDC documentation also files Runbook workflow
 orchestration under Digital Map (Job View > iMaster NCE-Fabric MDC Runbook) [1]; it is
 covered in [digital-map-runbook.md](digital-map-runbook.md).
+
+## AI Digital Map and NSLB
+
+The iMaster NCE-Fabric product documentation describes a separate **AI Digital Map**. Its
+AI Network Turbo function provides network scale load balancing (NSLB) for AI parameter
+planes [3]. How NSLB compares with switch-side load balancing is in
+[multipath-load-balancing.md](../../techniques/multipath-load-balancing.md).
+
+- **Static NSLB:** inter-device links are numbered, and ports are put into rail groups
+  according to the physical cabling. It doesn't need to connect to the compute platform
+  [3].
+- **Dynamic NSLB-DP:** the compute platform reports when AI tasks start and stop. The
+  controller computes paths between NICs for each task and sends the result to the leaf
+  nodes as a flow matrix [3].
+- **Compute-side support:** NCE-Fabric must support every operator and algorithm the
+  compute side uses. The documented list is for HCCL, Huawei's collective communication
+  library [3].
+
+**Parameter-plane restrictions [3]:**
+
+- **Leaves:** every leaf has an uplink bandwidth that is a whole multiple of its downlink
+  bandwidth, and no oversubscription (ratio ≥ 1).
+- **Uniform port speeds:**
+  - each leaf's uplinks all run at the same speed;
+  - each leaf's downlinks all run at the same speed;
+  - each spine's downlinks all run at the same speed.
+- **Links and addressing:** every spine has the same number of links to each leaf, and
+  every inter-device link has an IP address at both ends.
+- **Uplinks fully cabled:**
+  - all leaf-to-spine uplinks are in place;
+  - with mixed models, port counts are capped to the smallest device.
+- **Access interfaces:** physical interfaces, or interfaces split from physical ones.
+- **Standalone switches: spines and leaves run standalone, and M-LAG isn't supported.**
+- **Supported bandwidths:**
+  - **A3 networking:** 200G access with 200G or 400G interconnect.
+  - **A5 networking:** 200G or 400G for both access and interconnect, with interconnect at
+    least as fast as access.
 
 ## Logical networks (VPC)
 
@@ -199,3 +237,9 @@ Pool Management > Configuring Interconnection Resources and Configuring Global R
 and Manually Deploying the Underlay Network > … > Three-Layer Networking with Service Leaf
 Nodes and Border Leaf Nodes Combined > Network Planning > Network Parameter Planning.
 Confirmed Nov. 12, 2026.
+
+[3] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Issue 01, Sep. 30,
+    2026 (HedEx library EDOC1100609197, login required). Verify in: Getting Started >
+    Functions > AI Digital Map > AI Network Turbo; Digital Map Usage Guide > Fundamentals >
+    Digital Map Capabilities; Getting Started > Key Specifications > AI Digital MAP
+    Restrictions and Limitations (Table 1). Confirmed Nov. 27, 2026.
