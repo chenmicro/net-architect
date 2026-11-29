@@ -382,7 +382,7 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
 
 - **NCE-Fabric reach:** NCE-Fabric's AI Digital Map (NSLB) is what would make NCE-F
   matter on the parameter plane. Check its restrictions before choosing dual-homing (see
-  [Parameter plane](#parameter-plane-roce-or-uboe)).
+  [Parameter plane](#parameter-plane-uboe)).
 
 ## Questions to settle before the LLD
 
