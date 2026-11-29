@@ -433,9 +433,9 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
 
 [4] "Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent
     Lossless Scenario)," Huawei, V100R026C00, Library Version 01, Oct. 30, 2026 (HedEx
-    library EDOC1100624728, login required). Verify in: Deployment Guide for AI Scenarios
-    > Deployment Guide for the Ascend Scenario > Sample Plane/Storage Plane Network
-    Configuration > Networking Solution > Traditional Layer 3 Solution; ... > Recommended
+    library EDOC1100624728, login required). Verify in: Deployment Guide for AI
+    Scenarios > Deployment Guide for the Ascend Scenario > Sample Plane/Storage Plane
+    Network Configuration > Networking Solution > Traditional Layer 3 Solution; ... > Recommended
     Networking and Device Models > Recommended Models for Spine-Leaf Two-Layer Networking
     (Tables 1 and 2); ... > Parameter Plane Network Configuration (chapter present in issue
     01). Confirmed Nov. 29, 2026.
