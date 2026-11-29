@@ -41,6 +41,26 @@ Cite only documents a reader can obtain and check. A screenshot or pasted consol
 is not one: state the fact without a numbered citation, and name its source in words if
 needed.
 
+### Code versus documentation
+
+When a vendor's published documentation and that vendor's own implementation disagree,
+**the code wins**. Implementation is what runs; documentation lags releases and goes stale
+between issues.
+
+- **Only a public repository can be cited**, with the **commit hash** you read. A private
+  or internal repository and a local clone path are out of scope: state the fact in words
+  without a numbered citation, or leave it out. One entry per repository.
+- Point the verification path at the file or directory, not at your interpretation of it,
+  so the next reader can re-check after the code moves.
+- Code also outranks a document's **silence**: if the docs say nothing about a behaviour
+  the code plainly implements, the code is the source, marked as such.
+- Do not carry class names, internal error paths or other package internals into the
+  prose — cite the module, and write the fact in product terms.
+- If the divergence changes a design decision, say so once, in the design section, and
+  move on; do not narrate every doc/code mismatch you found.
+- Documentation still wins where the code cannot speak: contract, support statement,
+  licence, roadmap, and anything about a version you cannot see the source of.
+
 ## Agent and user documentation
 
 The root `README.md` is for users only. Do not reference it from `SKILL.md`. Anything
