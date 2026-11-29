@@ -203,6 +203,41 @@ class AssemblePagesTests(unittest.TestCase):
             with self.assertRaisesRegex(PagesBuildError, "escapes skills/ and docs/"):
                 check_sources(root)
 
+    def test_rejects_anchor_with_no_matching_heading(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            self.make_repository(root, with_export=False)
+            technique = root / "skills" / "techniques"
+            (technique / "planes.md").write_text(
+                "# Planes\n\n## Parameter plane (UBoE)\n\n## Notes\n\n## Notes\n\n"
+                "See [plane](#parameter-plane-uboe), [notes](#notes_1) and\n"
+                "[fabric](fabric.md#fabric-design).\n",
+                encoding="utf-8",
+            )
+            (technique / "fabric.md").write_text(
+                "# Fabric\n\n## Fabric design\n\n"
+                "Back to [planes](planes.md#parameter-plane-roce-or-uboe).\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(
+                PagesBuildError,
+                r"skills/techniques/fabric\.md:5: no heading for "
+                r"#parameter-plane-roce-or-uboe in skills/techniques/planes\.md",
+            ):
+                check_sources(root)
+
+            (technique / "fabric.md").write_text(
+                "# Fabric\n\n## Fabric design\n\nSee [design](#fabric-desgin).\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                PagesBuildError,
+                r"skills/techniques/fabric\.md:5: no heading for #fabric-desgin in this page",
+            ):
+                check_sources(root)
+
     def test_fails_when_export_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "repo"

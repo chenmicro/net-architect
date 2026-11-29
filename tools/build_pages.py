@@ -338,10 +338,80 @@ def check_figure_references(repository_root: Path) -> None:
         raise PagesBuildError(f"draw.io figure link problem(s):\n  - {listed}")
 
 
+ATX_HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(?P<text>.*?)(?:[ \t]+#+)?[ \t]*$")
+INLINE_LINK_TEXT = re.compile(r"!?\[(?P<label>[^\]\n]*)\]\([^)\n]*\)")
+
+
+def _heading_anchors(text: str) -> set[str]:
+    """Return the site anchors for the ATX headings in ``text``.
+
+    Matches the toc extension: inline link markup is reduced to its label,
+    the rest goes through the same slug as link fragments, and repeated
+    headings get ``_1``, ``_2`` suffixes.
+    """
+    anchors: set[str] = set()
+    for _number, _line, body, fenced in _scan_lines(text):
+        if fenced:
+            continue
+        heading = ATX_HEADING.match(body)
+        if not heading:
+            continue
+        slug = _mkdocs_slug(INLINE_LINK_TEXT.sub(r"\g<label>", heading.group("text")))
+        anchor, count = slug, 0
+        while anchor in anchors:
+            count += 1
+            anchor = f"{slug}_{count}"
+        anchors.add(anchor)
+    return anchors
+
+
+def check_anchors(repository_root: Path) -> None:
+    """Fail on ``#fragment`` links that match no heading in their target.
+
+    Covers same-page anchors and anchors into other published Markdown files.
+    Links to files outside the published sources become repository links on
+    the site and are not checked.
+    """
+    root = repository_root.resolve()
+    sources = _published_sources(repository_root)
+    published = {path.resolve() for path in sources}
+    anchors: dict[Path, set[str]] = {}
+    problems = []
+    for markdown in sources:
+        source = markdown.relative_to(repository_root).as_posix()
+        text = markdown.read_text(encoding="utf-8")
+        for number, _line, body, fenced in _scan_lines(text):
+            if fenced:
+                continue
+            for match in MARKDOWN_LINK.finditer(_inline_code_removed(body)):
+                path_part, separator, fragment = match.group("target").partition("#")
+                if not separator or not fragment:
+                    continue
+                if path_part.startswith(("/", "http://", "https://", "mailto:")):
+                    continue
+                if path_part:
+                    target = (markdown.parent / unquote(path_part)).resolve()
+                else:
+                    target = markdown.resolve()
+                if target not in published:
+                    continue
+                if target not in anchors:
+                    anchors[target] = _heading_anchors(target.read_text(encoding="utf-8"))
+                if _mkdocs_slug(fragment) not in anchors[target]:
+                    shown = target.relative_to(root).as_posix() if path_part else "this page"
+                    problems.append(
+                        f"{source}:{number}: no heading for #{fragment} in {shown}"
+                    )
+    if problems:
+        listed = "\n  - ".join(problems)
+        raise PagesBuildError(f"link anchor(s) match no heading:\n  - {listed}")
+
+
 def check_sources(repository_root: Path) -> None:
     """Run every check that reads only the Markdown sources."""
     check_accidental_quotes(repository_root)
     check_figure_references(repository_root)
+    check_anchors(repository_root)
 
 
 FRONT_MATTER = re.compile(r"\A---\n(?P<body>.*?\n)---\n", re.DOTALL)
