@@ -182,16 +182,16 @@ def _rewrite_lists(markdown: Path) -> bool:
     return rewritten != original
 
 
-def _rewrite_figure_links(markdown: Path, docs_root: Path) -> int:
-    original = markdown.read_text(encoding="utf-8")
-    rewritten_lines: list[str] = []
-    count = 0
+def _scan_lines(text: str):
+    """Yield ``(line_number, line, body, fenced)`` for each line of ``text``.
+
+    ``body`` is the line without its newline; ``fenced`` is true for code-fence
+    delimiters and the lines between them.
+    """
     fence_character: str | None = None
     fence_length = 0
-
-    for line_number, line in enumerate(original.splitlines(keepends=True), start=1):
+    for line_number, line in enumerate(text.splitlines(keepends=True), start=1):
         body = line.rstrip("\r\n")
-        newline = line[len(body):]
         if fence_character is not None:
             closing_fence = re.match(
                 rf"^[ ]{{0,3}}{re.escape(fence_character)}{{{fence_length},}}[ \t]*$",
@@ -200,7 +200,7 @@ def _rewrite_figure_links(markdown: Path, docs_root: Path) -> int:
             if closing_fence:
                 fence_character = None
                 fence_length = 0
-            rewritten_lines.append(line)
+            yield line_number, line, body, True
             continue
 
         opening_fence = re.match(r"^[ ]{0,3}(`{3,}|~{3,})", body)
@@ -208,6 +208,20 @@ def _rewrite_figure_links(markdown: Path, docs_root: Path) -> int:
             marker = opening_fence.group(1)
             fence_character = marker[0]
             fence_length = len(marker)
+            yield line_number, line, body, True
+            continue
+
+        yield line_number, line, body, False
+
+
+def _rewrite_figure_links(markdown: Path, docs_root: Path) -> int:
+    original = markdown.read_text(encoding="utf-8")
+    rewritten_lines: list[str] = []
+    count = 0
+
+    for line_number, line, body, fenced in _scan_lines(original):
+        newline = line[len(body):]
+        if fenced:
             rewritten_lines.append(line)
             continue
 
@@ -264,12 +278,22 @@ def _accidental_quotes(text: str) -> list[int]:
     return found
 
 
-def _check_accidental_quotes(docs_root: Path) -> None:
-    sources = {"index.md": "SKILL.md", "about.md": "README.md"}
+def _published_sources(repository_root: Path) -> list[Path]:
+    sources = [repository_root / "SKILL.md", repository_root / "README.md"]
+    for name in ("skills", "docs"):
+        sources.extend(sorted((repository_root / name).rglob("*.md")))
+    return sources
+
+
+def check_accidental_quotes(repository_root: Path) -> None:
+    """Fail on accidental blockquotes in the published Markdown sources.
+
+    Reads the sources in place, so it needs no assembled build directory and
+    reports line numbers as they appear in the repository.
+    """
     problems = []
-    for markdown in sorted(docs_root.rglob("*.md")):
-        relative = markdown.relative_to(docs_root).as_posix()
-        source = sources.get(relative, relative)
+    for markdown in _published_sources(repository_root):
+        source = markdown.relative_to(repository_root).as_posix()
         for number in _accidental_quotes(markdown.read_text(encoding="utf-8")):
             problems.append(f"{source}:{number}")
     if problems:
@@ -279,6 +303,45 @@ def _check_accidental_quotes(docs_root: Path) -> None:
             "unintended blockquote; re-wrap so '>' is not the first character, or "
             f"put a blank line before an intended quote:\n  - {listed}"
         )
+
+
+def check_figure_references(repository_root: Path) -> None:
+    """Fail on draw.io links the figure rewrite would reject.
+
+    Each ``.drawio`` link outside code must be a ``[Figure N — caption]``
+    reference on its own line, pointing inside ``skills/`` or ``docs/``.
+    Reads the sources in place, so no SVG exports are needed.
+    """
+    published = [(repository_root / name).resolve() for name in ("skills", "docs")]
+    problems = []
+    for markdown in _published_sources(repository_root):
+        source = markdown.relative_to(repository_root).as_posix()
+        text = markdown.read_text(encoding="utf-8")
+        for number, _line, body, fenced in _scan_lines(text):
+            if fenced:
+                continue
+            match = FIGURE_REFERENCE.fullmatch(body)
+            if match:
+                target = (markdown.parent / match.group("target")).resolve()
+                if not any(target.is_relative_to(root) for root in published):
+                    problems.append(
+                        f"{source}:{number}: draw.io link escapes skills/ and docs/: "
+                        f"{match.group('target')}"
+                    )
+            elif DRAWIO_LINK.search(_inline_code_removed(body)):
+                problems.append(
+                    f"{source}:{number}: invalid draw.io figure reference; put one "
+                    "'[Figure N — caption](file.drawio)' reference on its own line"
+                )
+    if problems:
+        listed = "\n  - ".join(problems)
+        raise PagesBuildError(f"draw.io figure link problem(s):\n  - {listed}")
+
+
+def check_sources(repository_root: Path) -> None:
+    """Run every check that reads only the Markdown sources."""
+    check_accidental_quotes(repository_root)
+    check_figure_references(repository_root)
 
 
 FRONT_MATTER = re.compile(r"\A---\n(?P<body>.*?\n)---\n", re.DOTALL)
@@ -497,8 +560,7 @@ def assemble(
         rendered = "\n  - ".join(missing_exports)
         raise PagesBuildError(f"missing SVG export(s):\n  - {rendered}")
 
-    # Checked on the unmodified copies so line numbers match the sources.
-    _check_accidental_quotes(docs_root)
+    check_sources(repository_root)
     directory_indexes = _create_directory_indexes(docs_root)
     for markdown in sorted(docs_root.rglob("*.md")):
         _rewrite_lists(markdown)
@@ -532,6 +594,11 @@ def parse_args() -> argparse.Namespace:
         help="must resolve to <repository>/.pages-build",
     )
     parser.add_argument(
+        "--check",
+        action="store_true",
+        help="only check the Markdown sources in place; do not assemble",
+    )
+    parser.add_argument(
         "--repository-url",
         help="public repository URL used for source files outside skills/ and docs/",
     )
@@ -540,6 +607,14 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if args.check:
+        try:
+            check_sources(args.repository_root)
+        except (OSError, PagesBuildError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        print("Markdown source checks passed")
+        return 0
     try:
         diagrams, links, indexes = assemble(
             args.repository_root,

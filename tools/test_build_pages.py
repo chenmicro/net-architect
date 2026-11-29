@@ -9,6 +9,7 @@ from tools.build_pages import (
     _accidental_quotes,
     _normalize_lists,
     assemble,
+    check_sources,
 )
 
 
@@ -171,6 +172,36 @@ class AssemblePagesTests(unittest.TestCase):
 
             with self.assertRaisesRegex(PagesBuildError, "invalid draw.io figure reference"):
                 assemble(root, root / ".pages-build")
+
+    def test_source_check_needs_no_exports(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            self.make_repository(root, with_export=False)
+
+            check_sources(root)
+
+            (root / "skills" / "techniques" / "fabric.md").write_text(
+                "# Fabric\n\nSee [Figure 1 — Fabric](fabric.drawio) for details.\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                PagesBuildError, r"skills/techniques/fabric\.md:3: invalid draw.io"
+            ):
+                check_sources(root)
+
+    def test_rejects_figure_link_outside_publication_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            self.make_repository(root, with_export=False)
+            (root / "skills" / "techniques" / "fabric.md").write_text(
+                "[Figure 1 — Fabric](../../plugins/fabric.drawio)\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(PagesBuildError, "escapes skills/ and docs/"):
+                check_sources(root)
 
     def test_fails_when_export_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

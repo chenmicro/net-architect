@@ -12,6 +12,13 @@ are left uncommitted unless the user explicitly asks. When asked to commit:
 - Every commit must carry a `Co-authored-by` trailer identifying the LLM that
   performed the write, and a `Signed-off-by` trailer attributed to the author
   identity resolved from the active `git config`.
+- **CI must pass.** Before committing, run the local check for each kind of file
+  changed, and fix every failure. These checks catch what would fail the
+  `.github/workflows/pages.yml` build:
+  - Markdown: `python tools/build_pages.py --check` (reads the sources in place; no
+    SVG export or assembly needed)
+  - `.drawio`: `python tools/drawio_validate.py <file>`
+  - `tools/`: `python -m unittest tools/test_build_pages.py`
 - Commit messages must conform to the [Conventional Commits](https://www.conventionalcommits.org/)
   specification.
 - **Use `.git/COMMIT_MSG` for multi-line messages.** Never pass a multi-line
