@@ -6,7 +6,9 @@ stdio. It isn't installed by cloning the repo alone, because it has its own depe
 
 ## Install
 
-You need Node.js 18+ and outbound internet access (see [Network access](#network-access)).
+You need Node.js 20+ (the MCP SDK v2 minimum) and outbound internet access (see
+[Network access](#network-access)).
+Node.js 22+ and a local Chrome are optional; see [Optional browser](#optional-browser).
 
 ```bash
 cd mcp/doc-fetcher
@@ -15,21 +17,34 @@ npm install
 
 Every clone needs its own `npm install`, because `node_modules/` is gitignored.
 
-## Optional API keys
+## Optional API key
 
-Both keys are optional. `doc-fetcher` works without them, but it's more fragile on
-blocked search backends and JavaScript-heavy vendor pages. Set the variable and the tool
-switches backend automatically.
-
-| Tool | Without a key | With a key |
-|---|---|---|
-| `search_web` | Scrapes DuckDuckGo HTML, which is routinely blocked from server, cloud, and CI IPs | `BRAVE_API_KEY` from [brave.com/search/api](https://brave.com/search/api/) (free tier available) |
-| `fetch_doc` | Raw GET with HTML and PDF parsing, which returns an empty shell on JavaScript-rendered pages | `FIRECRAWL_API_KEY` from [firecrawl.dev](https://www.firecrawl.dev/) (free tier available, also self-hostable) |
+`search_web` needs `BRAVE_API_KEY` from [brave.com/search/api](https://brave.com/search/api/)
+(free tier available). Without it, `search_web` refuses every request; the other tools
+don't use it. The server reads the key from the repo-root `.env` or the environment.
 
 ```bash
 export BRAVE_API_KEY="your-key-here"
-export FIRECRAWL_API_KEY="your-key-here"
 ```
+
+## Optional browser
+
+`fetch_doc` loads each URL in a local headless Chrome, driven over the Chrome DevTools
+Protocol, when one is available. A real browser gets through sites that reset or stall
+every non-browser connection whatever its headers (www.hpe.com is one), and it reads
+JavaScript-rendered pages after they render. Each call starts its own Chrome with a
+throwaway profile, so a call takes a few seconds.
+
+The browser is optional. Without it, `fetch_doc` falls back to a plain HTTP GET and adds a
+note to its output saying so; this is the expected mode in Docker images without Chrome.
+
+| Variable | Effect |
+|---|---|
+| `CHROME_PATH` | Path to the Chrome, Chromium or Edge binary. Without it the server looks in the standard install locations, and on Linux for `google-chrome`, `chromium` and similar on `PATH` |
+| `DOC_FETCHER_BROWSER=off` | Never start a browser; always use the plain HTTP GET |
+
+The browser also needs Node.js 22+, which has a built-in WebSocket; on older Node the
+server uses the plain HTTP GET. The server logs which mode it uses on stderr at startup.
 
 ## Verify
 
@@ -58,8 +73,7 @@ For other clients, add this to the client's MCP configuration, keeping the keys 
       "args": ["tsx", "index.ts"],
       "cwd": "/absolute/path/to/net-architect/mcp/doc-fetcher",
       "env": {
-        "BRAVE_API_KEY": "your-key-here",
-        "FIRECRAWL_API_KEY": "your-key-here"
+        "BRAVE_API_KEY": "your-key-here"
       }
     }
   }
@@ -71,7 +85,6 @@ For example, in Claude Code, from the repo root:
 ```bash
 claude mcp add doc-fetcher \
   --env BRAVE_API_KEY="$BRAVE_API_KEY" \
-  --env FIRECRAWL_API_KEY="$FIRECRAWL_API_KEY" \
   -- npx tsx mcp/doc-fetcher/index.ts
 ```
 
@@ -83,7 +96,17 @@ claude mcp add doc-fetcher \
 | `fetch_draft` | `{ "name": "draft-sajassi-drake-l2vpn-evpn-overlay-00" }` | Draft text. Needs the exact revision; call `search_ietf` if you only know the topic |
 | `search_ietf` | `{ "query": "evpn overlay", "limit": 3 }` | Matching drafts and RFCs by name, revision, title, and datatracker link |
 | `search_web` | `{ "query": "Cisco Nexus 9364C-GX datasheet", "count": 5 }` | Numbered title, URL, and snippet results. Use it to find a URL for `fetch_doc` |
-| `fetch_doc` | `{ "url": "https://www.rfc-editor.org/rfc/rfc9000.pdf" }` | Plain text from an HTML or PDF URL. An unsupported type returns an error naming the type |
+| `fetch_doc` | `{ "url": "https://www.rfc-editor.org/rfc/rfc9000.pdf", "timeout_ms": 60000 }` | Plain text from an HTML, PDF, text or JSON URL, loaded in headless Chrome when available. An unsupported type returns an error naming the type |
+| `hpe_search_quickspecs` | `{ "query": "6400 Switch Series" }` | HPE QuickSpecs whose titles match, with document ID, last-updated date and page URL. `include_retired` adds retired ones |
+| `hpe_quickspecs` | `{ "id": "a00073540enw", "section": "Technical Specifications" }` | A QuickSpecs PDF as text: one section, or all, paged with `offset` and `max_chars`. `save_pdf_to` also saves the PDF |
+| `hpe_eol_notices` | `{ "query": "8320" }` | HPE Networking Support Portal end-of-life notices, newest first, with announcement, end-of-sale and end-of-support dates and the notice ID |
+| `hpe_eol_notice` | `{ "id": "Tm90aWZpY2F0aW9uOjE3MzA4NA==" }` | One notice: milestones, SKU table and replacement SKUs |
+
+The `hpe_*` tools need the browser (see [Optional browser](#optional-browser)): every HPE
+host they use refuses non-browser clients. They call the endpoints that HPE's own pages
+use, which are undocumented and can change; the manual method is in
+[hpe.md](../../skills/vendor-matrix/hpe/hpe.md#documentation-sources). The code is in
+`hpe.ts`; the shared Chrome client is `browser.ts`, and text conversion `doc-text.ts`.
 
 ## Network access
 
@@ -95,9 +118,9 @@ fails outright rather than returning stale data if the host is unreachable.
 | `www.rfc-editor.org` | `fetch_rfc` |
 | `www.ietf.org` | `fetch_draft` |
 | `datatracker.ietf.org` | `search_ietf` |
-| `api.search.brave.com` or `html.duckduckgo.com` | `search_web`, with or without `BRAVE_API_KEY` |
-| `api.firecrawl.dev` | `fetch_doc` with `FIRECRAWL_API_KEY` |
-| The vendor's own domain | `fetch_doc` without a key, so it needs unrestricted HTTPS egress |
+| `api.search.brave.com` | `search_web` |
+| The vendor's own domain | `fetch_doc`, so it needs unrestricted HTTPS egress. In browser mode, Chrome also loads the page's scripts, styles and images from their own hosts |
+| `www.hpe.com`, `networkingsupport.hpe.com` | `hpe_*` tools |
 
 Huawei product documentation requires a login, so this tool can't retrieve it.
 
@@ -108,15 +131,16 @@ Huawei product documentation requires a login, so this tool can't retrieve it.
   `curl -sS -o /dev/null -w "%{http_code}\n" https://www.rfc-editor.org/`.
 - **`fetch_draft` returns HTTP 404**: the revision is wrong, or the draft was superseded
   or expired. Use `search_ietf` to find the current name.
-- **`search_web` reports a DuckDuckGo anti-bot challenge**: expected from datacenter,
-  cloud, and CI IPs. Set `BRAVE_API_KEY`; there's no workaround on the DuckDuckGo path.
-- **`fetch_doc` misses content you can see in a browser**: the page is client-rendered
-  and the raw GET doesn't run JavaScript. Set `FIRECRAWL_API_KEY`.
-- **`fetch_doc` returns a PDF parse error**: this happens on malformed test PDFs without
-  `FIRECRAWL_API_KEY`. If a vendor PDF fails, it's likely image-only; neither `pdf-parse`
-  nor Firecrawl can OCR it.
-- **`fetch_doc` returns "Unsupported content type"**: the no-key path handles only HTML
-  and PDF. The message names the type it saw, so check the URL.
-- **`fetch_doc` returns a Firecrawl error**: this path wasn't tested live when the tool
-  was built. Check the message against [Firecrawl's API docs](https://docs.firecrawl.dev/);
-  the integration is a plain REST call to `/v1/scrape`.
+- **`search_web` says `BRAVE_API_KEY` is required**: set the key in the repo-root `.env`
+  or the environment and restart the server.
+- **`fetch_doc` output ends with "fetched with a plain HTTP GET"**: no browser was used.
+  Install Chrome, set `CHROME_PATH`, or check that Node.js is 22+ and
+  `DOC_FETCHER_BROWSER` isn't `off`. The startup line on stderr says which mode is active.
+- **`fetch_doc` fails with "fetch failed" or a timeout on a site that opens in a
+  browser**: the site blocks non-browser clients, which only browser mode gets past.
+- **`fetch_doc` times out in browser mode**: the page didn't finish loading within
+  `timeout_ms` (default 45000); raise it for slow sites.
+- **`fetch_doc` returns a PDF parse error**: the PDF is malformed or image-only;
+  `pdf-parse` can't OCR it.
+- **`fetch_doc` returns "Unsupported content type"**: it handles HTML, PDF, text and
+  JSON. The message names the type it saw, so check the URL.

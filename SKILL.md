@@ -129,7 +129,7 @@ vendor's own current documentation.
 |---|---|---|
 | **Known URL** (HTML page) | `mcp-server-fetch` `fetch` | Preferred. Handles HTML→markdown, robots.txt, redirects. No per-query cost. |
 | **Unknown URL** (need to discover) | `doc-fetcher` `search_web` | Discovery only (Brave Search, has a quota). Fetch the result URLs with `mcp-server-fetch` — never rely on snippets alone. |
-| **PDF or non-HTML** | `doc-fetcher` `fetch_doc` | Only when `mcp-server-fetch` can't handle the format. |
+| **PDF, JavaScript-rendered page, or a site that blocks `mcp-server-fetch`** | `doc-fetcher` `fetch_doc` | Loads the URL in a local headless Chrome when one is available (plain HTTP GET otherwise), so it gets through sites that refuse non-browser clients, such as www.hpe.com. Slower; use it when `mcp-server-fetch` can't handle the format or the site. |
 | **IETF RFC/draft** | `doc-fetcher` `fetch_rfc` / `fetch_draft` / `search_ietf` | See step 4. |
 | **Huawei product documentation** | Local HedEx library | Do not fetch or search the web for it: it requires login. Read the library the user supplied; if the needed library is missing, ask the user. See [Documentation sources](skills/vendor-matrix/huawei/huawei.md#documentation-sources). |
 

@@ -3,16 +3,25 @@
 // drafts by number/name, general web search to locate a vendor's own docs, and
 // arbitrary vendor spec sheets, datasheets, and whitepapers (HTML or PDF) by
 // URL, normalized to plain text. No write path: every tool here is a GET,
-// nothing here can push config or state anywhere.
+// nothing here can push config or state anywhere. fetch_doc loads pages in a
+// local headless Chrome so that sites which block non-browser clients still work.
 
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { config as loadEnv } from "dotenv";
-import { compile as compileHtmlToText } from "html-to-text";
-import pdfParse from "pdf-parse";
 import { z } from "zod";
+import { DEFAULT_BROWSER_TIMEOUT_MS, MAX_DOWNLOAD_BYTES, type FetchedDoc, fetchViaChrome, findChrome } from "./browser.js";
+import { UnsupportedTypeError, docToText } from "./doc-text.js";
+import { registerHpeTools } from "./hpe.js";
+
+// stdout carries JSON-RPC to the MCP client, and the transport writes to it directly.
+// Libraries that print with console.log (pdf-parse's PDF.js warns "Warning: TT: ..."
+// on some fonts) would corrupt that stream, so send their output to stderr.
+console.log = console.error;
+console.info = console.error;
+console.debug = console.error;
 
 // Load API keys from a .env file at the repo root, regardless of the cwd
 // this server is launched from.
@@ -24,15 +33,7 @@ const DATATRACKER_API_BASE = "https://datatracker.ietf.org/api/v1";
 const BRAVE_SEARCH_API = "https://api.search.brave.com/res/v1/web/search";
 const DEFAULT_MAX_CHARS = 20_000;
 const DEFAULT_SEARCH_COUNT = 8;
-const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024; // guard against accidentally fetching huge files
 
-const htmlToText = compileHtmlToText({
-  wordwrap: false,
-  selectors: [
-    { selector: "a", options: { ignoreHref: true } },
-    { selector: "img", format: "skip" },
-  ],
-});
 
 function truncate(text: string, max: number): { text: string; truncated: boolean } {
   if (text.length <= max) return { text, truncated: false };
@@ -87,24 +88,38 @@ async function fetchWithRetry(
   throw lastError;
 }
 
+/** Plain HTTP GET, used only when no Chrome is available. */
+async function fetchPlain(url: string): Promise<FetchedDoc> {
+  const res = await fetchWithRetry(url);
+  const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+  const size = Number(res.headers.get("content-length") ?? "0");
+  if (size > MAX_DOWNLOAD_BYTES) {
+    throw new Error(`reported size ${size} bytes exceeds the ${MAX_DOWNLOAD_BYTES}-byte limit for this tool`);
+  }
+  return { status: res.status, contentType, finalUrl: res.url || url, body: Buffer.from(await res.arrayBuffer()) };
+}
+
 // ---- MCP server ----
 
 const server = new McpServer({ name: "doc-fetcher", version: "0.1.0" });
 
-server.tool(
+server.registerTool(
   "fetch_rfc",
-  "Fetch the plaintext of an IETF RFC by number from rfc-editor.org. Use this " +
-    "whenever a design claim hinges on a specific RFC's normative language " +
-    "(MUST/SHOULD/MAY) or section structure, instead of relying on recall.",
   {
-    number: z.number().int().positive().describe("RFC number, e.g. 7432 for RFC 7432"),
-    max_chars: z
-      .number()
-      .int()
-      .positive()
-      .max(100_000)
-      .optional()
-      .describe("Max characters to return before truncating (default 20000)"),
+    description:
+      "Fetch the plaintext of an IETF RFC by number from rfc-editor.org. Use this " +
+      "whenever a design claim hinges on a specific RFC's normative language " +
+      "(MUST/SHOULD/MAY) or section structure, instead of relying on recall.",
+    inputSchema: z.object({
+      number: z.number().int().positive().describe("RFC number, e.g. 7432 for RFC 7432"),
+      max_chars: z
+        .number()
+        .int()
+        .positive()
+        .max(100_000)
+        .optional()
+        .describe("Max characters to return before truncating (default 20000)"),
+    }),
   },
   async ({ number, max_chars }) => {
     const url = `${RFC_EDITOR_BASE}/rfc${number}.txt`;
@@ -137,15 +152,18 @@ server.tool(
   },
 );
 
-server.tool(
+server.registerTool(
   "fetch_draft",
-  "Fetch the plaintext of an IETF Internet-Draft from the IETF archive. Requires " +
-    "the full draft name including its revision (e.g. draft-ietf-bess-evpn-overlay-12) " +
-    "— use search_ietf first if the exact revision isn't known, since drafts (unlike " +
-    "RFCs) are revised and old revisions can be superseded or expired.",
   {
-    name: z.string().min(1).describe("Full draft name with revision, e.g. draft-ietf-bess-evpn-overlay-12"),
-    max_chars: z.number().int().positive().max(100_000).optional(),
+    description:
+      "Fetch the plaintext of an IETF Internet-Draft from the IETF archive. Requires " +
+      "the full draft name including its revision (e.g. draft-ietf-bess-evpn-overlay-12) " +
+      "— use search_ietf first if the exact revision isn't known, since drafts (unlike " +
+      "RFCs) are revised and old revisions can be superseded or expired.",
+    inputSchema: z.object({
+      name: z.string().min(1).describe("Full draft name with revision, e.g. draft-ietf-bess-evpn-overlay-12"),
+      max_chars: z.number().int().positive().max(100_000).optional(),
+    }),
   },
   async ({ name, max_chars }) => {
     const draftName = name.endsWith(".txt") ? name.slice(0, -4) : name;
@@ -188,15 +206,18 @@ server.tool(
   },
 );
 
-server.tool(
+server.registerTool(
   "search_ietf",
-  "Search the IETF Datatracker for RFCs and Internet-Drafts by name/title keyword. " +
-    "Returns name, revision, status, and a datatracker link per match — use this to " +
-    "resolve an informal reference (e.g. 'EVPN overlay') to an exact RFC number or " +
-    "current draft revision before calling fetch_rfc / fetch_draft.",
   {
-    query: z.string().min(1).describe("Keyword to search for, e.g. 'evpn overlay'"),
-    limit: z.number().int().positive().max(50).optional().describe("Max results (default 10)"),
+    description:
+      "Search the IETF Datatracker for RFCs and Internet-Drafts by name/title keyword. " +
+      "Returns name, revision, status, and a datatracker link per match — use this to " +
+      "resolve an informal reference (e.g. 'EVPN overlay') to an exact RFC number or " +
+      "current draft revision before calling fetch_rfc / fetch_draft.",
+    inputSchema: z.object({
+      query: z.string().min(1).describe("Keyword to search for, e.g. 'evpn overlay'"),
+      limit: z.number().int().positive().max(50).optional().describe("Max results (default 10)"),
+    }),
   },
   async ({ query, limit }) => {
     const params = new URLSearchParams({
@@ -267,19 +288,22 @@ async function searchBrave(query: string, count: number): Promise<SearchResult[]
   }));
 }
 
-server.tool(
+server.registerTool(
   "search_web",
-  "General-purpose web search via the Brave Search API. Use this to locate a " +
-    "vendor's own documentation, datasheet, or spec sheet when the exact URL isn't " +
-    "already known (e.g. 'Cisco Nexus 9364C-GX datasheet', or 'site:arista.com " +
-    "7800R4 buffer architecture'). Returns title, URL, and snippet per result; feed " +
-    "a result's URL into fetch_doc (or mcp-server-fetch for HTML pages) to retrieve " +
-    "and read the actual page content — this tool only searches, it doesn't return " +
-    "full document text. Requires BRAVE_API_KEY in the environment; fails with a " +
-    "clear error if it isn't set.",
   {
-    query: z.string().min(1).describe("Search query, e.g. 'Arista 7800R4 datasheet' or 'site:cisco.com Silicon One'"),
-    count: z.number().int().positive().max(20).optional().describe("Max results to return (default 8)"),
+    description:
+      "General-purpose web search via the Brave Search API. Use this to locate a " +
+      "vendor's own documentation, datasheet, or spec sheet when the exact URL isn't " +
+      "already known (e.g. 'Cisco Nexus 9364C-GX datasheet', or 'site:arista.com " +
+      "7800R4 buffer architecture'). Returns title, URL, and snippet per result; feed " +
+      "a result's URL into fetch_doc (or mcp-server-fetch for HTML pages) to retrieve " +
+      "and read the actual page content — this tool only searches, it doesn't return " +
+      "full document text. Requires BRAVE_API_KEY in the environment; fails with a " +
+      "clear error if it isn't set.",
+    inputSchema: z.object({
+      query: z.string().min(1).describe("Search query, e.g. 'Arista 7800R4 datasheet' or 'site:cisco.com Silicon One'"),
+      count: z.number().int().positive().max(20).optional().describe("Max results to return (default 8)"),
+    }),
   },
   async ({ query, count }) => {
     const n = count ?? DEFAULT_SEARCH_COUNT;
@@ -311,92 +335,95 @@ server.tool(
   },
 );
 
-server.tool(
+server.registerTool(
   "fetch_doc",
-  "Legacy fetch for PDF and plain-text documents. For HTML pages (vendor docs, " +
-    "datasheets, spec sheets), prefer the `fetch` tool from the `mcp-server-fetch` " +
-    "MCP server (also configured in .mcp.json) — it handles HTML→markdown conversion " +
-    "and has better robots.txt/redirect handling. Use this tool only when you need " +
-    "PDF text extraction or when fetching a non-HTML resource (JSON, plain text). " +
-    "Handles HTML (converted to readable text) and PDF (text-extracted) based on " +
-    "the response's content type; any other content type is rejected.",
   {
-    url: z.string().url().describe("Full URL of the document to fetch, e.g. a vendor datasheet PDF or HTML page"),
-    max_chars: z
-      .number()
-      .int()
-      .positive()
-      .max(100_000)
-      .optional()
-      .describe("Max characters to return before truncating (default 20000)"),
+    description:
+      "Fetch a vendor document by URL (datasheet, spec sheet, product page, whitepaper, " +
+      "end-of-sale notice; HTML or PDF) and return it as plain text. When a local Chrome " +
+      "is available, the URL is loaded in headless Chrome, so it works on sites that block " +
+      "non-browser clients (e.g. www.hpe.com) and on pages rendered by JavaScript; HTML is " +
+      "read from the rendered page. Without Chrome it falls back to a plain HTTP GET and " +
+      "says so. A browser load takes several seconds: for ordinary HTML pages use the " +
+      "`fetch` tool from `mcp-server-fetch` first, and use this tool for PDFs, " +
+      "JavaScript-rendered pages, or sites where that tool fails or times out. Content " +
+      "types other than HTML, PDF, text and JSON are rejected.",
+    inputSchema: z.object({
+      url: z.url().describe("Full http(s) URL of the document, e.g. a vendor datasheet PDF or HTML page"),
+      max_chars: z
+        .number()
+        .int()
+        .positive()
+        .max(100_000)
+        .optional()
+        .describe("Max characters to return before truncating (default 20000)"),
+      timeout_ms: z
+        .number()
+        .int()
+        .min(5_000)
+        .max(180_000)
+        .optional()
+        .describe(`Browser load timeout in ms (default ${DEFAULT_BROWSER_TIMEOUT_MS}); raise it for slow sites`),
+    }),
   },
-  async ({ url, max_chars }) => {
+  async ({ url, max_chars, timeout_ms }) => {
     const max = max_chars ?? DEFAULT_MAX_CHARS;
+    const fail = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
 
-    let res: Response;
+    const protocol = new URL(url).protocol;
+    if (protocol !== "http:" && protocol !== "https:") {
+      return fail(`Refusing to fetch ${url}: only http and https URLs are supported.`);
+    }
+
+    const chromePath = findChrome();
+    const timeoutMs = timeout_ms ?? DEFAULT_BROWSER_TIMEOUT_MS;
+    let doc: FetchedDoc;
     try {
-      res = await fetchWithRetry(url);
+      doc = chromePath ? await fetchViaChrome(chromePath, url, timeoutMs) : await fetchPlain(url);
     } catch (err) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Failed to fetch ${url}: ${err instanceof Error ? err.message : String(err)} (timeout: ${DEFAULT_TIMEOUT_MS}ms)`,
-          },
-        ],
-      };
+      const reason = err instanceof Error ? err.message : String(err);
+      const how = chromePath ? `headless Chrome, timeout ${timeoutMs}ms` : `plain HTTP, timeout ${DEFAULT_TIMEOUT_MS}ms`;
+      return fail(`Failed to fetch ${url}: ${reason} (${how})`);
     }
-    if (!res.ok) {
-      return {
-        isError: true,
-        content: [{ type: "text", text: `Failed to fetch ${url}: HTTP ${res.status}` }],
-      };
-    }
-
-    const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
-    const contentLength = Number(res.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_DOWNLOAD_BYTES) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Refusing to fetch ${url}: reported size ${contentLength} bytes exceeds the ${MAX_DOWNLOAD_BYTES}-byte limit for this tool.`,
-          },
-        ],
-      };
-    }
+    if (doc.status >= 400) return fail(`Failed to fetch ${url}: HTTP ${doc.status}`);
 
     let text: string;
-    if (contentType.includes("application/pdf") || url.toLowerCase().endsWith(".pdf")) {
-      const buffer = Buffer.from(await res.arrayBuffer());
-      const parsed = await pdfParse(buffer);
-      text = parsed.text;
-    } else if (contentType.includes("text/html")) {
-      text = htmlToText(await res.text());
-    } else if (contentType.startsWith("text/") || contentType.includes("json") || contentType === "") {
-      text = await res.text();
-    } else {
-      return {
-        isError: true,
-        content: [
-          {
-            type: "text",
-            text: `Unsupported content type "${contentType}" at ${url}. This tool handles HTML and PDF only.`,
-          },
-        ],
-      };
+    try {
+      text = await docToText(doc);
+    } catch (err) {
+      if (err instanceof UnsupportedTypeError) {
+        return fail(`Unsupported content type "${err.message}" at ${url}. This tool handles HTML, PDF, text and JSON only.`);
+      }
+      return fail(`Failed to read ${url}: ${err instanceof Error ? err.message : String(err)}`);
     }
 
     const { text: truncatedText, truncated } = truncate(text.trim(), max);
+    const note = chromePath
+      ? ""
+      : "\n\n[fetched with a plain HTTP GET: no browser available (install Chrome or set CHROME_PATH); " +
+        "JavaScript-rendered content and sites that block non-browser clients will be missing]";
     return {
-      content: [{ type: "text", text: truncated ? truncatedText + truncationNote(url, max) : truncatedText }],
+      content: [
+        { type: "text", text: (truncated ? truncatedText + truncationNote(url, max) : truncatedText) + note },
+      ],
     };
   },
 );
 
+// ---- Vendor modules ----
+
+registerHpeTools(server);
+
 // ---- Startup diagnostics ----
+
+{
+  const chromePath = findChrome();
+  console.error(
+    chromePath
+      ? `doc-fetcher: fetch_doc uses headless Chrome at ${chromePath}`
+      : "doc-fetcher: no browser for fetch_doc (Chrome not found, Node < 22, or DOC_FETCHER_BROWSER=off); falling back to plain HTTP GET",
+  );
+}
 
 if (!process.env.BRAVE_API_KEY) {
   console.error("doc-fetcher: WARNING — BRAVE_API_KEY not set; search_web will refuse all requests (get a free key at https://brave.com/search/api/)");
