@@ -6,7 +6,7 @@ and device detail live in the linked files.
 | Domain | Device line | Current software | Legacy (do not reference) | Solution / controller |
 |---|---|---|---|---|
 | Data center fabric | [CloudEngine (CE series)](cloudengine.md) | V300 (V300R026C00 for the CE9800/8800/6800 and CE16800 families) | V200 | [CloudFabric](cloudfabric.md) with iMaster NCE-Fabric |
-| Campus | S-series | V600 (V600R025C10) | V200 | iMaster NCE-Campus |
+| Campus | [CloudEngine S series](campus-switch.md) | V600 (V600R026C00) | V200 | iMaster NCE-Campus (CloudCampus) |
 | WAN | NetEngine (NE series) | — | — | iMaster NCE-IP |
 | Security | [HiSecEngine USG6000F / USG6000G firewalls](hisecengine-usg.md) | V600 (V600R026C00) | — | — |
 | Storage network | CloudEngine SAN models (box: CE6885-SAN, CE8855H-SAN, CE8865-SAN; chassis: CE16800-X) | Solution V100R026C00 (Stellar AI Fabric, Intelligent Lossless Scenario) | V100R025C10 (titled Xinghe Intelligent Fabric) | [NoF+](nof-plus.md) with OceanStor Dorado |

@@ -35,7 +35,8 @@
   and NAC/802.1X feature depth. Default choice for
   [techniques/core-agg-access.md](../../techniques/core-agg-access.md),
   [wireless.md](../../techniques/wireless.md), [nac.md](../../techniques/nac.md), and
-  [poe.md](../../techniques/poe.md).
+  [poe.md](../../techniques/poe.md). Series on sale and their generations (chassis,
+  enterprise fixed, industrial) are in [campus-switch.md](campus-switch.md).
 - **Nexus** is the data-center switching line — NX-OS based, optimized for
   low-latency, high-radix spine-leaf fabrics, VXLAN/EVPN, and DC-specific
   telemetry (e.g. buffer/queue visibility for AI fabric tuning). Default choice for
