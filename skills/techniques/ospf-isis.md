@@ -123,7 +123,7 @@
     *Changeable* — verify at Extreme Networks documentation:
     https://documentation.extremenetworks.com/
     Search for "Fabric Engine" or "SPBm" in current release documentation.
-    See [skills/vendor-matrix/extreme-networks.md](../vendor-matrix/extreme-networks.md)
+    See [skills/vendor-matrix/extreme-networks/extreme-networks.md](../vendor-matrix/extreme-networks/extreme-networks.md)
     for full Extreme Fabric details.
     Last confirmed: not fetched — written from architecture knowledge.
 
