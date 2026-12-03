@@ -1,41 +1,127 @@
 # HPE
 
-Hub for HPE Aruba Networking switching. Series and device detail live in the linked
-files.
+Hub for HPE Networking: the HPE Aruba Networking lines and the HPE Juniper Networking
+lines that came with Juniper Networks. Series and device detail live in the linked files.
 
 | Domain | Device line | Operating system | Management / fabric |
 |---|---|---|---|
-| Campus | [CX switches](campus-switch.md) | AOS-CX | HPE Aruba Networking Central; Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1] |
-| Campus, older generation | [2930F, 2930M, 5400R zl2](campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
+| Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | HPE Aruba Networking Central; Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1] |
+| Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
+| Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [8] |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
+| Data center, WAN | QFX switches, PTX and MX routers (not yet covered here) | Junos OS, Junos OS Evolved | See [Junos and Junos OS Evolved](#junos-and-junos-os-evolved) |
 
-Instant On, the Comware switches and Juniper-origin products are separate lines; Juniper
-is in [juniper.md](../juniper.md).
+Instant On and the Comware switches are separate lines, not covered here.
 
-## Validated Solution Guides (VSGs)
+## HPE Aruba Networking
+
+Campus switches run AOS-CX, with AOS-S on the older generation; see
+[aruba-campus-switch.md](aruba-campus-switch.md).
+
+### Validated Solution Guides (VSGs)
 
 HPE's validated designs, with design and deploy guides for campus, data center, and
 SD-WAN and branch [4]. Use them as Cisco CVDs are used: to check a
 design and a platform choice against what HPE validated. The NetConductor Architecture
 Guide [1] gives the fabric personas each CX series supports, which
-[campus-switch.md](campus-switch.md) uses for its fabric role column.
+[aruba-campus-switch.md](aruba-campus-switch.md) uses for its fabric role column.
+
+## HPE Juniper Networking
+
+The Juniper Networks lines, now sold as HPE Juniper Networking [8].
+
+### Junos and Junos OS Evolved
+
+- **Junos** is Juniper's long-standing, FreeBSD-derived NOS with a consistent
+  CLI and configuration model (structured, transactional config with commit/
+  rollback) across routing and switching platforms — the commit-confirm/
+  rollback model is a genuine operational strength worth calling out in change-
+  management-sensitive designs, since a bad config auto-reverts if not
+  confirmed within a timer.
+- **Junos Evolved** is the Linux-based, containerized re-platforming of Junos
+  used on newer high-end platforms (e.g. PTX, some QFX) — same config model and
+  CLI experience as classic Junos, but with a Linux-native underlying OS
+  enabling better container/microservices packaging of routing protocol
+  daemons and third-party app hosting. Check per-platform whether it's classic
+  Junos or Junos Evolved, since supported features and third-party app hosting
+  capability differ. No EX switch on sale runs Junos OS Evolved: the Pathfinder
+  hardware specifications give "Junos OS" for them [9], and the EX hardware
+  guides do not mention Junos OS Evolved [10].
+- One consistent config/CLI model across the whole portfolio (contrast with
+  Cisco's IOS-XE/NX-OS split) is Juniper's traditional differentiator — relevant
+  when a design spans multiple Juniper platform families and operational
+  consistency across them is a stated goal.
+
+### Mist AI
+
+- Juniper's AI-driven operations layer (from the Mist Systems acquisition),
+  originally wireless-focused and now extended across wired/campus and
+  increasingly DC — cloud-managed, with a strong emphasis on proactive
+  anomaly detection and automated root-cause analysis rather than
+  dashboard-and-alert-only monitoring.
+- **Marvis** is Mist's virtual network assistant — a conversational/AI
+  interface over the collected telemetry, aimed at reducing time-to-root-cause
+  for common issues (client connectivity failures, RF problems, DHCP/AAA
+  failures) by correlating telemetry automatically rather than requiring an
+  engineer to manually cross-reference logs across systems.
+- Wireless assurance (SLE — Service Level Expectations — metrics: time-to-
+  connect, throughput, roaming, coverage) is Mist's most mature area given its
+  origin as a wireless company — a strong fit when a campus wireless design
+  explicitly prioritizes measurable, AI-driven assurance over traditional
+  WLC dashboards (see [techniques/wireless.md](../../techniques/wireless.md)).
+
+### MX vs. PTX
+
+- **MX series**: Juniper's services/edge routing platform — broad feature
+  depth for L3VPN/L2VPN, subscriber management, and WAN-edge functions;
+  the default choice for a service-provider-edge or enterprise WAN-edge role — see
+  [techniques/mpls.md](../../techniques/mpls.md).
+- **PTX series**: Juniper's core/DC-oriented high-density routing platform —
+  optimized for raw throughput and port density (core transit, DC
+  interconnect, high-radix DC fabric spine) over the deep services feature set
+  MX carries; typically Junos Evolved-based on current generations.
+- Choosing between them is a role question, not a raw-performance one: MX
+  where rich edge services (VPN termination, subscriber policy) are required,
+  PTX where the role is high-throughput transit/core/DCI without that services
+  depth — using PTX in an edge-services role (or MX where pure high-radix
+  core throughput is the ask) is usually a sign of a role mismatch worth
+  flagging.
+
+### Juniper Validated Designs (JVDs)
+
+- Juniper's equivalent of a tested reference architecture per use case (DC
+  fabric, campus, WAN edge) — same role as Cisco's CVDs: use for
+  compatibility/scale sanity-checking, not as a substitute for sizing against
+  the actual deployment's numbers.
+- JVDs for DC fabric lean heavily on EVPN-VXLAN with Juniper's own
+  automation/orchestration layer (historically Apstra, now integrated into
+  Juniper's broader AI-Native Networking Platform) — worth checking whether a
+  given JVD assumes Apstra-based intent-driven fabric management or a
+  manually-configured EVPN-VXLAN build, since the operational model differs
+  substantially.
 
 ## Documentation sources
 
-| Need | Source |
-|---|---|
-| Series list per category | HPE Aruba Networking hardware documentation portal [5] |
-| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables |
-| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets |
-| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists |
-| Validated designs | VSG site [4] |
+Both lines are documented on HPE sites, except Juniper's end-of-life lists, which stay on
+support.juniper.net.
 
-These sites refuse non-browser clients or render their lists with JavaScript: fetch them
-with `doc-fetcher` `fetch_doc`, which loads the page in headless Chrome.
+| Need | HPE Aruba Networking | HPE Juniper Networking |
+|---|---|---|
+| Series list | Hardware documentation portal, per category [5] | HPE product page per line, for example "HPE Networking EX Switches" [8] |
+| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables | Juniper "Hardware Dates & Milestones" page per product line [11]; the HPE notices [6] carry none |
+| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets | Hardware guide per series on networkingdocs.hpe.com [10]; Pathfinder Hardware Compatibility Tool per model [9]; QuickSpecs where a series has them (the EX5200) [7] |
+| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists | Same psnow pattern [12] |
+| Software guides | Not covered here | Per-platform feature support in Feature Explorer [13]; licence tiers in the licensing guide [14] |
+| Validated designs | VSG site [4] | [JVDs](#juniper-validated-designs-jvds) |
+
+Most of these sites refuse non-browser clients or render their lists with JavaScript:
+fetch them with `doc-fetcher` `fetch_doc`, which loads the page in headless Chrome. The
+Juniper hardware guides on networkingdocs.hpe.com are the exception; see
+[Juniper sources](#juniper-sources).
 
 `doc-fetcher` has tools for the two most used sources: `hpe_search_quickspecs` and
 `hpe_quickspecs` for QuickSpecs, `hpe_eol_notices` and `hpe_eol_notice` for end-of-life
-notices. They implement the method below; use the method by hand when a tool fails,
+notices. They implement the methods below; use a method by hand when a tool fails,
 because the endpoints are HPE's own, undocumented ones and can change.
 
 ### QuickSpecs
@@ -69,6 +155,49 @@ A data sheet's PDF is at
 `https://www.hpe.com/psnow/generateDDS/x.pdf?oid=<number>&cc=WW&lc=EN` for `PSN` numbers
 (the digits between `PSN` and the country code).
 
+### Juniper sources
+
+1. **Redirects**: `www.juniper.net/documentation/...` redirects to the same path on
+   `networkingdocs.hpe.com`, and `www.juniper.net/us/en/products/...` to
+   `www.hpe.com/us/en/...` [8], [10]. `mcp-server-fetch` is refused by juniper.net's
+   robots.txt; `networkingdocs.hpe.com` downloads with `curl`.
+2. **End-of-life list** [11]: `https://support.juniper.net/support/eol/product/<line>_series/`
+   (for example `ex_series`) is rendered by JavaScript; read it with `doc-fetcher`
+   `fetch_doc`. It has one row per Technical Support Bulletin (TSB) with its SKUs, then EOL
+   Announced, Last Order, End of Hardware Failure Analysis, End of Engineering, Last
+   Software Version and End of Support. A series is off sale when the Last Order date has
+   passed for every chassis SKU. The TSB articles themselves need a support login.
+3. **Hardware guides** [10]: `https://networkingdocs.hpe.com/documentation/us/en/hardware/<series>/<series>.pdf`,
+   series in lower case with its suffix (`ex4100-f`, `ex4100-h`); topic pages are HTML
+   under `.../hardware/<series>/topics/...`. The EX9200 has no PDF at that path. Convert
+   with `pdftotext -raw` for per-model lists.
+4. **Data sheets** [12]: find the document ID with `doc-fetcher` `search_web`
+   (`site:hpe.com/psnow <series> data sheet`; the English ID ends in `enw`), then download
+   the PDF as for HPE Aruba Networking data sheets (above), through headless Chrome.
+   QuickSpecs, where a series has them, are found with `hpe_search_quickspecs`.
+5. **Hardware Compatibility Tool** [9]: `https://apps.juniper.net/hct/product/<SERIES>/hwspecs`
+   is rendered by JavaScript, with one column per model (ports, PoE, power). Some series
+   show "Hardware Specifications not available" (EX4650, EX9200, EX4100-H on the access
+   date).
+6. **Feature Explorer** [13]: the page is a JavaScript app, but its data endpoints answer
+   plain `curl` POSTs with a JSON body and `Content-Type: application/json`:
+   - `https://apps.juniper.net/feature-explorer/software-release` with
+     `{"software":"Junos OS"}` lists the releases (26.2R1-S1 the newest on the access
+     date).
+   - `.../getFeaturesForProductOnAReleaseAndSoftware.html` with
+     `{"software":"Junos OS","release":"26.2R1-S1","platform":"EX4400"}` returns the feature
+     tree for one platform (about 1.7 MB); leaves carry `featureKey`, `featureName` and
+     `introRelease`. Platform names are those in the Switching list of
+     `.../select-platform.html?typ=1&category=Switching` (`data-platform`), for example
+     "EX4400 Multigigabit" and "EX4650-48Y"; the EX4600 is not listed.
+   - `.../compareProducts` takes a list of `{productKey, software, platform}`, but timed
+     out (HTTP 504) for 25 platforms; call the single-platform endpoint per platform
+     instead and compare the `featureKey` sets.
+   Feature Explorer leaves out some long-standing features on some platforms (it lists
+   RIP and J-Web for the EX4100 but not the EX4400), so a feature missing from one
+   platform's list is not proof the platform lacks it. It carries no licence tier; the
+   Flex licence tables are in the licensing guide [14].
+
 ## References
 
 [1] "NetConductor Architecture Guide," Validated Solution Guide, HPE Aruba Networking, Nov. 24, 2026. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/200-companion-guides/080-campus-companions/020-NetConductor-Architecture-Guide/Media/PDF/Aruba_Central_NetConductor_design_Guide.pdf (accessed 2026-12-02). Verification: "General Terms", entry "HPE Aruba Central" (NetConductor, BGP EVPN VXLAN fabric).
@@ -84,3 +213,17 @@ A data sheet's PDF is at
 [6] "Notifications: Product End of Life," HPE Networking Support Portal. [Online]. Available: https://networkingsupport.hpe.com/notifications;notificationSortBy=announcementDate;notificationCategory=Product%20End%20of%20Life (accessed 2026-12-02). Verification: filter Product by "Switches".
 
 [7] "HPE QuickSpecs," HPE. [Online]. Available: https://quickspecs.hpe.com/overview.html (accessed 2026-12-02). Verification: "Search active QuickSpecs" opens the Resource Library filtered to QuickSpecs (https://www.hpe.com/us/en/resource-library.html/restype/quickspecs/status/active/sort/date); the FAQ covers retired QuickSpecs and the version history.
+
+[8] "HPE Networking EX Switches," HPE. [Online]. Available: https://www.hpe.com/us/en/juniper-ex-series-switches.html (accessed 2026-12-03). Verification: "Explore the HPE Networking EX Switches" carousel, one card per series with its data sheet link; "Simplify campus fabrics" (campus fabric workflow, EVPN/VXLAN); www.juniper.net/us/en/products/switches/ex-series.html redirects here.
+
+[9] "EX4400 Hardware Specifications," Pathfinder Hardware Compatibility Tool, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/hct/product/EX4400/hwspecs (accessed 2026-12-03). Verification: page needs JavaScript; Overview, row "OS Supported"; the same path with another series name serves the others.
+
+[10] "EX4400 Switch Hardware Guide," HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/hardware/ex4400/ex4400.pdf (accessed 2026-12-03). Verification: www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf redirects here; the same path pattern serves the other EX series.
+
+[11] "EX Series Hardware Dates & Milestones," Juniper Networks. [Online]. Available: https://support.juniper.net/support/eol/product/ex_series/ (accessed 2026-12-03). Verification: page needs JavaScript; "Last updated: 13 Nov 2026"; TSB table, Last Order column.
+
+[12] "HPE Networking EX4400 Switch Series," data sheet, HPE, a00150783enw. [Online]. Available: https://www.hpe.com/psnow/doc/a00150783enw (accessed 2026-12-03). Verification: PDF download through a browser; the same psnow pattern serves the other EX data sheets.
+
+[13] "Feature Explorer," Pathfinder, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/feature-explorer/ (accessed 2026-12-03). Verification: "Explore By Product", Switching, a platform and a Junos OS release; the data endpoints in "Juniper sources" item 6 return the same feature tree.
+
+[14] "Software Licenses for HPE Networking EX Switches," Licensing User Guide, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-ex.html (accessed 2026-12-03). Verification: Tables 1 to 8 (Flex SKUs, EX hardware classes, Flex features, MACsec and FBT SKUs, pre-Flex EX4650 and EX92XX).

@@ -6,7 +6,8 @@ series by generation so a design can tell an older platform from its successor. 
 three independent ladders: chassis switches, enterprise fixed switches, and industrial
 switches. The CX 9300 is in scope as the campus core switch HPE names for 8400
 replacements. The CX 10000 data center switch, Instant On, the Comware campus switches and
-Juniper-origin EX switches are out of scope. See the [HPE hub](hpe.md) for
+Juniper-origin EX switches are out of scope; the EX switches are in
+[juniper-campus-switch.md](juniper-campus-switch.md). See the [HPE hub](hpe.md) for
 the product lines.
 
 ## Series on sale
