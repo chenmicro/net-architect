@@ -8,6 +8,7 @@ Hub for Extreme Networks. Series detail lives in the linked files.
 | Campus, older generation | [X435, X440-G2, X465, VSP 4900](campus-switch.md) | ExtremeXOS; VOSS on the VSP 4900 |
 | Industrial | [ISW](campus-switch.md) | ISW software |
 | Data center | [SLX 9540, SLX 9640, 8000 series](campus-switch.md) | SLX-OS or Extreme ONE OS, per series |
+| Campus WLAN | [Access points and controllers](campus-wlan.md) (universal APs, AP360i/e; IQ Controller on UCP or virtual) | IQ Engine (ExtremeCloud IQ, Platform ONE) or ExtremeCloud IQ Controller, per AP |
 
 ## Product portfolio & platform strategy
 
@@ -142,7 +143,9 @@ Hub for Extreme Networks. Series detail lives in the linked files.
 
 - **ExtremeWireless**: Wi-Fi 6E/7 access points managed through
   ExtremeCloud IQ. Extreme was named a Leader in the IDC MarketScape:
-  Worldwide Enterprise Wireless LAN 2025 Vendor Assessment [20].
+  Worldwide Enterprise Wireless LAN 2025 Vendor Assessment [20]. The access points
+  and controllers on sale, their software trains and their uplink and PoE are in
+  [campus-wlan.md](campus-wlan.md).
 
 ## Design judgment — when to reach for Extreme
 

@@ -30,9 +30,11 @@ holds the design rules.
    [vxlan.md](../techniques/vxlan.md): the mechanisms behind the L2/L3 boundary choice in
    the architecture.
 4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md),
-   [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md) and
-   [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md): the access controllers
-   and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their uplink and PoE.
+   [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md),
+   [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md) and
+   [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
+   access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
+   uplink and PoE.
 5. [wireless.md](../techniques/wireless.md): controller architecture, AP density and RF
    planning behind the Wi-Fi choices.
 
