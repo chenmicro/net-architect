@@ -346,6 +346,23 @@ software package's NCE-Campus automation, not under N1 Basic or Foundation [13],
 conflict. The library's multicast-over-VXLAN page also says a VXLAN licence is installed and
 activated before delivery [1].
 
+**Native AC.** The fixed series with AP Management, S5732-H-V2 and S5755-H here and
+S6730-H-V2, S6750-H and S6780-H in [Distribution and core](#distribution-and-core), each
+manage up to 1,024 APs: AP IDs run from 0 to 1023 [1], and the data sheets give "1K" [8],
+[9], [10], [15], [16]. The S5732-H-V2 data sheet covers the all-optical models only; the
+library lists the multi-GE models (S5732-H24UM4Y2CZ-V2, S5732-H48UM4Y2CZ-V2) among the
+native AC hosts as well [1].
+
+- Without a licence a switch manages 16 APs; AP resource licences raise the number up to
+  the maximum [1], [10], [16]. The licence control items list S57 and S67 packs of 1, 32,
+  64 and 512 APs; the library's licence FAQ names packs of 16, 64, 128 and 512 [1].
+- In a stack the master's licence sets the number. After a master/standby switchover it
+  falls back to 16 unless a licence with the serial numbers of both members is loaded
+  within the 60-day trial period [1].
+- The native AC and M-LAG are mutually exclusive on these series (see
+  [Solution restrictions by series](#solution-restrictions-by-series)), so a switch hosting
+  the AC is made redundant by stacking.
+
 ## Industrial ladder
 
 Industrial models are a separate line: eight features are listed only for industrial
@@ -390,7 +407,7 @@ The CloudCampus solution adds these series rules [3]:
 
 ## References
 
-[1] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063, login required). Verify in: Get to Know the Product > Hardware Description > Chassis > Naming Conventions; > Chassis Overview; port speeds and PoE: > [series] > [model] (Overview, Description row; and the PoE power table that gives ports per 802.3at/802.3bt level); > S5731I-L > S5731I-L8T2S2XN (98012423); > S5755I-H and > S5755I-S model pages. Get to Know the Product > Product Description > S3700 Product Description > Application Scenarios. Per-feature series lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > VXLAN Configuration > VXLAN Configuration > Configuration Precautions for VXLAN and > High Availability Configuration > M-LAG Configuration > Configuration Precautions for M-LAG; > Configuration Precautions for PRP. Confirmed Dec. 1, 2026.
+[1] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063, login required). Verify in: Get to Know the Product > Hardware Description > Chassis > Naming Conventions; > Chassis Overview; port speeds and PoE: > [series] > [model] (Overview, Description row; and the PoE power table that gives ports per 802.3at/802.3bt level); > S5731I-L > S5731I-L8T2S2XN (98012423); > S5755I-H and > S5755I-S model pages. Get to Know the Product > Product Description > S3700 Product Description > Application Scenarios. Per-feature series lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > VXLAN Configuration > VXLAN Configuration > Configuration Precautions for VXLAN and > High Availability Configuration > M-LAG Configuration > Configuration Precautions for M-LAG; > Configuration Precautions for PRP. Native AC: Configuration > CLI Configuration Guide > WLAN-AC (Native AC) Configuration > AP Management Configuration > Configuration Precautions for AP Management (Hardware Requirements, Table 1); References > Command Reference > Command Reference > WLAN > AP Management Configuration Commands > ap-id (WLAN view), AP ID range; Installation > License Usage Guide > License Control Items > Conventional License Control Items (AP Resource License rows); > License FAQs > How Can I Expand the AP Management Capacity of a Device? and > How Many APs Can Connect to a Stack?. Confirmed Dec. 1, 2026; native AC items Dec. 5, 2026.
 
 
 
@@ -446,7 +463,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[8] "Huawei CloudEngine S6730-H-V2 Series 25GE Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/8036f31e691e4211950452c4f13298f5/M3T1A590N1245130265539485950/Huawei%20CloudEngine%20S6730-H-V2%20Series%2025GE%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6730-H48Y6C-V2 "3.6Tbps/4.8Tbps".
+[8] "Huawei CloudEngine S6730-H-V2 Series 25GE Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/8036f31e691e4211950452c4f13298f5/M3T1A590N1245130265539485950/Huawei%20CloudEngine%20S6730-H-V2%20Series%2025GE%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6730-H48Y6C-V2 "3.6Tbps/4.8Tbps"; "Functions and Features", Wireless management (integrated WLAN AC), "Total number of managed APs: 1K" (checked 2026-12-05).
 
 
 
@@ -454,7 +471,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[9] "Huawei CloudEngine S6750-H Series 100GE Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/1b3e12e7dd55479aa64f2f5a4163e773/M3T1A590N1245128794186534962/Huawei%20CloudEngine%20S6750-H%20Series%20100GE%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6750-H36C "7.2Tbps/ 8Tbps".
+[9] "Huawei CloudEngine S6750-H Series 100GE Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/1b3e12e7dd55479aa64f2f5a4163e773/M3T1A590N1245128794186534962/Huawei%20CloudEngine%20S6750-H%20Series%20100GE%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6750-H36C "7.2Tbps/ 8Tbps"; specifications table, Wireless management (integrated WLAN AC), "Total number of managed APs: 1K" (checked 2026-12-05).
 
 
 
@@ -462,7 +479,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[10] "Huawei CloudEngine S6780-H Series Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d70e835898464d71880f0f6d782bfb4f/M3T1A590N1245128500458700904/Huawei%20CloudEngine%20S6780-H%20Series%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6780-H4Z "14.4Tbps /16Tbps".
+[10] "Huawei CloudEngine S6780-H Series Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/d70e835898464d71880f0f6d782bfb4f/M3T1A590N1245128500458700904/Huawei%20CloudEngine%20S6780-H%20Series%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6780-H4Z "14.4Tbps /16Tbps"; "Product Features and Highlights", "can manage up to 1K APs" and the note "can manage 16 APs by default" (checked 2026-12-05).
 
 
 
@@ -500,7 +517,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[15] "Huawei CloudEngine S5732-H-V2 Series All-Optical Switches Datasheet," Huawei, PDF dated Nov. 17, 2025. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/f868fd821084416eae127984ea826e49/M3T1A590N1197230241557717177/Huawei%20CloudEngine%20S5732-H-V2%20Series%20All-Optical%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", switching capacity per model.
+[15] "Huawei CloudEngine S5732-H-V2 Series All-Optical Switches Datasheet," Huawei, PDF dated Nov. 17, 2025. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/f868fd821084416eae127984ea826e49/M3T1A590N1197230241557717177/Huawei%20CloudEngine%20S5732-H-V2%20Series%20All-Optical%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", switching capacity per model; "Functions and Features", Wireless management (integrated WLAN AC), "Total number of managed APs: 1K" (checked 2026-12-05).
 
 
 
@@ -508,7 +525,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[16] "Huawei CloudEngine S5755-H Series High-Quality Gigabit Switches Datasheet," Huawei, PDF dated Mar. 29, 2026. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/87cefff9bac646c6b1541ad3f827260d/M3T1A590N1245127033589965043/Huawei%20CloudEngine%20S5755-H%20Series%20High-Quality%20Gigabit%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", 696 Gbps for the 48-port models.
+[16] "Huawei CloudEngine S5755-H Series High-Quality Gigabit Switches Datasheet," Huawei, PDF dated Mar. 29, 2026. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/87cefff9bac646c6b1541ad3f827260d/M3T1A590N1245127033589965043/Huawei%20CloudEngine%20S5755-H%20Series%20High-Quality%20Gigabit%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", 696 Gbps for the 48-port models; product overview, native AC "can manage 1,024 APs" and the note "can manage 16 APs by default" (checked 2026-12-05).
 
 
 
