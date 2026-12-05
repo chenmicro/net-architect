@@ -16,6 +16,9 @@ editing a vendor file, together with the library-wide rules in
 - **Campus switch files** (`<vendor>/campus-switch.md` and the like) follow the layout in
   [campus-network.md](../scenarios/campus-network.md#applying-the-levels-in-a-vendor-file),
   next to the level scale they apply.
+- **Campus WLAN files** (`<vendor>/campus-wlan.md` and the like) follow the layout in
+  [campus-network.md](../scenarios/campus-network.md#applying-the-groups-in-a-vendor-file),
+  next to the access point groups they apply.
 - Every file ends with a `## References` section.
 
 ## What goes in a vendor file

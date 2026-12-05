@@ -4,14 +4,16 @@
 HPE Juniper or Extreme products, alone or mixed.** It covers so far:
 
 1. [Network design](#network-design): choosing the campus solution (not written yet),
-   then the switch level for each place in the architecture.
+   then the switch level for each place in the architecture, then the access points.
 2. [Architecture](#architecture): the tiers, the L2/L3 boundary and redundancy.
 3. [Switch levels](#switch-levels): one level scale for the fixed campus switch series of
    all vendors, so that a design can compare series by what they do.
+4. [Wi-Fi](#wi-fi): the groups that order each vendor's access points, and how an access
+   point sets the switch port it needs.
 
-Access points and other parts are to follow. Industrial switches are out of scope. Product
-facts stay in each vendor's campus file, which applies the levels to its own series; this
-file holds the design rules.
+Other parts are to follow. Industrial switches are out of scope. Product facts stay in each
+vendor's campus files, which apply the levels and groups to their own products; this file
+holds the design rules.
 
 ## Composes
 
@@ -27,10 +29,13 @@ file holds the design rules.
 3. [stp.md](../techniques/stp.md), [fhrp.md](../techniques/fhrp.md) and
    [vxlan.md](../techniques/vxlan.md): the mechanisms behind the L2/L3 boundary choice in
    the architecture.
+4. [wireless.md](../techniques/wireless.md): controller architecture, AP density and RF
+   planning behind the Wi-Fi choices.
 
 ## Network design
 
-A design runs in two steps: first the campus solution, then the switches.
+A design runs in three steps: first the campus solution, then the switches, then the access
+points.
 
 ### Solution selection
 
@@ -39,9 +44,23 @@ traditional), its controller and management, and its licensing. The solution dec
 vendors, whether the access layer is a fabric edge, and which roles distribution and core
 must carry. This step is not written yet.
 
-One rule holds already: each vendor's fabric edge role works with that vendor's fabric only.
-In a mixed-vendor campus, keep each fabric within one vendor and join the vendors with routed
-links, using the smallest common feature set.
+Rules that hold already:
+
+- Each vendor's fabric edge role works with that vendor's fabric only. In a mixed-vendor
+  campus, keep each fabric within one vendor and join the vendors with routed links, using
+  the smallest common feature set.
+- **WLAN control**: a controller appliance, a switch acting as the controller (native AC), an
+  AP acting as the controller for a small site, or cloud management. A native AC removes an
+  appliance but ties AP capacity and feature limits to the switch that hosts it; an
+  AP-hosted controller removes both appliance and licences but manages a few dozen APs at
+  most, with fewer features. The vendor files give the AP capacity of each option and the
+  switch series and AP models that can host the role.
+- **Zero-roaming coverage**: where clients move constantly between many small rooms, such as
+  hospital wards or warehouses with automated guided vehicles, a zero-roaming system feeds
+  all rooms from one radio set on one channel through antenna units, so a client never
+  hands over between APs. It is a solution of its own, not an AP choice: it fixes the
+  vendor, needs the vendor's antenna units and cabling, and the vendor files list it apart
+  from the access points.
 
 ### Switch selection
 
@@ -83,6 +102,23 @@ Choose the level for each place in the [architecture](#architecture), within the
 - An A3 access layer needs its fabric's border and control-plane roles on distribution or
   core. These roles are not part of the level; check them in the vendor file's
   distribution and core gate tables.
+
+### Access point selection
+
+Choose the AP for each area within the [solution](#solution-selection), then check that the
+access switch of that area can feed it:
+
+- **Group**: the Wi-Fi standard the clients and the budget call for, then the form factor of
+  the area (indoor, wall plate, outdoor, specialist). Within a group the vendor file orders
+  the APs by rate class; see [Wi-Fi](#wi-fi).
+- **Uplink**: the AP's fastest copper port sets the access speed of its switch port: a GE AP
+  fits -1G, a 2.5GE or 5GE AP fits -5G, a 10GE AP fits -10G. An AP with an optical uplink
+  needs a fibre port and power from another source.
+- **PoE**: the AP's PoE class for full function must not exceed what the switch port
+  delivers: 15.4 W for 802.3af, 30 W for 802.3at, 60 W for 802.3bt Class 6 and 90 W for
+  Class 8, at the switch port [4]. On a lower class most APs still run, with fewer streams,
+  narrower channels or a slower port; the vendor file states the cut per model. Count the
+  APs against the switch's PoE budget in its ports and PoE table.
 
 ## Architecture
 
@@ -277,6 +313,61 @@ direction the document does not state.
   exactly half, so that a few Wi-Fi 6E or Wi-Fi 7 access points get multigigabit links
   without an all-multigigabit switch. They keep the -1G suffix by the rule above.
 
+## Wi-Fi
+
+### Access point groups
+
+Access points are not given levels. Within one standard, APs differ mostly in radios and
+rate, which a single rate class already orders; a level scale would only cut that order
+into bands. Each vendor file groups its APs instead:
+
+1. **Standard**: BE for Wi-Fi 7 (802.11be), AX for Wi-Fi 6 and 6E (802.11ax).
+2. **Form factor**: indoor (ceiling or wall mount), wall plate (fits a wall box and often
+   adds wired ports for the room), outdoor, and specialist (for example rail transport).
+3. **Rate class**, highest first: the standard's prefix and the maximum rate the vendor
+   publishes, in Mbps, exactly as published (BE18670 for 18.67 Gbps). Marketing classes
+   such as AX3000 are rounded, and not every vendor rounds the same way, so the exact
+   figure is the one that compares across vendors.
+
+- Where a licence unlocks more streams (Huawei's RTU), the rate without it ranks the AP and
+  the rate with it is shown beside it.
+- A BE AP without a 6 GHz radio cannot use 320 MHz channels, which 802.11be allows only in
+  6 GHz [5]. A 6 GHz radio does not guarantee them either: some are limited to 160 or 80 MHz.
+  Likewise not every Wi-Fi 6 radio reaches 160 MHz, the widest 802.11ax channel. The vendor
+  file's Radios column shows the bands and, where the vendor publishes per-radio rates or
+  widths, the widest channel of each 6 GHz radio and of each Wi-Fi 6 5 GHz radio.
+- A model is listed when the vendor has a current product page for it, the public sign that
+  it is on sale. Variants with the radios of a listed model sold through other channels are
+  named in the scope note, not listed.
+
+### Applying the groups in a vendor file
+
+A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, in this order:
+
+- **Scope**: the software trains and libraries covered, and the models left out with the
+  reason.
+- **Software trains** where the vendor has more than one: which models run which.
+- **Access controllers**: one table (Controller, Train, Max APs, Max users, Forwarding,
+  Ports), ordered by Max APs; then the native AC (switch series that host it, linked to the
+  campus switch file), the AP-hosted controller where the vendor has one (the AP models or
+  series that host it, with their AP capacity) and cloud management.
+- **Access points**: one subsection per standard and form factor, BE before AX, in the order
+  indoor, wall plate, outdoor; specialist APs of every standard last, in one subsection.
+  Columns: Rate class (with its source), Model,
+  Radios (band and MIMO per radio in the default mode), Modes (the other radio modes, such
+  as dual-5G in place of 6 GHz; licensed modes marked), Uplink, PoE (lowest class for full
+  radios and wired ports; USB, IoT slots and PoE-out not counted), Max W, Antennas
+  (built-in type or external), Temp °C (long-term operating temperature), Bluetooth (BLE
+  version), IoT radios (radios built in besides BLE, which work without an added module) and
+  IoT expansion (IoT card slots and the USB port for an added module); outdoor tables add
+  IP (ingress protection) after Antennas. Models with the same values share a row. Notes under a table
+  state what a lower PoE class cuts.
+- **Zero-roaming systems**, where the vendor has them: parts, rate, coverage, uplink and
+  power, apart from the access points (see [Solution selection](#solution-selection)).
+- **Open items**, where the vendor's documents leave a value unstated: what is missing,
+  where it shows in the tables, and how to settle it.
+- **References**.
+
 ## References
 
 [1] "Cisco C9550 Series Smart Switches Data Sheet," Cisco, updated Nov. 9, 2026. [Online]. Available: https://www.cisco.com/site/us/en/products/collateral/networking/switches/c9550-series-smart-switches/index.html (accessed 2026-12-04). Verification: Table 5 "Chassis features", maximum chassis bandwidth "6.4 Tbps (full duplex)" for 2RU and "3.2 Tbps (full duplex)" for 1RU.
@@ -284,3 +375,7 @@ direction the document does not state.
 [2] "Huawei CloudEngine S6730-S-V2 Series Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/bba550180e9e4a07a8e46a7e222eb730/M3T1A590N1245129584197791830/Huawei%20CloudEngine%20S6730-S-V2%20Series%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", switching capacity per model and the note on the values before and after the slash.
 
 [3] "Huawei CloudEngine S6730-H-V2 Series 25GE Switches Datasheet," Huawei. [Online]. Available: https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/8036f31e691e4211950452c4f13298f5/M3T1A590N1245130265539485950/Huawei%20CloudEngine%20S6730-H-V2%20Series%2025GE%20Switches%20Datasheet.pdf (accessed 2026-12-04). Verification: "Models and Appearances", S6730-H48Y6C-V2 "3.6Tbps/4.8Tbps".
+
+[4] IEEE Standard for Ethernet, IEEE Std 802.3-2022, Clause 33 "Power over Ethernet over 2 pairs" (Type 1 and Type 2: 15.4 W and 30 W at the PSE, from 802.3af-2003 and 802.3at-2009) and Clause 145 "Power over Ethernet" (Type 3 and Type 4: Class 6 at 60 W and Class 8 at 90 W at the PSE, from 802.3bt-2018). [Online]. Available: https://standards.ieee.org/ieee/802.3/10422/
+
+[5] IEEE Standard for Information Technology--Telecommunications and Information Exchange between Systems Local and Metropolitan Area Networks--Specific Requirements Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications Amendment 8: Enhancements for Extremely High Throughput (EHT), IEEE Std 802.11be-2024. 320 MHz channels are defined for the 6 GHz band only. [Online]. Available: https://standards.ieee.org/ieee/802.11be/7516/
