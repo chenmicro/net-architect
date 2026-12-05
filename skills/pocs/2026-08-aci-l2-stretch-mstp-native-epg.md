@@ -1,7 +1,7 @@
 # POC: ACI L2 stretch to external SDN region — shared subnet, separate MSTP domains
 
-> Based on product documentation, not lab-tested. The test cases and issues are
-> predicted, not observed.
+> Based on product documentation, not lab-tested. The test cases are predicted, not
+> observed.
 
 ## Background
 
@@ -191,54 +191,6 @@ MSTP domain.
 
 ## Issues encountered
 
-### ISSUE-01: Single native-VLAN EPG merges MSTP domains
-
-**Found in**: TC-01
-
-**Symptom**: With a single native-VLAN EPG covering both internal and external ports, MSTP BPDUs from the internal domain appear on external ports. The two MSTP regions elect a single root bridge — potentially on the wrong side for one domain, causing re-convergence.
-
-**Root cause**: Flood in Encapsulation scopes BUM traffic per-VLAN, not per-port. A single native-VLAN EPG carries untagged BPDUs from both sides in the same VLAN scope, so BPDUs flood freely between internal and external ports.
-
-**Fix**: Create two separate native-VLAN EPGs — EPG-Native-Inside and EPG-Native-Outside — each with access/untagged bindings on their respective port sets. ACI allows multiple EPGs with untagged bindings in the same bridge domain; the only constraint is that a given physical port can have at most one untagged binding [1, pp. 129–130].
-
-**Verification**: Capture BPDUs on external-facing ports — no BPDUs from internal domain present. Each MSTP region retains its own root bridge.
-
-### ISSUE-02: Untagged MSTP BPDUs silently dropped without native-VLAN EPG
-
-**Found in**:
-
-**Symptom**: External MSTP domain cannot detect topology changes through the fabric. BPDU frames are not forwarded.
-
-**Root cause**: MSTP BPDU frames carry no VLAN tag — they are sent untagged over the native VLAN [1, p. 129] [2]. Without a VLAN tag, ACI cannot classify the BPDU into any EPG, and the frame is silently dropped. The external MSTP domain becomes partitioned across the ACI fabric.
-
-**Fix**: Create native-VLAN EPGs with access/untagged static port bindings. The physical domain's VLAN pool must include the native VLAN ID so the leaf port accepts the untagged BPDU frames [2]. In the ACI GUI, the port mode shows as "Access (802.1P)" — this maps to "native" (untagged) in the ACI object model [3].
-
-**Verification**: `show spanning-tree` on external switches shows BPDUs sent and received across the ACI uplink. MSTP topology changes propagate correctly within each domain.
-
-### ISSUE-03: Cross-VLAN BUM leakage without Flood in Encapsulation
-
-**Found in**: TC-02
-
-**Symptom**: When Flood in Encapsulation is disabled, the four-EPG design provides no isolation. Broadcast from VLAN 10 (EPG-Inside) reaches VLAN 20 (EPG-Outside). Unknown-unicast flooding from one side hits the other side's endpoints. MSTP BPDUs cross between native-VLAN EPGs.
-
-**Root cause**: Without Flood in Encapsulation, ACI defaults to flooding BUM traffic at the bridge-domain level regardless of VLAN tag [1, pp. 113–114]. All four EPGs collapse into a single BUM domain.
-
-**Fix**: Enable Flood in Encapsulation on the bridge domain. This scopes BUM traffic per-VLAN: BPDUs in EPG-Native-Inside stay within that EPG's port set; BPDUs in EPG-Native-Outside stay within its port set.
-
-**Verification**: Before fix — BPDU capture shows cross-domain leakage. After fix — clean separation. Proxy ARP also becomes available only after Flood in Encapsulation is enabled.
-
-### ISSUE-04: BPDU Guard on uplink err-disables legitimate link
-
-**Found in**: TC-04
-
-**Symptom**: Enabling BPDU Guard on the ACI uplink port causes the port to err-disable when a legitimate BPDU arrives from the external switch.
-
-**Root cause**: BPDU Guard is designed for access ports — it err-disables any port that receives a BPDU [1, p. 129]. On an uplink connected to an external switch running STP, BPDUs are expected and legitimate. BPDU Guard on the uplink breaks connectivity entirely.
-
-**Fix**: Place BPDU Guard on **access ports only** on both the internal and external switches. The Design Guide [1, p. 130] explicitly states: *"Ensure that the external Layer 2 network has Spanning Tree enabled so that if a loop occurs Spanning Tree can help prevent the loop."* Do not disable STP on uplinks. BPDU Guard on access ports protects against the specific threat of someone accidentally patching two access ports between external switches, creating a physical loop outside the fabric that bypasses the vPC.
-
-**Verification**: Access-port BPDU Guard correctly err-disables patched-together access ports without affecting the uplink. Uplink BPDUs flow freely.
-
 ## Conclusion
 
 ### EPG vs L2Out
@@ -255,7 +207,7 @@ The flood-in-encapsulation + proxy-ARP model means inter-region traffic takes a 
 
 ### EPG-level vs BD-level Flood in Encapsulation
 
-The ACI Layer 2 Networking Configuration Guide [4] documents Flood in Encapsulation
+The ACI Layer 2 Networking Configuration Guide [2] documents Flood in Encapsulation
 as a setting available at **both** the EPG and bridge-domain level, with four distinct
 behavior combinations:
 
@@ -275,7 +227,7 @@ per-VLAN isolation** — the EPG-level setting is sufficient on its own.
 
 The earlier statement that Flood in Encapsulation must be enabled "on the bridge
 domain" [1, pp. 113–114] reflects the Design Guide's use of bridge-domain-level
-configuration as the canonical path. The Configuration Guide [4] confirms the
+configuration as the canonical path. The Configuration Guide [2] confirms the
 more granular EPG-level option exists and is sufficient for the four-EPG pattern.
 
 ### Physical separation requirement
@@ -291,20 +243,7 @@ The two MSTP regions must have **no direct L2 connection outside the ACI fabric*
     (Connecting EPGs to External Switches including MSTP/native-VLAN EPG pattern
     and BPDU Guard placement), and page 128 (EPG vs L2Out recommendation).
 
-[2] "FabricPath to ACI Migration Cisco Validated Design Guide," Cisco,
-    first published September 1, 2014, last updated May 5, 2017.
-    https://www.cisco.com/c/en/us/td/docs/switches/datacenter/aci/apic/sw/migration_guides/fabricpath_to_aci_migration_cisco_validated_design_guide.pdf
-    *Changeable* — verify the "ACI With MST" section and associated Figure 8
-    (Assign Port to an EPG Using Native Mode). The native-VLAN EPG pattern is
-    described on pages 14–15 of the PDF.
-
-[3] "Cisco ACI and STP (MSTP)," Cisco Community, solved thread ID 5261828.
-    https://community.cisco.com/t5/application-centric-infrastructure/cisco-aci-and-stp-mstp/td-p/5261828
-    *Changeable* — verify the thread is still accessible; the port mode
-    (Access/802.1P → native/untagged in the object model) is confirmed in the
-    accepted solution.
-
-[4] "Bridging," Cisco APIC Layer 2 Networking Configuration Guide, Release 6.0(x),
+[2] "Bridging," Cisco APIC Layer 2 Networking Configuration Guide, Release 6.0(x),
     Cisco. Table 1: Behavior When Both BDs and EPGs Are Configured.
     https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/6x/l2-configuration/cisco-apic-layer-2-networking-configuration-guide-60x/bridging-60x.html
     *Changeable* — verify Table 1 (EPG-level vs BD-level Flood in Encapsulation

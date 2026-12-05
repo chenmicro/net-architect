@@ -29,8 +29,8 @@
   carries service traffic, with the service-side policies. One point stays unverified: the pages
   read do not say whether an entry matches only the peer address or also the RoCE UDP port. If
   it matches only the address, enabling isolation on a port that carries both planes would block
-  service traffic too; if it matches UDP `4791` as well, only RoCE is affected. What leaving it
-  off costs is ISSUE-05.
+  service traffic too; if it matches UDP `4791` as well, only RoCE is affected. Left off, zones
+  restrict nothing, and TC-10 records traffic crossing them.
 - **What iNOF adds here**: fault notification instead of a host keepalive timeout, plug-and-play
   target discovery, and RPFR for hosts that cannot run the agent. The agent itself is Linux-only
   and sets the NVMe keep-alive to 100 ms so the kernel declares a path failed almost immediately
@@ -160,7 +160,7 @@ display interface 25GE1/0/1            # PFC / ECN / drop counters
 drops on the storage queue.
 
 **If it fails**: check marking and trust (TC-07), and confirm the host has not bonded the two
-storage ports (ISSUE-01).
+storage ports.
 
 ### TC-02: VLAN scope audit
 
@@ -179,7 +179,8 @@ display dfs-group 1 m-lag brief        # which interfaces are M-LAG members
 **Expected result**: VLAN 200 and 300 appear on the plain storage ports only, and neither
 Eth-Trunk 10 nor Eth-Trunk 1 allows them.
 
-**If it fails**: ISSUE-02.
+**If it fails**: set an explicit allow-list of service VLANs on the peer-link and the service
+trunk. A trunk port whose native VLAN is a storage VLAN also carries it.
 
 ### TC-03: M-LAG member failure
 
@@ -190,9 +191,10 @@ Eth-Trunk 10 nor Eth-Trunk 1 allows them.
 **Expected result**: the service bond reconverges on the remaining member; storage plane A is
 gone with its chassis and the host fails over to plane B by multipathing; plane B shows no
 error-down and no PFC surge. Sample `display inof notice packet statistics` before and after:
-a service-side failure must produce **no** storage notification (ISSUE-06).
+a service-side failure must produce **no** storage notification.
 
-**If it fails**: plane independence is broken — see ISSUE-01.
+**If it fails**: plane independence is broken: a storage port is in an M-LAG Eth-Trunk. Remove
+it, and run the TC-02 audit.
 
 ### TC-04: Peer-link failure
 
@@ -206,10 +208,10 @@ dual-active detection proves the peer is alive (`TBC`; confirm in M-LAG Configur
 Configuration Precautions for the release). The plain storage ports stay up and forwarding
 throughout, the host sees no storage path loss, and `display inof notice packet statistics` on
 the leaves shows no new notification. If a notification does appear here, a storage port is an
-M-LAG member (ISSUE-01) or the two features meet somewhere they should not (ISSUE-06).
+M-LAG member, or iNOF is enabled on the service Eth-Trunk.
 
-**If it fails**: either a storage port is an M-LAG member (ISSUE-01) or a storage VLAN is on
-the peer-link (ISSUE-02).
+**If it fails**: either a storage port is an M-LAG member or a storage VLAN is on
+the peer-link.
 
 ### TC-05: Lossless behaviour under service load
 
@@ -241,8 +243,9 @@ and PFC pause counts.
 in the design. If long-distance links are in scope, `start long-distance detect` passes in the
 separated layout and may fail in the shared one (`TBC`).
 
-**If it fails**: raise `qos buffer headroom-pool size <n> mbytes slot <n>`, or pin the ports —
-see ISSUE-04.
+**If it fails**: raise `qos buffer headroom-pool size <n> mbytes slot <n>`, or pin storage ports to a chip or
+port group with no service ports: the headroom pool is per slot or chip, so service ports on
+the same chip share it ([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#buffer-ecn-and-shaping)).
 
 ### TC-07: Trust boundary
 
@@ -303,8 +306,12 @@ leaves; each leaf shows one connection per reflector; hosts appear as *initiator
 ports as *target*; the zone tables match on both reflectors and `inconsistent` returns nothing;
 synchronization counters climb steadily.
 
-**If it fails**: ISSUE-07 for configuration on the wrong device or out of sync, ISSUE-08 for
-the channel itself.
+**If it fails**: zones configured on a client or differing between the reflectors (configure
+both from one script; `display inof configuration zone|host-group inconsistent` lists the
+differences), or the control channel is down: check that every device uses the same
+destination port (default 19516), password, and a `service-address` that is not the management
+address, and that the port is permitted end to end
+([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#control-channel)).
 
 ### TC-10: Zones classify, they do not enforce
 
@@ -326,7 +333,7 @@ whichever way it goes, that answer is what decides whether isolation may ever be
 port shared with service traffic.
 
 **If it fails**, meaning traffic is blocked: isolation is enabled somewhere. Sweep every
-reflector for `hard-zoning enable` — that sweep is the point of ISSUE-05.
+reflector for `hard-zoning enable`.
 
 ### TC-11: Default-zone auto-add disabled keeps unknown hosts out
 
@@ -357,7 +364,7 @@ is the number to quote. Expect exceptions: the array runs its own I/O keepalive 
 decline to fail over; a `shutdown`-triggered port-down is reported while the port is physically
 up; and routing convergence can still drop I/O command packets, leaving the host to retry.
 
-**If it fails**: ISSUE-08, or the host is not in the zone that the array belongs to.
+**If it fails**: the iNOF control channel is down (see TC-09), or the host is not in the zone that the array belongs to.
 
 ### TC-13: Reflector failure and zone-table continuity
 
@@ -370,7 +377,8 @@ zone table, and no host churns. With both down, the leaf clears what it learned 
 connections and notifies the terminals in its zones; forwarding continues, but the
 control-plane view degrades until a reflector returns.
 
-**If it fails**: the second reflector was not configured identically, which is ISSUE-07.
+**If it fails**: the second reflector was not configured identically; configure both from one
+script.
 
 ### TC-14: Rolling upgrade of the pair
 
@@ -387,161 +395,13 @@ maintenance window is agreed.
 
 ## Issues encountered
 
-### ISSUE-01: A storage port ended up in an M-LAG Eth-Trunk
-
-**Found in**: TC-03, TC-04
-
-**Symptom**: the two planes behave as one path; a peer-link or member failure drops both planes
-at once. `display eth-trunk` shows the storage interfaces under the service trunk, or the host
-shows one bond carrying both plane addresses.
-
-**Root cause**: M-LAG membership is per interface [1, M-LAG Configuration], so moving a port or
-extending a trunk during maintenance adds a storage port without any visible change to the
-storage configuration. The two-plane rule being broken is in
-[nvme-of.md](../techniques/nvme-of.md#design-considerations).
-
-**Fix**: remove the storage interfaces from every Eth-Trunk; keep one address per plane per
-port, no bonding; and add the TC-02 audit to the change checklist.
-
-**Verification**: TC-03 and TC-04 after the fix show one plane lost, never two.
-
-### ISSUE-02: A storage VLAN was allowed on the peer-link
-
-**Found in**: TC-04
-
-**Symptom**: storage pauses or drops when the peer-link flaps or saturates, and the peer-link's
-interfaces show PFC activity or congestion drops that belong to storage traffic.
-
-**Root cause**: Eth-Trunk 1 left at allow-all, or a trunk-mode port whose native VLAN is a
-storage VLAN.
-
-**Fix**: explicit allow-list on the peer-link (service VLANs only), and include
-`display eth-trunk 1` in the audit.
-
-**Verification**: TC-02 passes, and TC-04 no longer disturbs storage.
-
-### ISSUE-03: RoCE traffic lands in a lossy queue after ingress
-
-**Found in**: TC-07
-
-**Symptom**: I/O is fine at low load; under congestion there are drops and RDMA retransmits,
-the storage queue counters stay flat, and a best-effort queue is dropping.
-
-**Root cause**: CloudEngine ports default to untrusted, so the host's DSCP is reset at ingress
-unless trust is configured ([qos.md](../techniques/qos.md#trust-models)).
-
-**Fix**: `trust dscp` on the storage ports and their uplinks, and confirm the host marks the
-same value the fabric maps to the lossless class.
-
-**Verification**: TC-07 then TC-01.
-
-### ISSUE-04: The headroom pool is too small once service ports share the chip
-
-**Found in**: TC-06
-
-**Symptom**: PFC pauses on the storage queue under combined load; the long-distance check
-reports insufficient headroom on a link that passed before the service ports were added.
-
-**Root cause**: the headroom pool is configured per slot/chip
-([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#buffer-ecn-and-shaping)), so it is shared
-with the service ports' queues on the same chip — buffer isolation is not something port-level
-splitting provides.
-
-**Fix**: pin storage ports to a chip or port-group that carries no service ports, or raise
-`qos buffer headroom-pool size <n> mbytes slot <n>` and re-run `start long-distance detect`.
-
-**Verification**: TC-06 comparison between the two layouts.
-
-### ISSUE-05: The design treated zones as isolation, but they classify only
-
-**Found in**: TC-10
-
-**Symptom**: a design document, runbook, or customer slide says hosts in different zones are
-isolated. The lab shows NVMe connections and even ICMP working straight across two zones.
-
-**Root cause**: with `hard-zoning enable` absent, zone membership "is only a classification: no
-communication is restricted"
-([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#zoning)). The function is off by default and
-the guide calls it optional. This build leaves it off on purpose, so the classification is all
-there is.
-
-**Fix**: describe zones for what they do here — notification scope and host grouping — and keep
-the word *isolation* out of the design. If enforcement is genuinely required later, enabling
-`hard-zoning enable` on **every** reflector is the minimal condition, and the cost is real: the
-guide's ACL advice implies entries scaling with hosts × devices per zone, and nothing read says
-whether an entry matches only the peer address or also the RoCE UDP port. If it matches only the
-address, a port carrying service and storage traffic loses the service traffic too; if it matches
-UDP `4791`, only RoCE is affected. That unknown is the reason to keep enforcement away from a
-shared port, not a claim that it is broken.
-
-**Verification**: TC-10 passes (traffic flows), and a grep of the design document for
-"isolat" returns nothing it cannot defend.
-
-### ISSUE-06: A service-side HA action became a storage fault
-
-**Found in**: TC-03, TC-04
-
-**Symptom**: peer-link failure or M-LAG member removal produces iNOF notifications in the
-storage zones, and hosts react to a storage fault that did not happen.
-
-**Root cause**: error-down is one of the fault types iNOF advertises to the whole zone
-([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#fault-notification-and-fast-recovery)), and
-M-LAG dual-active handling puts member ports into error-down (`TBC` — confirm the port semantics
-for the release). The two features only meet if a storage port is an M-LAG member, or if iNOF is
-enabled on the service Eth-Trunk.
-
-**Fix**: keep storage ports out of every M-LAG, and keep `ai-service` → `inof` off the service
-interfaces; audit both at once, because either alone recreates the fault path.
-
-**Verification**: TC-03 and TC-04 show no growth in `display inof notice packet statistics`.
-
-### ISSUE-07: Zone configuration on the wrong device, or out of sync between reflectors
-
-**Found in**: TC-09, TC-13
-
-**Symptom**: a zone exists on one reflector only; hosts in it lose notification after a
-reflector switch; or a client shows no zones at all because someone configured them locally.
-`display inof configuration host inconsistent` lists entries.
-
-**Root cause**: zones are configured on the reflector only — a client "cannot be configured
-locally", the synchronized configuration applies
-([1, Configuring iNOF Zone Isolation]; [nof-plus.md](../vendor-matrix/huawei/nof-plus.md#zoning))
-— and with two reflectors their configurations must be identical or the backup between them
-fails.
-
-**Fix**: configure both reflectors from the same script, and run
-`display inof configuration zone|host-group inconsistent` as a change check. Note also that once
-zone or peer configuration exists, a device can no longer be turned back into a client.
-
-**Verification**: TC-09 passes and TC-13 shows zone-table continuity with one reflector down.
-
-### ISSUE-08: The iNOF control channel does not come up
-
-**Found in**: TC-09, TC-12
-
-**Symptom**: `display inof peer connection` is empty or flapping, hosts register over LLDP but
-never receive a notification, and the synchronization counters stay flat.
-
-**Root cause**: one of four documented conditions — a destination port that differs from the
-rest of the fabric (default 19516, and "all devices in the iNOF system must be configured with
-the same port number"), an HMAC-SHA256 password mismatch, a `service-address` set to the
-management interface's address (prohibited), or the transport blocked between reflector and
-client. Because the channel is TCP through the same fabric, an ACL or queue policy change on the
-shared spines can break iNOF while forwarding carries on perfectly
-([nof-plus.md](../vendor-matrix/huawei/nof-plus.md#control-channel)).
-
-**Fix**: check port, password, and `service-address` on every device, permit 19516 end to end,
-and re-run TC-09 after any ACL or QoS change on the spines.
-
-**Verification**: TC-09 counters climb steadily and TC-12 notifications arrive.
-
 ## Conclusion
 
 - **The pattern holds, with two rules.** One leaf pair can carry both roles because M-LAG
   membership is per Eth-Trunk, and the storage planes stay independent in forwarding as long as
   (a) no storage port is ever an M-LAG member and (b) no storage VLAN reaches the peer-link or an
   M-LAG trunk. iNOF does not change either rule — it just makes breaking them louder, because
-  error-down becomes a storage notification (ISSUE-06).
+  error-down becomes a storage notification.
 - **Zones here are notification scope, not enforcement.** With `hard-zoning enable` off, a host
   in a different zone still talks; TC-10 exists to record that as a measured fact before a
   storage team assumes FC semantics. Isolation is available, but it is an optional function whose
