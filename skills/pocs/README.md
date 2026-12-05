@@ -49,16 +49,29 @@ Leave a field blank if there is no content for it. Don't fill it with guesses.
 
 - **One file per scope** — each record has its own scope, stated in Background, and is
   named `YYYY-MM-short-description.md`
+- **Not a scenario** — a record tests a pattern; it doesn't prescribe architecture
 - **Source is stated at the top** — a record not tested in a lab starts with a note
   saying so, for example `> Based on product documentation, not lab-tested.`
-- **Corrections are marked** — when a real environment shows something is wrong, update
-  the content and note it inline, for example `Corrected from live testing, 2026-11`.
-  Remove customer names, real addresses, serial numbers, and credentials first
-- Issues predicted from documentation carry a citation, like any other external fact
+- **Features are documented in technique and vendor files** — every feature a record
+  relies on is described, with citations, in the matching technique file (protocol
+  behaviour, cross-vendor differences) and vendor file (platform support, version,
+  licence). The record links there instead of explaining the feature; if a description is
+  missing, add it to those files
 - **Values come from the recommended ranges** — take VLANs, VNIs, bridge domains, and
   interconnection values from the vendor solution guide's recommended or example ranges,
   and flag any value outside them or one the platform reserves
-- POC records are **not** scenarios — they don't prescribe architecture
+- **No customer data** — the library is public. Leave out customer names, real IP
+  addresses and hostnames, serial numbers, and credentials; use example values in their
+  place
+- **Lab results, not the trial's story** — state what was run, what happened, and the
+  issues found. Leave out where or why a step was run during testing, and the workarounds
+  used along the way
+- **Issues are found, not predicted** — Issues encountered lists only what testing
+  showed; a record with no test results leaves it empty
+- **Corrections are made in place** — when a real environment shows something is wrong,
+  revise the content so it states the correct fact, with no correction note. When what
+  went wrong is worth keeping (a symptom, cause, and fix someone else could hit), add an
+  entry under Issues encountered
 - Add each new record to the [index](#index) below
 
 ## Index
