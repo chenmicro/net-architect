@@ -7,6 +7,7 @@ lines that came with Juniper Networks. Series and device detail live in the link
 |---|---|---|---|
 | Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | HPE Aruba Networking Central; Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1] |
 | Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
+| Campus WLAN | [Gateways, controllers and access points](aruba-campus-wlan.md) | AOS-10; AOS-8 and AOS-8 Instant | HPE Aruba Networking Central (AOS-10); Mobility Conductor (AOS-8) |
 | Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [9] |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
 | Data center, WAN | QFX switches, PTX and MX routers (not yet covered here) | Junos OS, Junos OS Evolved | See [Junos and Junos OS Evolved](#junos-and-junos-os-evolved) |
@@ -16,7 +17,9 @@ Instant On and the Comware switches are separate lines, not covered here.
 ## HPE Aruba Networking
 
 Campus switches run AOS-CX, with AOS-S on the older generation; see
-[aruba-campus-switch.md](aruba-campus-switch.md).
+[aruba-campus-switch.md](aruba-campus-switch.md). The gateways, controllers and access points
+(software trains, Instant, Wi-Fi 7 and Wi-Fi 6 APs by group and rate class) are in
+[aruba-campus-wlan.md](aruba-campus-wlan.md).
 
 ### Validated Solution Guides (VSGs)
 
