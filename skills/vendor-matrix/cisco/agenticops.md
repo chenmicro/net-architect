@@ -543,7 +543,7 @@ mentioned are still in development… timeline subject to change" disclaimer
   are NPM-style evidence, and the identity, clock, and topology correlation
   problem applies one layer up.
 - [wireless.md](../../techniques/wireless.md),
-  [core-agg-access.md](../../techniques/core-agg-access.md) — campus and branch
+  [campus-network.md](../../scenarios/campus-network.md#architecture) — campus and branch
   are the most mature AgenticOps scope (RF tuning, Time to Connect, roaming).
 - [aci.md](aci.md), [nxos-vxlan.md](nxos-vxlan.md),
   [aci-vs-nxos-vxlan.md](aci-vs-nxos-vxlan.md) — data-center AgenticOps is stated

@@ -51,7 +51,7 @@ both sides.
   [evpn.md](evpn.md).
 - **Routed access** (campus): if L3 is pushed to the access switch, the access
   switch itself is the host's default gateway — no shared virtual IP needed,
-  no FHRP. See [core-agg-access.md](core-agg-access.md).
+  no FHRP. See [campus-network.md](../scenarios/campus-network.md#architecture).
 
 FHRP is relevant at the **L2 boundary** — where a VLAN terminates on two
 redundant routers and hosts rely on a single virtual IP. In cross-vendor
@@ -61,7 +61,7 @@ designs, that means VRRP.
 
 - [evpn.md](evpn.md) — anycast gateway (same IP/MAC on every leaf) replaces FHRP
   inside a DC fabric; FHRP is only relevant at the L2 boundary outside the fabric.
-- [core-agg-access.md](core-agg-access.md) — routed access eliminates the shared
+- [campus-network.md](../scenarios/campus-network.md#architecture) — routed access eliminates the shared
   L2 VLAN where FHRP operates, removing the need for FHRP entirely.
 
 ## References

@@ -177,9 +177,9 @@ support for **"never propose this stack for a new build."**
 
 - [nexus-hardware.md](nexus-hardware.md) — the platform models, port
   counts, NX-OS trains, and EOL/lifecycle data for this architecture.
-- [../../techniques/core-agg-access.md](../../techniques/core-agg-access.md) — the
-  generic three-tier vs. collapsed-core model this design instantiates; L2/L3
-  boundary placement is the key decision.
+- [../../scenarios/campus-network.md](../../scenarios/campus-network.md#architecture) — the
+  generic three-tier vs. collapsed-core model this design instantiates, described there
+  for campus; L2/L3 boundary placement is the key decision.
 - [../../techniques/spine-leaf-clos.md](../../techniques/spine-leaf-clos.md) — the
   modern topology that replaces the FEX tree.
 - [../../techniques/vxlan.md](../../techniques/vxlan.md) /

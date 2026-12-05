@@ -166,7 +166,7 @@ second path is planned, both sides must migrate to MSTP first.
   unexpected switch from claiming root), and Loop Guard / UDLD for
   unidirectional-link detection.
 - **Routed access as an alternative**: in modern campus designs
-  ([core-agg-access.md](core-agg-access.md)), pushing L3 down to the access
+  ([campus-network.md](../scenarios/campus-network.md#architecture)), pushing L3 down to the access
   layer eliminates STP entirely from the access-to-distribution topology —
   ECMP replaces blocked ports for redundancy, and STP is limited to the
   access-layer edge only.
@@ -177,7 +177,7 @@ second path is planned, both sides must migrate to MSTP first.
 
 ## Relationship to other techniques
 
-- [core-agg-access.md](core-agg-access.md) — routed access design eliminates STP
+- [campus-network.md](../scenarios/campus-network.md#architecture) — routed access design eliminates STP
   from the access-to-distribution topology, replacing blocked ports with ECMP.
 - [management-plane.md](management-plane.md) — LLDP is the cross-vendor neighbor
   discovery protocol; CDP is Cisco-only and irrelevant in multi-vendor STP domains.

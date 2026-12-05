@@ -99,7 +99,7 @@ congestion management on the same flow direction.
 - [roce.md](roce.md) — PFC/ECN-based lossless Ethernet for RoCEv2 is a
   separate QoS class with its own buffer and congestion-control requirements
   beyond generic DSCP-based QoS.
-- [core-agg-access.md](core-agg-access.md) — campus QoS design has more classes
+- [campus-network.md](../scenarios/campus-network.md#architecture) — campus QoS design has more classes
   and explicit trust boundaries at access ports, vs. the simplified DC model.
 
 ## References

@@ -44,6 +44,7 @@ match; fall through to step 2.
 | Multi-site DC with cross-site workload mobility | [multi-site-workload-mobility.md](skills/scenarios/multi-site-workload-mobility.md) | spine-leaf-clos.md, evpn.md, multi-tenancy.md, cisco/aci.md, cisco/nxos-epbr.md |
 | Cross-vendor DCI: Cisco ↔ Huawei CloudFabric | [cross-vendor-dci-interconnect.md](skills/scenarios/cross-vendor-dci-interconnect.md) | cisco/aci.md or cisco/nxos-vxlan.md, huawei/cloudfabric.md, evpn.md, vxlan.md, bgp.md, multi-tenancy.md |
 | ACI → Huawei CloudFabric migration: pre-design questionnaire | [aci-to-cloudfabric-migration.md](skills/scenarios/aci-to-cloudfabric-migration.md) | cisco/aci.md, huawei/cloudfabric.md |
+| Campus network design (overall guide): network design (solution selection, switch selection); architecture (three-tier vs. collapsed core, L2/L3 boundary, redundancy); switch levels (A1–A3 by speed, D, C); access points to follow | [campus-network.md](skills/scenarios/campus-network.md) | stp.md, fhrp.md, vxlan.md, huawei/campus-switch.md, cisco/campus-switch.md, hpe/aruba-campus-switch.md, hpe/juniper-campus-switch.md, extreme-networks/campus-switch.md |
 | Ascend inference cluster (Atlas 850/850E): bus, parameter, storage, business and management planes | [ascend-inference-atlas-850.md](skills/scenarios/ascend-inference-atlas-850.md) | unifiedbus.md, roce.md, spine-leaf-clos.md, multipath-load-balancing.md, qos.md, huawei/cloudengine.md, huawei/cloudfabric.md |
 
 ### 2. Techniques
@@ -63,7 +64,6 @@ apply. Each file is a single atomic technique.
 | UnifiedBus (UB) / UBoE | [unifiedbus.md](skills/techniques/unifiedbus.md) | Huawei UB (灵衢) stack, UBoE encapsulation (UDP 4792, ICRC), UB2E conversion (RT/CCI/NPI), UBoE vs. RoCEv2 |
 | Fibre Channel (FC) | [fibre-channel.md](skills/techniques/fibre-channel.md) | FC stack and frame format, FLOGI/PLOGI, name server, zoning, RSCN, buffer-to-buffer credits, 64G/128G FC |
 | NVMe over Fabrics (NoF) | [nvme-of.md](skills/techniques/nvme-of.md) | NVMe transports (FC, RoCEv2, TCP), FC SAN vs. lossless-Ethernet SAN, dual-plane multipathing |
-| Core/Aggregation/Access | [core-agg-access.md](skills/techniques/core-agg-access.md) | Three-tier vs. collapsed-core, L2/L3 boundary, redundancy |
 | Wireless | [wireless.md](skills/techniques/wireless.md) | WLC architecture, AP density, RF planning, Wi-Fi 6E/7 |
 | NAC | [nac.md](skills/techniques/nac.md) | 802.1X, MAB, dynamic VLAN/RADIUS, SGT/TrustSec |
 | PoE | [poe.md](skills/techniques/poe.md) | Power budgeting, 802.3af/at/bt, cable-length derating |

@@ -13,7 +13,7 @@
 - SD-Access (fabric-based campus, built on CVD guidance) is Cisco's routed-access/
   overlay campus architecture — relevant whenever a campus design question leans
   toward "routed access + segmentation via SGT" rather than traditional
-  three-tier (see [techniques/core-agg-access.md](../../techniques/core-agg-access.md)
+  three-tier (see [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture)
   and [techniques/nac.md](../../techniques/nac.md)).
 
 ## Silicon One
@@ -33,7 +33,7 @@
 - **Catalyst** is the campus/enterprise-access product line — IOS-XE based,
   optimized for port density, PoE, wireless integration (WLC/Mobility Express),
   and NAC/802.1X feature depth. Default choice for
-  [techniques/core-agg-access.md](../../techniques/core-agg-access.md),
+  [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture),
   [wireless.md](../../techniques/wireless.md), [nac.md](../../techniques/nac.md), and
   [poe.md](../../techniques/poe.md). Series on sale and their generations (chassis,
   enterprise fixed, industrial) are in [campus-switch.md](campus-switch.md).
