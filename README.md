@@ -44,12 +44,12 @@ then tell the agent where the output is.
 | [skills/vendor-matrix/](skills/vendor-matrix/) | Vendor platforms, operating systems, and solutions |
 | [skills/pocs/](skills/pocs/) | How a pattern is tested, what can go wrong, and how to fix it |
 | [mcp/doc-fetcher/](mcp/doc-fetcher/) | Retrieval tool for RFCs, drafts, web search, and vendor documents |
-| [docs/](docs/) | Authoring, POC format, commit, and topology figure rules |
+| [docs/](docs/) | Authoring, commit, and topology figure rules |
 
 ## How to contribute
 
-- Follow [docs/authoring.md](docs/authoring.md) for citations, file placement, and
-  splitting, [docs/poc-format.md](docs/poc-format.md) for POC records, and
+- Follow [docs/authoring.md](docs/authoring.md) for citations, the `README.md` of each
+  folder under [skills/](skills/) for its file layout, and
   [docs/git-policy.md](docs/git-policy.md) for commits.
 - Keep each technique in one file, and keep scenario files thin: link to techniques
   rather than restating them.

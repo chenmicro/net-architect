@@ -1,7 +1,11 @@
 # Authoring the library
 
-Read this before editing anything under `skills/`. It covers how facts are cited,
-where they go, and when a file may be created or split.
+Read this before editing anything under `skills/`. It covers the rules every library
+file shares: how facts are cited, which document is for whom, and when a file may be
+created. Each folder under `skills/` has a `README.md` with its own file layout and
+rules: [techniques](../skills/techniques/README.md),
+[scenarios](../skills/scenarios/README.md), [vendors](../skills/vendor-matrix/README.md),
+and [POC records](../skills/pocs/README.md).
 
 ## Source annotations
 
@@ -71,74 +75,3 @@ an agent needs belongs in `SKILL.md` or a file it routes to.
 Never create a new technique, scenario, or vendor file, or add a table row, while a
 question is still open or uncertain. Confirm with the user both that the issue is
 resolved and that it's genuinely network architecture/design related.
-
-## Techniques
-
-- Fetched knowledge goes into the matching technique file, not left in chat context.
-- **One file per technique** — protocol architecture, vendor-specific implementation
-  differences, interop constraints, and cross-vendor defaults mismatches all live in
-  the same technique file. Splitting per-protocol vendor behavior across technique
-  and vendor files is the wrong cut: a solution architect researching a multi-vendor
-  interconnection consults the technique file first and expects the complete answer
-  there, not a cross-reference trail to multiple vendor files.
-- If a file grows to cover a second distinct technique, split it. If new material
-  doesn't fit any existing file, add one plus a row in `SKILL.md`.
-- A technique used across many scenarios (e.g. BGP) stays written once, in its own
-  file, with everything else linking to it.
-
-### Standard chapter layout
-
-Every technique file should follow a consistent section structure so the content is
-navigable and grep-friendly:
-
-```
-# [Technique Name]
-[Overview — what it does, why it matters in design conversations]
-## [Concept section(s)] — as needed per technique
-## Cross-vendor / variants
-[Vendor implementation comparison table or prose, proprietary vs. open, interop constraints]
-## Design considerations
-[Decision points, common pitfalls, default behaviors]
-## Relationship to other techniques
-[Cross-links to related technique files with one-line notes on how they interact]
-## References
-[Numbered citations, IEEE-style, ordered by first appearance]
-```
-
-Not every file needs every section (a protocol with no vendor variants skips
-Cross-vendor), but heading names must match exactly across files for searchability.
-
-Before editing any file under `skills/techniques/`, confirm the file contains the four
-mandatory `## ` headings from this layout, named exactly — no synonyms, no rewording.
-A file may have additional `## ` concept sections above them. If any is missing or
-renamed, fix it.
-
-## Vendors
-
-- **Splitting**: when a vendor's coverage spans genuinely distinct, non-interoperable
-  solutions (e.g. Cisco ACI vs. NX-OS-native EVPN-VXLAN), create a subfolder with a
-  hub file (`cisco/cisco.md`) and one file per solution. Only split when a real
-  second solution is confirmed — don't pre-create subfolders. The objective test: if
-  the vendor ships a feature under its own separately-versioned Configuration/Solution
-  Guide, it gets its own file here.
-- **Version scope**: a fact confirmed only against a legacy-version doc is
-  **unverified** until confirmed against the current version's documentation or a
-  live CLI. Per-product-line version details (which version is current, which is EOL)
-  live in the vendor file's version section, never duplicated in `SKILL.md`.
-- **Solution files hold only the solution's documentation**: a solution file (for
-  example `huawei/cloudfabric.md`) states only what the vendor's documentation for that
-  solution says, with a citation. POC configuration goes in the POC record, device facts
-  in the device file, protocol behavior in technique files, and design reasoning or
-  other vendors' sources nowhere in it.
-
-## Scenarios
-
-A scenario holds guidance for a kind of engagement that has no POC record yet, or
-doesn't need one: how to run an assessment, design a questionnaire, or combine
-techniques for a recurring request.
-
-- Don't pre-create scenario files. Add one only after the user confirms the guidance is
-  agreed practice.
-- Keep customer facts out. They belong in the engagement's own documents.
-- Link technique and vendor facts instead of copying them. A design and test plan for a
-  specific deployment is a POC record, not a scenario.

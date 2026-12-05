@@ -21,9 +21,10 @@ the matching file immediately, so the next query doesn't re-fetch it.
 **Load on demand:**
 
 - **Before editing anything under `skills/`**, read [docs/authoring.md](docs/authoring.md)
-  for citation, file-placement, and splitting rules.
-- **Before creating or editing a POC record**, also read
-  [docs/poc-format.md](docs/poc-format.md).
+  for the citation and file-creation rules every file shares, then the `README.md` of the
+  folder you are editing ([techniques](skills/techniques/README.md),
+  [scenarios](skills/scenarios/README.md), [vendor-matrix](skills/vendor-matrix/README.md),
+  [pocs](skills/pocs/README.md)) for its file layout and placement rules.
 - **Before committing**, read [docs/git-policy.md](docs/git-policy.md).
 
 **POC records** ([skills/pocs/](skills/pocs/)): how a pattern is tested, what can go

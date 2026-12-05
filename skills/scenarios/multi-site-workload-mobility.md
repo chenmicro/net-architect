@@ -140,7 +140,7 @@ this is genuinely unresolved for some of them:
    it.
 3. The relevant vendor DC-fabric file, only needed for Option 2 above — see
    Fix options for which platforms currently have this documented (see
-   [docs/authoring.md](../../docs/authoring.md#scenarios) for why the concrete mechanism
+   [the scenario rules](README.md#what-goes-in-a-scenario) for why the concrete mechanism
    lives in the vendor file, not here).
 
 ## Cross-cutting judgment
