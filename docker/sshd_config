@@ -1,0 +1,28 @@
+# sshd for docker-sandbox. Runs as the unprivileged user "node", so it can
+# only log in that user.
+Port 2222
+# A mode-600 copy the entrypoint makes of the key kept in /home/node/.sshd.
+HostKey /run/docker-sandbox/ssh_host_ed25519_key
+PidFile /run/docker-sandbox/sshd.pid
+
+# Keys only. The entrypoint writes authorized_keys from SANDBOX_AUTHORIZED_KEYS.
+AuthorizedKeysFile /etc/docker-sandbox/authorized_keys
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers node
+UsePAM no
+
+# No forwarding: the session reaches nothing beyond the container itself.
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+
+PrintMotd no
+Subsystem sftp internal-sftp
+
+# Same values as the image's ENV, which SSH sessions don't inherit.
+SetEnv CHROME_PATH=/usr/bin/chromium PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium PUPPETEER_SKIP_DOWNLOAD=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 "CHROMIUM_FLAGS=--headless=new --no-sandbox --disable-dev-shm-usage"

@@ -1,0 +1,50 @@
+# docker-sandbox: work container reached over SSH. See README.md.
+# Settings are set here: UID and GID, login keys, SSH port, workspace and
+# share folders.
+# File format version, for Compose tools that still require it; Compose v2
+# ignores it.
+version: "3.8"
+
+services:
+  docker-sandbox:
+    build: .
+    # Same version as the LABEL in the Dockerfile.
+    image: docker-sandbox:1.2.0
+    # Built here only, never pulled: no registry has this image.
+    pull_policy: build
+    container_name: docker-sandbox
+    restart: unless-stopped
+    init: true
+
+    environment:
+      # UID and GID the user "node" gets at each start: the host user that
+      # owns the workspace folder (id -u, id -g).
+      - PUID=1000
+      - PGID=1000
+      # Public keys allowed to log in as "node", one per line, written to
+      # authorized_keys at each start. For more than one key use a block:
+      #   - |-
+      #     SANDBOX_AUTHORIZED_KEYS=ssh-ed25519 AAAA... first
+      #     ssh-ed25519 AAAA... second
+      - SANDBOX_AUTHORIZED_KEYS=ssh-ed25519 AAAA... docker-sandbox
+
+    # Only what the entrypoint needs, as root, to change the user's IDs, fix
+    # ownership in /home/node and switch to that user. They are gone once
+    # it does: sshd and every session run as "node" with no capabilities,
+    # and no-new-privileges keeps them from coming back.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+
+    # Docker's default bridge network, not a per-project network.
+    network_mode: bridge
+    # Host port (left) the SSH port is published on, on every interface.
+    ports:
+      - "2222:2222"
+
+    volumes:
+      # SSH host key, kept so the fingerprint survives recreates and rebuilds.
+      - ./sshd-keys:/home/node/.sshd
+      # The only host folders sessions get (left side: host path).
+      - ./workspace:/workspace     # read-write
+      - ./share:/share:ro          # read-only

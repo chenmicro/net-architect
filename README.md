@@ -44,6 +44,7 @@ then tell the agent where the output is.
 | [skills/vendor-matrix/](skills/vendor-matrix/) | Vendor platforms, operating systems, and solutions |
 | [skills/pocs/](skills/pocs/) | How a pattern is tested, what can go wrong, and how to fix it |
 | [mcp/doc-fetcher/](mcp/doc-fetcher/) | Retrieval tool for RFCs, drafts, web search, and vendor documents |
+| [docker/](docker/) | Remote work container (Node, Python, headless Chromium) reached over SSH, run with Docker Compose |
 | [docs/](docs/) | Authoring, commit, and topology figure rules |
 
 ## How to contribute

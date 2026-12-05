@@ -1,0 +1,12 @@
+# SSH client config for reaching docker-sandbox from the agent's machine.
+# Copy to ssh_config (ignored by git) and set HostName, then, from the repo root:
+#   ssh -F docker/ssh_config remote-sandbox '<command>'
+Host remote-sandbox
+  HostName <remote IP or hostname>
+  Port 2222
+  User node
+  IdentityFile ~/.ssh/id_sandbox
+  IdentitiesOnly yes
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m

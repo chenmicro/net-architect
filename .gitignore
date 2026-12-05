@@ -32,3 +32,6 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# docker-sandbox: the client SSH config names a host and is per-machine.
+docker/ssh_config
