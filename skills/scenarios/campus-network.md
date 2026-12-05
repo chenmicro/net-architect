@@ -31,7 +31,8 @@ holds the design rules.
    the architecture.
 4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md),
    [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md),
-   [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md) and
+   [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md),
+   [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md) and
    [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
    access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
    uplink and PoE.

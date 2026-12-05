@@ -9,6 +9,7 @@ lines that came with Juniper Networks. Series and device detail live in the link
 | Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
 | Campus WLAN | [Gateways, controllers and access points](aruba-campus-wlan.md) | AOS-10; AOS-8 and AOS-8 Instant | HPE Aruba Networking Central (AOS-10); Mobility Conductor (AOS-8) |
 | Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [9] |
+| Campus WLAN | [Mist access points and Mist Edge](juniper-campus-wlan.md) | Mist AP firmware | HPE Mist Networking Wi-Fi Assurance (cloud, no controller); Mist Edge for tunnelled WLANs |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
 | Data center, WAN | QFX switches, PTX and MX routers (not yet covered here) | Junos OS, Junos OS Evolved | See [Junos and Junos OS Evolved](#junos-and-junos-os-evolved) |
 
@@ -31,7 +32,9 @@ Guide [1] gives the fabric personas each CX series supports, which
 
 ## HPE Juniper Networking
 
-The Juniper Networks lines, now sold as HPE Juniper Networking [9].
+The Juniper Networks lines, now sold as HPE Juniper Networking [9]. The Mist access points and
+Mist Edge appliances (cloud management without a controller, Wi-Fi 7 and Wi-Fi 6 APs by group and
+rate class) are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
 
 ### Junos and Junos OS Evolved
 

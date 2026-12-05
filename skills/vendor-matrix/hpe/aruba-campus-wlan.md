@@ -20,7 +20,8 @@ base series. Left out:
   no longer shows them [2], and the 9200 replaces the 7210, 7220 and 7240XM [3]; HPE names no
   successor for the 7280 [3], [32].
 - HPE Networking Instant On, a separate line (see the [HPE hub](hpe.md)), and the HPE Juniper
-  Networking (Mist) access points, which are not on the HPE Aruba Networking portfolio page [1].
+  Networking (Mist) access points, which are not on the HPE Aruba Networking portfolio page [1];
+  see [juniper-campus-wlan.md](juniper-campus-wlan.md).
 
 No series on the portfolio page is a zero-roaming system (one radio set feeding many rooms
 through antenna units) [1], so this file has no section for it; see
