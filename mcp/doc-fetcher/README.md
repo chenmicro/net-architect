@@ -101,12 +101,16 @@ claude mcp add doc-fetcher \
 | `hpe_quickspecs` | `{ "id": "a00073540enw", "section": "Technical Specifications" }` | A QuickSpecs PDF as text: one section, or all, paged with `offset` and `max_chars`. `save_pdf_to` also saves the PDF |
 | `hpe_eol_notices` | `{ "query": "8320" }` | HPE Networking Support Portal end-of-life notices, newest first, with announcement, end-of-sale and end-of-support dates and the notice ID |
 | `hpe_eol_notice` | `{ "id": "Tm90aWZpY2F0aW9uOjE3MzA4NA==" }` | One notice: milestones, SKU table and replacement SKUs |
+| `hpe_aoscx_guide_search` | `{ "guide": "cli", "platform": "6300", "query": "keepalive peer" }` | Topics of an AOS-CX software guide (HTML edition, newest release by default) ranked on title, summary and the guide's full-text index, with path and chapter. `toc` lists chapters, or a `chapter`'s subtopics; `version` picks a release (10.17 or later) |
+| `hpe_aoscx_guide_topic` | `{ "guide": "cli", "platform": "6300", "path": "vsx-commands/keepalive-peer.html" }` | One guide topic as text, with its URL to cite |
 
 The `hpe_*` tools need the browser (see [Optional browser](#optional-browser)): every HPE
 host they use refuses non-browser clients. They call the endpoints that HPE's own pages
 use, which are undocumented and can change; the manual method is in
 [hpe.md](../../skills/vendor-matrix/hpe/hpe.md#documentation-sources). The code is in
-`hpe.ts`; the shared Chrome client is `browser.ts`, and text conversion `doc-text.ts`.
+`hpe.ts` (QuickSpecs, end-of-life notices) and `hpe-aoscx.ts` (AOS-CX guides), with their
+shared helpers in `hpe-common.ts`; the shared Chrome client is `browser.ts`, and text
+conversion `doc-text.ts`.
 
 ## Network access
 
@@ -120,7 +124,8 @@ fails outright rather than returning stale data if the host is unreachable.
 | `datatracker.ietf.org` | `search_ietf` |
 | `api.search.brave.com` | `search_web` |
 | The vendor's own domain | `fetch_doc`, so it needs unrestricted HTTPS egress. In browser mode, Chrome also loads the page's scripts, styles and images from their own hosts |
-| `www.hpe.com`, `networkingsupport.hpe.com` | `hpe_*` tools |
+| `www.hpe.com`, `networkingsupport.hpe.com` | `hpe_*` QuickSpecs and end-of-life tools |
+| `arubanetworking.hpe.com` | `hpe_aoscx_guide_*` tools |
 
 Huawei product documentation requires a login, so this tool can't retrieve it.
 

@@ -4,14 +4,16 @@
 // Every HPE host used here refuses non-browser clients (Akamai) or renders with
 // JavaScript, so all calls go through headless Chrome. The endpoints are the ones HPE's
 // own pages call; they are undocumented and may change. When a call breaks, the manual
-// method is in skills/vendor-matrix/hpe/hpe.md, "Documentation sources".
+// method is in skills/vendor-matrix/hpe/hpe.md, "Documentation sources". The AOS-CX
+// software guide tools are in hpe-aoscx.ts.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { DEFAULT_BROWSER_TIMEOUT_MS, fetchViaChrome, findChrome } from "./browser.js";
+import { DEFAULT_BROWSER_TIMEOUT_MS, fetchViaChrome } from "./browser.js";
 import { docToText, htmlToText } from "./doc-text.js";
+import { DEFAULT_MAX_CHARS, errorText, fail, ok, requireChrome, runInPage } from "./hpe-common.js";
 
 const RESOURCE_LIBRARY_API =
   "https://www.hpe.com/us/en/resource-library/_jcr_content/polaris-body-zone/medialibrary.model.json";
@@ -19,7 +21,6 @@ const COLLATERAL_BASE = "https://www.hpe.com/us/en/collaterals/collateral.";
 const DOWNLOAD_DOC_BASE = "https://www.hpe.com/psnow/downloadDoc/x.pdf";
 const SUPPORT_PORTAL = "https://networkingsupport.hpe.com";
 const QUICKSPECS_TIMEOUT_MS = 120_000;
-const DEFAULT_MAX_CHARS = 20_000;
 
 // Top-level QuickSpecs sections in document order. A page header repeats the current
 // section name on every page, so a section runs from its first occurrence to the first
@@ -37,22 +38,6 @@ const docIdSchema = z
   .string()
   .regex(/^[ac][0-9]{5,9}[a-z]{0,4}$/i, "expected an HPE document ID such as a00073540enw or c05052929");
 
-type Text = { type: "text"; text: string };
-const ok = (text: string) => ({ content: [{ type: "text", text } as Text] });
-const fail = (text: string) => ({ isError: true, content: [{ type: "text", text } as Text] });
-const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
-
-function requireChrome(): string {
-  const chromePath = findChrome();
-  if (!chromePath) {
-    throw new Error(
-      "HPE tools need a local Chrome (www.hpe.com and networkingsupport.hpe.com refuse non-browser clients). " +
-        "Install Chrome or set CHROME_PATH; see mcp/doc-fetcher/README.md.",
-    );
-  }
-  return chromePath;
-}
-
 /** Load a URL whose body is JSON and parse it. */
 async function fetchJson(url: string): Promise<unknown> {
   const doc = await fetchViaChrome(requireChrome(), url, DEFAULT_BROWSER_TIMEOUT_MS);
@@ -63,13 +48,6 @@ async function fetchJson(url: string): Promise<unknown> {
   } catch {
     throw new Error(`expected JSON from ${url}, got ${doc.contentType || "an unknown type"}`);
   }
-}
-
-/** Load pageUrl, run script in it, and return the script's result. */
-async function runInPage(pageUrl: string, script: string, timeoutMs = DEFAULT_BROWSER_TIMEOUT_MS): Promise<string> {
-  const doc = await fetchViaChrome(requireChrome(), pageUrl, timeoutMs, script);
-  if (doc.status >= 400) throw new Error(`HTTP ${doc.status} from ${pageUrl}`);
-  return doc.evalResult ?? "";
 }
 
 /** The text from the first occurrence of section to the first occurrence of the next one. */

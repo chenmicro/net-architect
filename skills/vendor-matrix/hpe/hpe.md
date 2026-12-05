@@ -7,7 +7,7 @@ lines that came with Juniper Networks. Series and device detail live in the link
 |---|---|---|---|
 | Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | HPE Aruba Networking Central; Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1] |
 | Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
-| Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [8] |
+| Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [9] |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
 | Data center, WAN | QFX switches, PTX and MX routers (not yet covered here) | Junos OS, Junos OS Evolved | See [Junos and Junos OS Evolved](#junos-and-junos-os-evolved) |
 
@@ -28,7 +28,7 @@ Guide [1] gives the fabric personas each CX series supports, which
 
 ## HPE Juniper Networking
 
-The Juniper Networks lines, now sold as HPE Juniper Networking [8].
+The Juniper Networks lines, now sold as HPE Juniper Networking [9].
 
 ### Junos and Junos OS Evolved
 
@@ -45,8 +45,8 @@ The Juniper Networks lines, now sold as HPE Juniper Networking [8].
   daemons and third-party app hosting. Check per-platform whether it's classic
   Junos or Junos Evolved, since supported features and third-party app hosting
   capability differ. No EX switch on sale runs Junos OS Evolved: the Pathfinder
-  hardware specifications give "Junos OS" for them [9], and the EX hardware
-  guides do not mention Junos OS Evolved [10].
+  hardware specifications give "Junos OS" for them [10], and the EX hardware
+  guides do not mention Junos OS Evolved [11].
 - One consistent config/CLI model across the whole portfolio (contrast with
   Cisco's IOS-XE/NX-OS split) is Juniper's traditional differentiator — relevant
   when a design spans multiple Juniper platform families and operational
@@ -107,11 +107,11 @@ support.juniper.net.
 
 | Need | HPE Aruba Networking | HPE Juniper Networking |
 |---|---|---|
-| Series list | Hardware documentation portal, per category [5] | HPE product page per line, for example "HPE Networking EX Switches" [8] |
-| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables | Juniper "Hardware Dates & Milestones" page per product line [11]; the HPE notices [6] carry none |
-| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets | Hardware guide per series on networkingdocs.hpe.com [10]; Pathfinder Hardware Compatibility Tool per model [9]; QuickSpecs where a series has them (the EX5200) [7] |
-| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists | Same psnow pattern [12] |
-| Software guides | Not covered here | Per-platform feature support in Feature Explorer [13]; licence tiers in the licensing guide [14] |
+| Series list | Hardware documentation portal, per category [5] | HPE product page per line, for example "HPE Networking EX Switches" [9] |
+| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables | Juniper "Hardware Dates & Milestones" page per product line [12]; the HPE notices [6] carry none |
+| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets | Hardware guide per series on networkingdocs.hpe.com [11]; Pathfinder Hardware Compatibility Tool per model [10]; QuickSpecs where a series has them (the EX5200) [7] |
+| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists | Same psnow pattern [13] |
+| Software guides | AOS-CX help portal on HPE Aruba Networking TechDocs [8]; read the HTML edition, see [AOS-CX software guides](#aos-cx-software-guides) | Per-platform feature support in Feature Explorer [14]; licence tiers in the licensing guide [15] |
 | Validated designs | VSG site [4] | [JVDs](#juniper-validated-designs-jvds) |
 
 Most of these sites refuse non-browser clients or render their lists with JavaScript:
@@ -119,10 +119,11 @@ fetch them with `doc-fetcher` `fetch_doc`, which loads the page in headless Chro
 Juniper hardware guides on networkingdocs.hpe.com are the exception; see
 [Juniper sources](#juniper-sources).
 
-`doc-fetcher` has tools for the two most used sources: `hpe_search_quickspecs` and
+`doc-fetcher` has tools for the three most used sources: `hpe_search_quickspecs` and
 `hpe_quickspecs` for QuickSpecs, `hpe_eol_notices` and `hpe_eol_notice` for end-of-life
-notices. They implement the methods below; use a method by hand when a tool fails,
-because the endpoints are HPE's own, undocumented ones and can change.
+notices, `hpe_aoscx_guide_search` and `hpe_aoscx_guide_topic` for AOS-CX software guides.
+They implement the methods below; use a method by hand when a tool fails, because the
+endpoints are HPE's own, undocumented ones and can change.
 
 ### QuickSpecs
 
@@ -155,31 +156,66 @@ A data sheet's PDF is at
 `https://www.hpe.com/psnow/generateDDS/x.pdf?oid=<number>&cc=WW&lc=EN` for `PSN` numbers
 (the digits between `PSN` and the country code).
 
+### AOS-CX software guides
+
+HPE publishes each AOS-CX guide (CLI, Fundamentals, L2 Bridging, Security, VSX and others)
+per platform group and per release, through the AOS-CX help portal [8]. Read the HTML
+edition, not the PDF:
+
+- A new release ships as HTML only: 10.18 has no PDFs.
+- Within a release, the HTML at `<release>.xxxx/HTML/` follows the maintenance releases,
+  while the PDF stays at its first publication. The 10.17 CLI guide for the 6300 and 6400
+  has topics in HTML that its PDF ("Version 1, Published: November 2025") lacks, such
+  as `transport-vrf`.
+- Each topic has its own URL, which a citation can point to.
+
+1. **Find the guide folder.** The portal reads
+   `https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/json/aoscx/<guide>.json`,
+   which maps release, then switch series, to a folder name (`cli` → `10.18` → `6300` →
+   `CLI_6300-6400`). The guide keys are in
+   `https://arubanetworking.hpe.com/techdocs/aruba-web-portal-ux/models/aoscx/product.json`.
+   Both refuse non-browser clients: load them in `fetch_doc`.
+2. **Open the guide** at
+   `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>.xxxx/HTML/<folder>/index.html`
+   for 10.17 and later. Its search data, under `oxygen-webhelp/app/search/index/`, lists
+   every topic (`htmlFileInfoList.js`: path, title, summary), each topic's parent
+   (`link-to-parent.js`) and a full-text word index (`index-1.js` and up).
+3. **Titles carry a qualifier** the PDF does not: "authentication (ospf)" in HTML is
+   "authentication" under the OSPF chapter in the PDF. Search with and without it.
+4. **PDF**, when the whole file is needed: `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>/PDF/<name>.pdf`
+   for 10.13 to 10.17. The PDF name often differs from the folder name: lower case,
+   spaces as `_`, and platform lists rewritten (`ACLs_4100_6000_6100` is
+   `acls_4100i-6000-6100.pdf`; `Fundamentals_8100-83xx-93xx-10000` is
+   `fundamentals_8100-83xx-93xx-100xx.pdf`). Some guides have no PDF (9300 CLI, 8325 and
+   9300 Security), and some PDFs in the 10.17 folder are 10.16 inside (ACLs): check the
+   title page.
+5. **Cite** the topic URL, with the release folder (`10.18.xxxx`) as the version.
+
 ### Juniper sources
 
 1. **Redirects**: `www.juniper.net/documentation/...` redirects to the same path on
    `networkingdocs.hpe.com`, and `www.juniper.net/us/en/products/...` to
-   `www.hpe.com/us/en/...` [8], [10]. `mcp-server-fetch` is refused by juniper.net's
+   `www.hpe.com/us/en/...` [9], [11]. `mcp-server-fetch` is refused by juniper.net's
    robots.txt; `networkingdocs.hpe.com` downloads with `curl`.
-2. **End-of-life list** [11]: `https://support.juniper.net/support/eol/product/<line>_series/`
+2. **End-of-life list** [12]: `https://support.juniper.net/support/eol/product/<line>_series/`
    (for example `ex_series`) is rendered by JavaScript; read it with `doc-fetcher`
    `fetch_doc`. It has one row per Technical Support Bulletin (TSB) with its SKUs, then EOL
    Announced, Last Order, End of Hardware Failure Analysis, End of Engineering, Last
    Software Version and End of Support. A series is off sale when the Last Order date has
    passed for every chassis SKU. The TSB articles themselves need a support login.
-3. **Hardware guides** [10]: `https://networkingdocs.hpe.com/documentation/us/en/hardware/<series>/<series>.pdf`,
+3. **Hardware guides** [11]: `https://networkingdocs.hpe.com/documentation/us/en/hardware/<series>/<series>.pdf`,
    series in lower case with its suffix (`ex4100-f`, `ex4100-h`); topic pages are HTML
    under `.../hardware/<series>/topics/...`. The EX9200 has no PDF at that path. Convert
    with `pdftotext -raw` for per-model lists.
-4. **Data sheets** [12]: find the document ID with `doc-fetcher` `search_web`
+4. **Data sheets** [13]: find the document ID with `doc-fetcher` `search_web`
    (`site:hpe.com/psnow <series> data sheet`; the English ID ends in `enw`), then download
    the PDF as for HPE Aruba Networking data sheets (above), through headless Chrome.
    QuickSpecs, where a series has them, are found with `hpe_search_quickspecs`.
-5. **Hardware Compatibility Tool** [9]: `https://apps.juniper.net/hct/product/<SERIES>/hwspecs`
+5. **Hardware Compatibility Tool** [10]: `https://apps.juniper.net/hct/product/<SERIES>/hwspecs`
    is rendered by JavaScript, with one column per model (ports, PoE, power). Some series
    show "Hardware Specifications not available" (EX4650, EX9200, EX4100-H on the access
    date).
-6. **Feature Explorer** [13]: the page is a JavaScript app, but its data endpoints answer
+6. **Feature Explorer** [14]: the page is a JavaScript app, but its data endpoints answer
    plain `curl` POSTs with a JSON body and `Content-Type: application/json`:
    - `https://apps.juniper.net/feature-explorer/software-release` with
      `{"software":"Junos OS"}` lists the releases (26.2R1-S1 the newest on the access
@@ -196,7 +232,7 @@ A data sheet's PDF is at
    Feature Explorer leaves out some long-standing features on some platforms (it lists
    RIP and J-Web for the EX4100 but not the EX4400), so a feature missing from one
    platform's list is not proof the platform lacks it. It carries no licence tier; the
-   Flex licence tables are in the licensing guide [14].
+   Flex licence tables are in the licensing guide [15].
 
 ## References
 
@@ -214,16 +250,18 @@ A data sheet's PDF is at
 
 [7] "HPE QuickSpecs," HPE. [Online]. Available: https://quickspecs.hpe.com/overview.html (accessed 2026-12-02). Verification: "Search active QuickSpecs" opens the Resource Library filtered to QuickSpecs (https://www.hpe.com/us/en/resource-library.html/restype/quickspecs/status/active/sort/date); the FAQ covers retired QuickSpecs and the version history.
 
-[8] "HPE Networking EX Switches," HPE. [Online]. Available: https://www.hpe.com/us/en/juniper-ex-series-switches.html (accessed 2026-12-03). Verification: "Explore the HPE Networking EX Switches" carousel, one card per series with its data sheet link; "Simplify campus fabrics" (campus fabric workflow, EVPN/VXLAN); www.juniper.net/us/en/products/switches/ex-series.html redirects here.
+[8] "HPE Networking CX Switch Operating System," AOS-CX help portal, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/help_portal/Content/home.htm (accessed 2026-12-03). Verification: "Select Product Context" (Switch Series, AOS-CX Release 10.10 to 10.18.xxxx), then "Pick the guide or resource".
 
-[9] "EX4400 Hardware Specifications," Pathfinder Hardware Compatibility Tool, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/hct/product/EX4400/hwspecs (accessed 2026-12-03). Verification: page needs JavaScript; Overview, row "OS Supported"; the same path with another series name serves the others.
+[9] "HPE Networking EX Switches," HPE. [Online]. Available: https://www.hpe.com/us/en/juniper-ex-series-switches.html (accessed 2026-12-03). Verification: "Explore the HPE Networking EX Switches" carousel, one card per series with its data sheet link; "Simplify campus fabrics" (campus fabric workflow, EVPN/VXLAN); www.juniper.net/us/en/products/switches/ex-series.html redirects here.
 
-[10] "EX4400 Switch Hardware Guide," HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/hardware/ex4400/ex4400.pdf (accessed 2026-12-03). Verification: www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf redirects here; the same path pattern serves the other EX series.
+[10] "EX4400 Hardware Specifications," Pathfinder Hardware Compatibility Tool, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/hct/product/EX4400/hwspecs (accessed 2026-12-03). Verification: page needs JavaScript; Overview, row "OS Supported"; the same path with another series name serves the others.
 
-[11] "EX Series Hardware Dates & Milestones," Juniper Networks. [Online]. Available: https://support.juniper.net/support/eol/product/ex_series/ (accessed 2026-12-03). Verification: page needs JavaScript; "Last updated: 13 Nov 2026"; TSB table, Last Order column.
+[11] "EX4400 Switch Hardware Guide," HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/hardware/ex4400/ex4400.pdf (accessed 2026-12-03). Verification: www.juniper.net/documentation/us/en/hardware/ex4400/ex4400.pdf redirects here; the same path pattern serves the other EX series.
 
-[12] "HPE Networking EX4400 Switch Series," data sheet, HPE, a00150783enw. [Online]. Available: https://www.hpe.com/psnow/doc/a00150783enw (accessed 2026-12-03). Verification: PDF download through a browser; the same psnow pattern serves the other EX data sheets.
+[12] "EX Series Hardware Dates & Milestones," Juniper Networks. [Online]. Available: https://support.juniper.net/support/eol/product/ex_series/ (accessed 2026-12-03). Verification: page needs JavaScript; "Last updated: 13 Nov 2026"; TSB table, Last Order column.
 
-[13] "Feature Explorer," Pathfinder, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/feature-explorer/ (accessed 2026-12-03). Verification: "Explore By Product", Switching, a platform and a Junos OS release; the data endpoints in "Juniper sources" item 6 return the same feature tree.
+[13] "HPE Networking EX4400 Switch Series," data sheet, HPE, a00150783enw. [Online]. Available: https://www.hpe.com/psnow/doc/a00150783enw (accessed 2026-12-03). Verification: PDF download through a browser; the same psnow pattern serves the other EX data sheets.
 
-[14] "Software Licenses for HPE Networking EX Switches," Licensing User Guide, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-ex.html (accessed 2026-12-03). Verification: Tables 1 to 8 (Flex SKUs, EX hardware classes, Flex features, MACsec and FBT SKUs, pre-Flex EX4650 and EX92XX).
+[14] "Feature Explorer," Pathfinder, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/feature-explorer/ (accessed 2026-12-03). Verification: "Explore By Product", Switching, a platform and a Junos OS release; the data endpoints in "Juniper sources" item 6 return the same feature tree.
+
+[15] "Software Licenses for HPE Networking EX Switches," Licensing User Guide, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-ex.html (accessed 2026-12-03). Verification: Tables 1 to 8 (Flex SKUs, EX hardware classes, Flex features, MACsec and FBT SKUs, pre-Flex EX4650 and EX92XX).

@@ -14,6 +14,7 @@ import { config as loadEnv } from "dotenv";
 import { z } from "zod";
 import { DEFAULT_BROWSER_TIMEOUT_MS, MAX_DOWNLOAD_BYTES, type FetchedDoc, fetchViaChrome, findChrome } from "./browser.js";
 import { UnsupportedTypeError, docToText } from "./doc-text.js";
+import { registerHpeAoscxTools } from "./hpe-aoscx.js";
 import { registerHpeTools } from "./hpe.js";
 
 // stdout carries JSON-RPC to the MCP client, and the transport writes to it directly.
@@ -413,6 +414,7 @@ server.registerTool(
 // ---- Vendor modules ----
 
 registerHpeTools(server);
+registerHpeAoscxTools(server);
 
 // ---- Startup diagnostics ----
 
