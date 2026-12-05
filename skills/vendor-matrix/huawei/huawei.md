@@ -31,7 +31,8 @@ documentation fact — the single exception to the URL requirement in
 - **Pre-sales** (solution design guides, technical presentations): an `itemId`, a
   32-character hex string.
 
-**Precedence — after-sales outranks pre-sales** whenever both cover the same claim:
+**Precedence — after-sales outranks pre-sales** whenever both cover the same claim, as
+[ordering sources by trust](../../../docs/authoring.md#ordering-sources-by-trust) requires:
 
 - Read after-sales first. Inside after-sales, **solution documentation outranks product
   documentation**: the solution guide states what the solution deploys and supports, and
@@ -55,6 +56,7 @@ that contains it.
 - **Never invent an identifier.** If an ID, a library, or an origin is missing, ask the
   user for it rather than searching for one, and do not fall back to a local mirror's
   folder name or write "supplied by the user".
+- **Model lists**: state a document's supported-model list as written, without hedging.
 - **Verification** is a read of that section in a local copy of the HedEx library. Do not
   fetch or search the web for Huawei documentation.
 - **Converting**: a library ships as a single `.hdx` file. Convert it with

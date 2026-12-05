@@ -3,9 +3,7 @@
 Read this before editing anything under `skills/`. It covers the rules every library
 file shares: how facts are cited, which document is for whom, and when a file may be
 created. Each folder under `skills/` has a `README.md` with its own file layout and
-rules: [techniques](../skills/techniques/README.md),
-[scenarios](../skills/scenarios/README.md), [vendors](../skills/vendor-matrix/README.md),
-and [POC records](../skills/pocs/README.md).
+rules.
 
 ## Source annotations
 
@@ -16,6 +14,14 @@ order of first appearance. A citation that text depends on is never deleted or
 renumbered; new sources get the next available number. An entry that no text cites is
 dead weight — remove it, then renumber the rest so the list stays sequential by first
 appearance.
+
+Write each `[n]` entry as a single paragraph: the first line unindented, continuation
+lines indented 4 spaces, no blank line and no sub-list inside the entry (join the parts
+with "; "), the "Confirmed …" date at the end of the same paragraph, and no wrapped line
+starting with `>`. In CommonMark (GitHub and editor previews) an indented sub-list
+collapses into run-on text and an indented line after a blank line becomes a code block;
+the site build hides both. After editing references, render the section as CommonMark
+and check that it has no code blocks.
 
 Sources fall into two categories with different handling:
 
@@ -38,12 +44,33 @@ Sources fall into two categories with different handling:
   path — a stale fact is worse than no fact because it looks authoritative but
   misleads.
 
-Huawei product documentation is an exception to the URL requirement; see
-[huawei.md](../skills/vendor-matrix/huawei/huawei.md#documentation-sources).
+Where a vendor's documentation needs a login, so a URL cannot verify it, the vendor file
+sets out the verification path that replaces the URL.
 
 Cite only documents a reader can obtain and check. A screenshot or pasted console output
 is not one: state the fact without a numbered citation, and name its source in words if
 needed.
+
+### Ordering sources by trust
+
+When several sources cover a claim, rank them by how far they can be trusted, cite the
+most trusted, and let it win a conflict:
+
+- **Specific over general**: a per-model or per-series specification over a family
+  overview or a portfolio data sheet, and a per-platform feature source (feature
+  navigator, feature matrix, per-feature hardware table) over a data sheet's feature list.
+  A data-sheet item that defers to the software ("check availability on OS version")
+  defers to the software's documentation.
+- **After-sales over pre-sales**: documentation for a shipped release (configuration
+  guides, product documentation, release notes) over material written to sell it
+  (presentations, solution overviews, positioning papers). Cite pre-sales material only
+  for what it alone states. A vendor file may set out the vendor's own tiers.
+- **Implementation over documentation**, within the limits set out below.
+- **Silence is not denial**: a source that omits a feature does not outrank one that lists
+  it. A basic protocol such as OSPF is not dropped because one feature matrix leaves it
+  out.
+- **Conflicts are recorded, never guessed**: where sources of equal standing disagree,
+  record both and mark the conflict as open.
 
 ### Code versus documentation
 
@@ -51,13 +78,12 @@ When a vendor's published documentation and that vendor's own implementation dis
 **the code wins**. Implementation is what runs; documentation lags releases and goes stale
 between issues.
 
-- **Only a public repository can be cited**, with the **commit hash** you read. A private
-  or internal repository and a local clone path are out of scope: state the fact in words
-  without a numbered citation, or leave it out. One entry per repository.
+- **Only a public repository can be cited**, with the **commit hash** you read. One entry
+  per repository. Anything else is an internal source; see below.
 - Point the verification path at the file or directory, not at your interpretation of it,
   so the next reader can re-check after the code moves.
-- Code also outranks a document's **silence**: if the docs say nothing about a behaviour
-  the code plainly implements, the code is the source, marked as such.
+- Public code also outranks a document's **silence**: if the docs say nothing about a
+  behaviour the code plainly implements, the code is the source, marked as such.
 - Do not carry class names, internal error paths or other package internals into the
   prose — cite the module, and write the fact in product terms.
 - If the divergence changes a design decision, say so once, in the design section, and
@@ -65,10 +91,31 @@ between issues.
 - Documentation still wins where the code cannot speak: contract, support statement,
   licence, roadmap, and anything about a version you cannot see the source of.
 
+### Internal sources
+
+The library is published, so nothing from a source the public cannot see may appear in
+it. Internal sources include private or internal repositories, decompiled or unpacked
+vendor software and device images, internal logs, and local file paths.
+
+- An internal source may guide an investigation, but never appears in a file: no path,
+  file or package name, class name, bytecode, internal error path, or other internals.
+- No fact rests on it alone. Write only its consequence, backed by a document citation, a
+  lab observation, or an assumption marked as such.
+- Turn what it reveals into test steps or expected results, with no source named.
+
+## Stating reasons
+
+Give the technical reason for a choice, never who made it: not "the user decided", "agreed
+with the maintainer", or "confirm with the vendor" for a point that is settled.
+
 ## Agent and user documentation
 
 The root `README.md` is for users only. Do not reference it from `SKILL.md`. Anything
 an agent needs belongs in `SKILL.md` or a file it routes to.
+
+Files under `docs/` hold rules and never reference a file under `skills/`. Library files
+link to the rules, not the other way round, and a rule that only one file needs lives in
+that file or its folder's `README.md`.
 
 ## Creating files
 

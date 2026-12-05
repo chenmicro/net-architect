@@ -133,12 +133,11 @@ Classification notes:
 - **"IPN" is an ACI term; the inter-site card depends on the platform.** In Cisco ACI
   the IPN is a separate routed underlay that belongs to no single fabric: draw it as an
   aggregation-tier card outside the fabric's boundary, never as a leaf, and keep the
-  label `IPN` (see [skills/vendor-matrix/cisco/aci.md](../skills/vendor-matrix/cisco/aci.md)).
+  label `IPN`.
   Huawei CloudFabric has no IPN: the same function is a **DCI leaf** that belongs to one
   specific fabric, so draw it as a leaf inside the boundary that bounds that fabric and
   label it `DCI leaf`. The solution documentation also calls the node a DCI gateway or
-  fabric gateway (see
-  [skills/vendor-matrix/huawei/cloudfabric.md](../skills/vendor-matrix/huawei/cloudfabric.md#dci-gateway-role)).
+  fabric gateway.
 
 ### Sizes and spacing
 

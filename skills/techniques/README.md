@@ -33,6 +33,14 @@ from this layout, named exactly — no synonyms, no rewording. A file may have a
 ## What goes in a technique file
 
 - Fetched knowledge goes into the matching technique file, not left in chat context.
+- **A technique is one mechanism or protocol.** A type of network (for example an AI
+  cluster network) bundles several techniques and is a scenario, with its pieces in the
+  matching technique and vendor files.
+- **A new technique file needs a vendor-neutral method**: name the open source that defines
+  it (RFC, IEEE, UEC specification) or a mechanism several vendors implement. If the only
+  evidence is one vendor's features, it goes in the vendor file plus a section of an
+  existing technique file.
+- Never present a standard mechanism (PFC, ECN) as a vendor feature.
 - **One file per technique** — protocol architecture, vendor-specific implementation
   differences, interop constraints, and cross-vendor defaults mismatches all live in
   the same technique file. Splitting per-protocol vendor behavior across technique
