@@ -4,7 +4,8 @@
 series whose end of life is announced.** Those announced series stay in this file even
 where Juniper names a replacement, because customers still run them. The file groups the
 series by lifecycle, because Juniper states a forwarding ASIC for the EX9200 only (see
-[Generations](#generations)). Every series runs Junos OS; none runs Junos OS Evolved
+[Generations](#generations)), and places the fixed switches by level (distribution and
+core, then access). Every series runs Junos OS; none runs Junos OS Evolved
 [1], [2], so each series has one row. The QFX and PTX data center lines are out of scope.
 Mist cloud management does not change the scope. HPE's product page names HPE Mist
 Networking Wired Assurance for every series it lists except the EX9200 [3]; the EX9204
@@ -142,36 +143,31 @@ features [7].
 - **Scale**: up to 1 million MAC addresses and 1 million IPv4 routes in the RIB; 512,000
   ARP and FIB entries with the ML (mid-scale) licence, 256,000 without [7], [19].
 
-## Enterprise fixed-switch ladder
+### Feature gates
 
-All fixed series run Junos OS and stack with Virtual Chassis. Rows are ordered by feature
-level, then by the Layer 2 and Layer 3 throughput of each series' largest model with
-64-byte packets, as the data sheets state it. Each level adds capabilities to the one
-below:
+The EX9200 is the only chassis series, and its three chassis take the same line cards and
+software, so the file has no chassis gate matrix [7]. Feature Explorer lists VPLS, EVPN-MPLS,
+multicast VPN and nonstop active routing for the EX9200 and for no fixed series in this file
+[20].
 
-1. No EVPN-VXLAN: Feature Explorer lists no VXLAN feature [20].
-2. EVPN-VXLAN, with only part of group-based policy (GBP), MACsec and flow-based
-   telemetry: Feature Explorer lists no MACsec for the EX4100-F, and no GBP or
-   flow-based telemetry for the EX4300-48MP [20].
-3. EVPN-VXLAN with GBP, MACsec and flow-based telemetry [20].
-4. Distribution: a Mist campus fabric core or distribution role [18], or MC-LAG [17],
-   [20].
+- **Licences** (pre-Flex): EX9200-SFL for MACsec; EX9204-AFL and EX9208-AFL for BGP, IS-IS,
+  MPLS and VXLAN; EX9208-ML and EX9214-ML for mid-scale tables [19]. The guide lists no AFL
+  for the EX9214.
 
-The layer is Juniper's own positioning in each data sheet; for the lifecycle of each
-series see [Generations](#generations).
+## Distribution and core
 
-| Feature level | Layer | Series | Throughput, largest model | Virtual Chassis | MC-LAG | Mist campus fabric roles |
+Levels follow the cross-vendor rules in
+[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+(C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. Juniper positions
+both series for "campus distribution deployments" [14], [17]; the EX4600 data sheet adds that
+it "easily meets enterprise core switch requirements" [17]. Capacity is that of the largest
+model, as the data sheets state it in both directions. The EX4650's 4 Tbps puts it at C; its
+48 × 25GbE downlinks would also keep it out of access under the downlink-speed rule.
+
+| Level | Series | Capacity | Ports | Virtual Chassis | MC-LAG | Mist campus fabric roles |
 |---|---|---|---|---|---|---|
-| 1 | Access, branch | EX4000 | 148 Mpps (EX4000-48MP) [9] | Up to 6, over 2 × 10GbE SFP+ Virtual Chassis ports [9] |  | Access in the EVPN multihoming JVD [21]; not in the IP Clos list [18] |
-| 1 | Access | EX3400 | 250 Mpps (48-port models) [15] | Up to 10, over the uplink ports, 160 Gbps with QSFP+ [15] |  | Access in the CRB and ERB JVDs [22], [23]; not in the IP Clos list [18] |
-| 2 | Access, branch | EX4100-F | 190 Mpps (EX4100-F-48P/T) [10] | Up to 10, over 4 × 10GbE SFP+ ports, 80 Gbps [10] |  | Not named [18] |
-| 2 | Access | EX4300-48MP | 714 Mpps [16] | Up to 10, over dedicated 40GbE ports, 320 Gbps [16] |  | IP Clos access [18] |
-| 3 | Access | EX4100 | 351 Mpps (EX4100-24MP) [11] | Up to 10, over 4 × 25GbE SFP28 ports, 200 Gbps [11] |  | IP Clos access [18]; access in the ERB and EVPN multihoming JVDs [21], [22] |
-| 3 | Access | EX4400 | 803 Mpps (EX4400-24MP) [13] | Up to 10, over 2 × 100GbE ports, 400 Gbps [2], [13] |  | IP Clos access and services block; the EX4400-48F also core and distribution [18]; access in all three JVDs [21]–[23] |
-| 3 | Access | EX5200 | 1,310 Mpps (48-port models) [8] | Up to 10, over 100GbE stacking ports, 400 Gbps [8] |  | IP Clos access [18] |
-| 4 | Distribution | EX4400-24X | 803 Mpps [13] | Up to 10; HiGig over Ethernet (HGoE) only [2] |  | Core, distribution, services block [18] |
-| 4 | Distribution | EX4600 | 1,071 Mpps, 1.44 Tbps [17] | Up to 10 [17] | ✓ [17] | Not named [18] |
-| 4 | Distribution | EX4650 | 2,976 Mpps, 4 Tbps [14] | Up to 4, since Junos OS 20.1R1 [2], [14] | ✓ [20] | Core, distribution, services block [18]; distribution in the CRB JVD [23] |
+| D | EX4600 | 1.44 Tbps [17] | 24 × 1/10GbE SFP/SFP+ and 4 × 40GbE QSFP+, plus two expansion slots for 8 × 1/10GbE or 4 × 40GbE each [17] | Up to 10 [17] | ✓ [17] | Not named [18] |
+| C | EX4650 | 4 Tbps [14] | 48 × 25GbE SFP28 and 8 × 100GbE QSFP28 [14] | Up to 4, since Junos OS 20.1R1 [2], [14] | ✓ [20] | Core, distribution, services block [18]; distribution in the CRB JVD [23] |
 
 - **Mist campus fabric roles** come from HPE's "Determine a Campus Fabric Topology" page
   [18]. It lists the devices that support Campus Fabric IP Clos by layer: core and
@@ -182,54 +178,136 @@ series see [Generations](#generations).
   [21]–[23]. In those, the access switches attach with LACP to ESI-LAG and are not fabric
   members; the tested core and collapsed-core switches are QFX5120 models, out of scope
   here [21]–[23].
-- **EX4000 and EX3400 in fabrics**: Feature Explorer lists no VXLAN feature for either
-  [20], so they join a campus fabric only as LACP-attached access switches, as in the
-  JVDs [21]–[23].
 - **MC-LAG**: among the series in Feature Explorer, only the EX4650 and EX9200 list MC-LAG
   features [20]; the EX4600 data sheet names MC-LAG in the distribution layer [17].
-- **EX4400-24X Virtual Chassis**: it supports only the HGoE protocol; other EX4400 models
-  use HiGig by default or HGoE [2].
+
+### Feature gates
+
+Feature Explorer has no EX4600 entry, so the EX4600 column comes from its data sheet's
+software feature lists [17] and the EX4650 column from Feature Explorer [20]. The rows are
+the features one source lists and the other does not; a feature the EX4650 data sheet lists
+and Feature Explorer does not is marked ‡ (an open conflict). An empty cell means the source
+lists no support. Both list OSPF, IS-IS, BGP and MBGP, MC-LAG, Q-in-Q, dynamic ARP
+inspection, filter-based forwarding, MPLS with LDP and RSVP, Layer 3 VPN, Layer 2 circuit,
+6PE and MPLS fast reroute [17], [20]. The EX4600 data sheet does not list EVPN-VXLAN among
+its features, but its campus distribution section says a pair of EX4600 switches "can provide
+EVPN L2 VXLAN gateway support" [17].
+
+| Feature | EX4600 [17] | EX4650 [20] |
+|---|---|---|
+| IPv4 over GRE, encapsulation and decapsulation | ✓ |  |
+| Unified ISSU, in standalone and MC-LAG configurations | ✓ |  |
+| Nonstop routing (NSR) in Virtual Chassis | ✓ |  |
+| Nonstop bridging (NSB) in Virtual Chassis | ✓ |  |
+| Virtual Fibre Channel gateway | ✓ |  |
+| Insight technology (microburst monitoring and statistics reporting) | ✓ |  |
+| MACsec (EX-QFX-MACSEC-AGG licence) | ✓ ‡ |  |
+| Private VLANs (PVLANs) |  | ✓ |
+| PIM Source-Specific Multicast (SSM) |  | ✓ |
+| Protocol Independent Multicast dense mode (PIM DM) |  | ‡ |
+| Dynamic load balancing in an EVPN-VXLAN network |  | ✓ |
+| Open vSwitch Database (OVSDB) |  | ✓ |
+| OpenConfig |  | ✓ |
+| Junos telemetry interface (JTI) |  | ✓ |
+
+- **GRE on the EX4650**: Feature Explorer lists filter-based GRE de-encapsulation and remote
+  port mirroring with GRE encapsulation, not GRE tunnels [20].
+- **Licences** (pre-Flex): the EX4650 PFL includes BGP, IS-IS, VXLAN, EVPN-VXLAN, ESI-LAG
+  and GBP; the AFL adds L3 VPN, LDP, RSVP, Layer 2 circuit, segment routing and static MPLS
+  [19]. The EX4600 data sheet orders an EX4600-AFL "advanced feature license for IS-IS, BGP,
+  and MPLS" and EX-QFX-MACSEC-AGG, a "MACsec software license for HPE Networking EX4600
+  Switch Series as a campus aggregation switch" [17].
+
+## Access
+
+Levels follow the cross-vendor rules in
+[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+from the series' features, the speed (1G, 2.5G/5G, 10G) from each model's downlink ports.
+Capacity is the data sheet's packet-switching capacity of the largest model at that speed,
+"(bidirectional)" in every data sheet [8], [9], [10], [11], [13], [15], [16].
+
+Feature Explorer lists OSPFv2 for every access series, so none is A1 [20]. The A3 series are
+those with EVPN-VXLAN: the EX4100-F, EX4100, EX4400, EX4300-48MP and EX5200. Feature
+Explorer lists no VXLAN feature for the EX4000 or EX3400, so they are A2 [20]; they join a
+campus fabric only as LACP-attached access switches, as in the JVDs [21]–[23].
+
+| Speed | A1 Smart / L2+ | A2 Basic Layer 3 | A3 Enterprise |
+|---|---|---|---|
+| 1G |  | EX4000 (200 Gbps) [9] | EX4100-F (256 Gbps) [10] |
+|  |  | EX3400 (336 Gbps) [15] | EX4100 (472 Gbps) [11] |
+|  |  |  | EX4400, 1G models (912 Gbps) [13] |
+|  |  |  | EX4300-48MP (928 Gbps) [16] |
+| 2.5G/5G |  |  | EX4400-48MP, -48MXP (1.02 Tbps) [13] |
+| 10G |  |  | EX4400-24MP, -24X (1.08 Tbps) [13] |
+|  |  |  | EX5200 (1.76 Tbps) [8] |
+
+- Speeds are per model. EX4400 at 1G: 24T, 48T, 24P, 48P, 48XP and 48F (12 × SFP+ and
+  36 × SFP). At 2.5G/5G: 48MP and 48MXP, 12 × 10GbE and 36 × 2.5GbE. At 10G: 24MP
+  (24 × 10GbE) and 24X (24 × SFP+) [13]. Every EX5200 port runs 100M to 10GbE [8].
+- **EX4400-24X**: HPE's product page positions it for "campus distribution", and the Mist
+  page lists it for core and distribution roles [3], [18]. The data sheet positions the
+  EX4400 series for access, and its 24 × 10GbE downlinks are below the 25G rule, so it stays
+  at A3-10G with the series. The EX4400-48F is also in the Mist core and distribution list
+  [18].
+- Capacities of the smaller models: EX4000-48P and 48T 176 Gbps [9]; EX4100-48P and 48T
+  376 Gbps [11]; EX4400-48XP and 48T 696 Gbps [13]; EX5200-24MP and 24T 1.28 Tbps [8].
+
+Series details:
+
+| Tier | Series | Virtual Chassis | Mist campus fabric roles |
+|---|---|---|---|
+| A2 | EX4000 | Up to 6, over 2 × 10GbE SFP+ Virtual Chassis ports [9] | Access in the EVPN multihoming JVD [21]; not in the IP Clos list [18] |
+| A2 | EX3400 | Up to 10, over the uplink ports, 160 Gbps with QSFP+ [15] | Access in the CRB and ERB JVDs [22], [23]; not in the IP Clos list [18] |
+| A3 | EX4100-F | Up to 10, over 4 × 10GbE SFP+ ports, 80 Gbps [10] | Not named [18] |
+| A3 | EX4100 | Up to 10, over 4 × 25GbE SFP28 ports, 200 Gbps [11] | IP Clos access [18]; access in the ERB and EVPN multihoming JVDs [21], [22] |
+| A3 | EX4400 | Up to 10, over 2 × 100GbE ports, 400 Gbps; the EX4400-24X over HiGig over Ethernet (HGoE) only [2], [13] | IP Clos access and services block; the EX4400-48F and EX4400-24X also core and distribution [18]; access in all three JVDs [21]–[23] |
+| A3 | EX4300-48MP | Up to 10, over dedicated 40GbE ports, 320 Gbps [16] | IP Clos access [18] |
+| A3 | EX5200 | Up to 10, over 100GbE stacking ports, 400 Gbps [8] | IP Clos access [18] |
+
+- **EX4400 Virtual Chassis**: the EX4400-24X supports only the HGoE protocol; other EX4400
+  models use HiGig by default or HGoE [2].
+- **MC-LAG**: Feature Explorer lists no MC-LAG feature for any access series [20].
 
 ### Ports and PoE
 
-Downlink port types and PoE of the access series, from each data sheet's model list
-[8], [9], [10], [11], [13], [15], [16]. Ports are the same under every licence, so each series has one
-row. In the port columns, ✓ = at least one model of the series has it, and an empty cell
-= no model has it; RJ45 columns go by a port's top speed. Each PoE column covers the
-models whose ports deliver that class: 30 W (802.3at), 60 W or 90 W (802.3bt). A cell reads
-**budget(n)**: the largest PoE budget of such a model with its best supported power
-supplies, and n = how many ports that budget runs at full class power. n comes from the
-data sheet where it states one, otherwise from budget ÷ class, capped at the model's
-ports of that class. An n below the port count means the model cannot power every port
-at full class. Rows follow the order of the
-[fixed-switch ladder](#enterprise-fixed-switch-ladder).
+Downlink port types and PoE by access level, from each data sheet's model list [8], [9],
+[10], [11], [13], [15], [16]. A series whose models fall on different speeds has one row per
+speed, as in the access matrix. In the port columns, ✓ = at least one model of the row has
+it, and an empty cell = no model has it; RJ45 columns go by a port's top speed. Each PoE
+column covers the models whose highest class it is: 30 W (802.3at), 60 W or 90 W (802.3bt). A
+cell reads **budget(n)**: the largest PoE budget of such a model with its best supported power
+supplies, and n = how many ports that budget runs at full class power. n comes from the data
+sheet where it states one, otherwise from budget ÷ class, capped at the model's ports of that
+class. An n below the port count means the model cannot power every port at full class.
 
-| Series | RJ45 up to 1G | RJ45 up to 2.5G | RJ45 up to 10G, multigigabit | GE SFP | 10GE SFP+ | 30 W | 60 W | 90 W | Max uplink |
-|---|---|---|---|---|---|---|---|---|---|
-| EX4000 | ✓ | ✓ | | | | 740W(24) | 960W(16) | | 10GE |
-| EX3400 | ✓ | | | | | 1440W(48) | | | 40GE |
-| EX4100-F | ✓ | | | | | 740W(24) | | | 10GE |
-| EX4300-48MP | ✓ | | ✓ | | | | | 1100W(11) | 100GE |
-| EX4100 | ✓ | ✓ | ✓ | | | 1440W(48) | | 1620W(18) | 25GE |
-| EX4400 | ✓ | ✓ | ✓ | ✓ | ✓ | | | 3600W(40) | 100GE |
-| EX5200 | | | ✓ | | | | | 3500W(38) | 100GE |
+| Level | Series | RJ45 up to 1G | RJ45 up to 2.5G | RJ45 up to 10G, multigigabit | GE SFP | 10GE SFP+ | 30 W | 60 W | 90 W | Max uplink |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A2-1G | EX4000 | ✓ | ✓ |  |  |  | 740W(24) | 960W(16) |  | 10GE |
+|  | EX3400 | ✓ |  |  |  |  | 1440W(48) |  |  | 40GE |
+| A3-1G | EX4100-F | ✓ |  |  |  |  | 740W(24) |  |  | 10GE |
+|  | EX4100 | ✓ | ✓ | ✓ |  |  | 1440W(48) |  | 1620W(18) | 25GE |
+|  | EX4400 | ✓ |  |  | ✓ | ✓ |  |  | 3600W(40) | 100GE |
+|  | EX4300-48MP | ✓ |  | ✓ |  |  |  |  | 1100W(11) | 100GE |
+| A3-2.5G/5G | EX4400 |  | ✓ | ✓ |  |  |  |  | 3600W(40) | 100GE |
+| A3-10G | EX4400 |  |  | ✓ |  | ✓ |  |  | 2160W(24) | 100GE |
+|  | EX5200 |  |  | ✓ |  |  |  |  | 3500W(38) | 100GE |
 
-- **Multigigabit**: the EX4000 MP models have 2.5GbE ports (8 of 48 on the EX4000-48MP)
-  [9]; the EX4100-48MP has 16 × 2.5GbE and the EX4100-24MP 8 × 10GbE [11]; the
-  EX4400-48MP and 48MXP have 12 × 10GbE and 36 × 2.5GbE, the EX4400-24MP 24 × 10GbE [13];
-  every EX5200 port runs 100M to 10GbE, on the T models without PoE [8]; the EX4300-48MP
-  has 24 × 10GbE and 24 × 1GbE [16].
-- **Fiber downlinks**: only the EX4400-48F (12 × SFP+, 36 × SFP) among the access series;
-  the EX4400-24X (24 × SFP+) is a distribution model [13].
+- **Multigigabit**: the EX4000 MP models have 2.5GbE ports (4 of 12 or 24, 8 of 48) [9];
+  the EX4100-48MP has 16 × 2.5GbE and the EX4100-24MP 8 × 10GbE [11]; the EX4400-48MP and
+  48MXP have 12 × 10GbE and 36 × 2.5GbE, the EX4400-24MP 24 × 10GbE [13]; every EX5200 port
+  runs 100M to 10GbE, on the T models without PoE [8]; the EX4300-48MP has 24 × 10GbE and
+  24 × 1GbE [16].
+- **Fiber downlinks**: the EX4400-48F (12 × SFP+, 36 × SFP) at 1G and the EX4400-24X
+  (24 × SFP+) at 10G [13].
 - **PoE cells, source models**:
   - EX4000: EX4000-48P (740 W) for 30 W; EX4000-48MP (960 W) for 60 W [9].
   - EX4100-F: EX4100-F-48P, 740 W. The EX4100-F-12P has 180 W from its external adapter,
     up to 300 W with two uplink ports powered by 90 W PoE sources [10].
   - EX4100: EX4100-48P, 1440 W, for 30 W; EX4100-24MP and EX4100-48MP, 1620 W, for 90 W,
     each with two power supplies [11].
-  - EX4400: every PoE model delivers up to 90 W. 3600 W is the EX4400-48XP and 48MXP
-    with two supplies; the 48P and 48MP have 2200 W, the 24P and 24MP 2160 W with two
-    optional 1600 W supplies [13].
+  - EX4400: every PoE model delivers up to 90 W. 3600 W is the EX4400-48XP at 1G and the
+    48MXP at 2.5G/5G, with two supplies; the 48P and 48MP have 2200 W, the 24P and 24MP
+    2160 W with two optional 1600 W supplies [13].
   - EX5200: EX5200-48MP, 3500 W with two 2000 W supplies at 220 V; 1650 W with one, and
     lower at 110 V [8].
   - EX3400: EX3400-48P, 1440 W with two supplies (740 W with one) [15].
@@ -241,6 +319,104 @@ at full class. Rows follow the order of the
   1 × 100GbE [13]. EX5200: 100GbE ports and the EX5200-EM-8Y or EX5200-EM-2C module [8].
   EX3400: 4 × SFP+ and 2 × 40GbE QSFP+ [15]. EX4300-48MP: up to 2 × 100GbE with a module
   [16].
+
+Mixed-port models: a minority of multigigabit downlinks next to 1G ports, so that a few
+Wi-Fi 6E or Wi-Fi 7 access points get multigigabit links without an all-multigigabit switch.
+They keep the 1G speed of their tier:
+
+- EX4000-12MP, -24MP and -48MP: 4, 4 and 8 × 2.5GbE next to 8, 20 and 40 × 1GbE [9].
+- EX4100-48MP: 16 × 2.5GbE next to 32 × 1GbE; EX4100-24MP: 8 × 10GbE next to 16 × 1GbE
+  [11].
+- EX4300-48MP: 24 × 10GbE next to 24 × 1GbE, exactly half [16].
+
+### Feature gates
+
+The rows list features that differ between the access series, from Feature Explorer's
+per-platform feature lists for Junos OS 26.2R1-S1 [20]; the columns follow tier, then
+capacity. Of the 1,013 features Feature Explorer lists for at least one access series, 360
+are listed for all seven, OSPFv2 among them, and 499 differ. The matrix keeps 47 of the 499:
+those a campus design commonly asks for, in routing and multicast, EVPN-VXLAN, segmentation,
+MACsec and access security, high availability, PoE, and management and monitoring. It leaves
+out PKI and certificate details, automation interfaces, service-provider BGP and MPLS
+features, Junos internals, and rows that differ only because Feature Explorer files a
+feature under another name for some series. The full lists are in Feature Explorer. A series column joins Feature Explorer's entries for
+it: the ten EX4000 models; "EX4100" and "EX4100 Multigigabit"; "EX4400", "EX4400
+Multigigabit" and "EX4400-24X". ✓ = every entry lists the feature, ✓ \* = some entries
+only, empty = no entry lists it. The Area column is Feature Explorer's top-level group.
+
+Feature Explorer leaves out some long-standing features on some platforms: it lists RIP for
+the EX4000 to EX4100 but not the EX4400, EX4300-48MP or EX5200, and the J-Web graphical user
+interface not for the EX4000, EX4400 or EX5200. So an empty cell says only that Feature
+Explorer lists no support. The EX5200 entry dates every feature 26.2R1-S1, its first
+release (see [Open conflicts](#open-conflicts)). The bold row in the Overlays area is the A3
+gate.
+
+Licences gate features on top of hardware [19]:
+
+- **Flex tiers** (EX3400, EX4000, EX4100, EX4100-F, EX4100-H, EX4300, EX4400, EX5200):
+  Standard comes with the switch. **Advanced** adds OSPF, RIP, PIM, IGMP and MLD, VRRP,
+  BFD, connectivity fault management, filter-based forwarding, unicast RPF, virtual
+  routers, MSDP, "L3 VPN (VXLAN)", firewall microsegmentation and EZ-LAG with a single
+  EVPN-VXLAN peer, so the A2 gate needs Advanced. **Premium** adds BGP, IS-IS, EVPN,
+  EVPN-VXLAN, VXLAN, ESI-LAG, GBP, MPLS and EVPN-MPLS, so the A3 gate needs Premium. SKUs
+  are perpetual per device class: class 1 = 12 ports or fewer, class 2 = 24, class 3 = 32
+  or 48. Every Virtual Chassis member needs the same licence [19].
+- **Add-on licences**: MACsec on the EX3400, EX4100, EX4100-H-12MP, EX4300, EX4400 and
+  EX5200 models listed; flow-based telemetry on the EX4100, EX4400 and EX5200 [19]. The
+  EX4000 and EX4100-F are in neither table.
+- The guide notes that a feature in a licence "does not guarantee that it is fully
+  supported on all hardware models" [19]: Premium lists EVPN-VXLAN for all classes, while
+  Feature Explorer lists no VXLAN feature for the EX3400 or EX4000 [20].
+
+| Area | Feature | EX4000 | EX3400 | EX4100-F | EX4100 | EX4400 | EX4300-48MP | EX5200 |
+|---|---|---|---|---|---|---|---|---|
+| Automation | OpenConfig | ✓ * |  | ✓ | ✓ | ✓ |  | ✓ |
+| Automation | SZTP: Secure ZTP | ✓ |  |  |  |  |  |  |
+| Automation | ZTP: In-band ZTP management in campus fabrics |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| High Availability & Redundancy | Graceful Routing Engine Switchover |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| High Availability & Redundancy | Unified in-service software upgrade, Unified ISSU |  |  |  |  | ✓ |  |  |
+| Interfaces & Chassis | Perpetual PoE | ✓ * |  | ✓ | ✓ | ✓ * |  | ✓ |
+| Interfaces & Chassis | Power over Ethernet IEEE 802.3bt | ✓ * |  |  | ✓ * | ✓ * | ✓ | ✓ |
+| Network Management | 802.1ag Ethernet OAM connectivity fault management (CFM) |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Network Management | Dynamic Load Balancing (DLB) |  |  |  |  | ✓ * |  |  |
+| Network Management | J-Web graphical user interface |  | ✓ | ✓ | ✓ |  | ✓ |  |
+| Network Management | PTP clocking: Transparent clock |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Network Management | RPM and TWAMP | ✓ |  | ✓ | ✓ | ✓ |  | ✓ |
+| Network Monitoring | Flow monitoring version 9 IPFIX |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Network Monitoring | Junos Telemetry Interface | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Network Monitoring | Remote port mirroring with VXLAN encapsulation |  |  |  |  | ✓ |  | ✓ |
+| Overlays | **EVPN with VXLAN data plane encapsulation** (A3 gate) |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Overlays | Access Port Security on Private VLANs (PVLANs) | ✓ |  | ✓ | ✓ | ✓ |  | ✓ |
+| Overlays | All-active multihoming support for EVPN-VXLAN (ESI-LAG aka EVPN-LAG) |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Overlays | Dynamic activation of VLANs with 802.1X in an EVPN-VXLAN network |  |  | ✓ | ✓ | ✓ | ✓ |  |
+| Overlays | Enhanced OISM with IGMPv2, IGMPv3, and IGMP snooping for IPv4 multicast traffic in EVPNVXLAN fabrics |  |  | ✓ | ✓ * | ✓ |  | ✓ |
+| Overlays | EVPN pure Type 5 route support |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Overlays | EVPN-VXLAN: IPv6 underlay |  |  |  |  | ✓ |  | ✓ |
+| Overlays | EVPN-VXLAN: Symmetric IRB routing with EVPN Route Type 2 |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Overlays | EZ-LAG: EVPN dual homing |  |  | ✓ | ✓ | ✓ | ✓ |  |
+| Overlays | MAC VRF with EVPN-VXLAN |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Overlays | Overlay and CE-IP ping and traceroute support for EVPN-VXLAN |  |  |  |  | ✓ | ✓ | ✓ |
+| Routing | IGMP Snooping | ✓ |  | ✓ | ✓ | ✓ * |  |  |
+| Routing | IPv4 over generic routing encapsulation (GRE) tunnels-encapsulation support |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Routing | Loop Free Alternate (LFA) routes for OSPF |  |  |  |  | ✓ * |  | ✓ |
+| Routing | PIM-SM for IPv4 | ✓ * |  |  | ✓ * | ✓ * | ✓ | ✓ |
+| Routing | Protocol Independent Multicast (PIM) for IPv6 multicast |  | ✓ |  |  | ✓ * |  | ✓ |
+| Routing | Routing Information Protocol (RIP) | ✓ | ✓ | ✓ | ✓ |  |  |  |
+| Routing | Virtual router (VRF-lite) - PIM, IGMP |  | ✓ |  |  | ✓ * | ✓ | ✓ |
+| Routing | Virtual routing and forwarding (VRF-lite) - IS-IS, BGP | ✓ * |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Security | Control plane Distributed Denial of Service (DDoS) protection |  | ✓ |  | ✓ | ✓ |  | ✓ |
+| Security | EVPN-VXLAN: Group-based policies |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Security | Firewall filters: Micro segmentation on VLANs and VXLANs |  |  | ✓ | ✓ | ✓ |  |  |
+| Security | GBP filters: MAC-based and IP-based GBP filters |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Security | MACSec: AES-256 encryption |  |  |  | ✓ | ✓ | ✓ | ✓ |
+| Security | Media Access Control Security (MACsec) |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Security | Micro and macro segmentation with GBP using Mist Access Assurance | ✓ |  | ✓ | ✓ | ✓ |  | ✓ |
+| Security | PKI: Certificate Authorities (CAs) | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |
+| Subscriber Services | Flow-Based Telemetry |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Switching | 802.1X assignment of GBP tags using the RADIUS server |  |  | ✓ | ✓ * | ✓ |  | ✓ |
+| Switching | Bridging: Loop detection for Layer 2 network |  |  | ✓ | ✓ | ✓ |  | ✓ |
+| Switching | LLDP-MED: Power negotiation | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Switching | RADIUS attributes for dynamic VLAN assignment on colorless ports | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
 
 ## Industrial ladder
 
@@ -267,79 +443,7 @@ models [12].
   the licensing guide lists no other EX4100-H model in its MACsec table [19].
 - **Mist campus fabric**: not named in the role lists [18].
 
-## Feature gates
-
-Features gained at each step, in two tables: access switches, then distribution and core
-switches. The steps come from Feature Explorer's per-platform feature lists for Junos OS
-26.2R1-S1 [20]: each lists features Feature Explorer gives for the higher series and not
-for the lower one. Feature Explorer leaves out some long-standing features on some
-platforms (it lists RIP and J-Web for the EX4100 but not the EX4400), so this file does
-not treat a missing feature as proof of a gap: a gap is stated as fact only where a data
-sheet confirms it, and otherwise as "Feature Explorer lists no ...". The EX4600 is not in
-Feature Explorer; its row comes from the data sheet [17].
-
-Licences gate features on top of hardware [19]:
-
-- **Flex tiers** (EX3400, EX4000, EX4100, EX4100-F, EX4100-H, EX4300, EX4400, EX5200):
-  Standard comes with the switch. **Advanced** adds OSPF, RIP, PIM, IGMP and MLD, VRRP,
-  BFD, connectivity fault management, filter-based forwarding, unicast RPF, virtual
-  routers, MSDP, "L3 VPN (VXLAN)", firewall microsegmentation and EZ-LAG with a single
-  EVPN-VXLAN peer. **Premium** adds BGP, IS-IS, EVPN, EVPN-VXLAN, VXLAN, ESI-LAG, GBP,
-  MPLS and EVPN-MPLS. SKUs are perpetual per device class: class 1 = 12 ports or fewer,
-  class 2 = 24, class 3 = 32 or 48. Every Virtual Chassis member needs the same licence
-  [19].
-- **Add-on licences**: MACsec on the EX3400, EX4100, EX4100-H-12MP, EX4300, EX4400 and
-  EX5200 models listed; flow-based telemetry on the EX4100, EX4400 and EX5200 [19]. The
-  EX4000 and EX4100-F are in neither table.
-- **EX4650** (pre-Flex): PFL includes BGP, IS-IS, VXLAN, EVPN-VXLAN, ESI-LAG and GBP; AFL
-  adds L3 VPN, LDP, RSVP, Layer 2 circuit, segment routing and static MPLS [19].
-- **EX9200** (pre-Flex): EX9200-SFL for MACsec; EX9204-AFL and EX9208-AFL for BGP, IS-IS,
-  MPLS and VXLAN; EX9208-ML and EX9214-ML for mid-scale tables [19]. The guide lists no
-  AFL for the EX9214.
-- The guide notes that a feature in a licence "does not guarantee that it is fully
-  supported on all hardware models" [19]: Premium lists EVPN-VXLAN for all classes, while
-  Feature Explorer lists no VXLAN feature for the EX3400 or EX4000 [20].
-
-### Access
-
-Steps follow the order of the [fixed-switch ladder](#enterprise-fixed-switch-ladder):
-feature level first, then throughput. Each row compares a series with the one before
-it; the last column gives what the previous series has and this one lacks, since a
-step within a level can trade features. Software features are from Feature Explorer
-[20]; where a "lacks" entry rests on Feature Explorer alone, it says so.
-
-| Step | Software features gained [20] | Hardware gained | Previous series has, this one lacks |
-|---|---|---|---|
-| EX4000 → EX3400 | MACsec (licensed [19]), Ethernet OAM CFM, BGP labeled unicast, PoE management over LLDP | 40GbE QSFP+ uplinks, Virtual Chassis of 10 instead of 6 [9], [15] | 60 W PoE and 2.5GbE multigigabit (EX4000 MP models) [9], [15]. Feature Explorer lists no GBP with Mist Access Assurance, PKI certificates or perpetual PoE for the EX3400 |
-| EX3400 → EX4100-F | EVPN-VXLAN with ESI-LAG, pure Type 5 routes, symmetric IRB and enhanced OISM; GBP filters and VXLAN-GBP; flow-based telemetry and IPFIX; PTP transparent clock; graceful Routing Engine switchover; perpetual PoE | Fanless 12-port models; the EX4100-F-12P can take power from two 90 W PoE sources on its uplinks [10] | 40GbE uplinks [10], [15]; MACsec: not in the EX4100-F licence tables [19], and Feature Explorer lists none |
-| EX4100-F → EX4300-48MP | MACsec with AES-256 (licensed [19]); Ethernet delay measurement (CFM/Y.1731); EVPN Type 2 and Type 5 coexistence; OISM with MAC-VRF instances; EVPN protect core; overlay ping and traceroute | 24 × 10GbE multigigabit, pre-standard 802.3bt PoE up to 95 W, up to 2 × 100GbE with a module, dedicated 40GbE Virtual Chassis ports [16] | Feature Explorer lists no GBP, flow-based telemetry, IPFIX or perpetual PoE for the EX4300-48MP |
-| EX4300-48MP → EX4100 | GBP; flow-based telemetry and IPFIX; perpetual PoE; DHCP relay in an EVPN-VXLAN fabric with an IPv6 underlay | 2.5GbE multigigabit; 25GbE Virtual Chassis ports reconfigurable as uplinks [11] | 100GbE uplinks: the EX4100 tops out at 25GbE [11], [16] |
-| EX4100 → EX4400 | Unified ISSU (Junos OS 26.2R1); dynamic load balancing and resilient hashing (non-multigigabit models); EVPN-VXLAN with an IPv6 underlay; MAC-VRF and OISM with MAC-VRF instances; EVPN Type 2 and Type 5 coexistence; GBP tag propagation in Type 5 routes and VXLAN-GBP with Layer 4 matches; remote port mirroring over GRE or VXLAN; MACsec preshared-key chains | Fiber models (EX4400-48F), 90 W on every PoE model and up to 3600 W, 100GbE Virtual Chassis and uplink ports, extension modules [13] | |
-| EX4400 → EX5200 | MACsec on jumbo frames, configurable VXLAN UDP port, loop-free alternates (LFA, remote LFA, TI-LFA) for OSPF and IS-IS, PIM for IPv6, static multicast route leaking between VRFs | 10GbE multigigabit on every port; EX5200-EM-8Y and EX5200-EM-2C uplink modules [8] | Fiber downlink models (EX4400-48F) [8], [13] |
-
-Gaps inside a series:
-
-- **EX4000**: 60 W PoE and 2.5GbE on the MP models only [9].
-- **EX4100**: 90 W PoE and multigigabit on the MP models only; Feature Explorer lists
-  802.3bt PoE and some EVPN and GBP features on one of its two EX4100 entries only
-  ("EX4100" or "EX4100 Multigigabit") [11], [20].
-- **EX4400**: dynamic load balancing, resilient hashing and MACsec PSK chains appear on
-  the "EX4400" entry, not on "EX4400 Multigigabit" [20].
-
-### Distribution and core
-
-Steps follow the level-4 order of the [fixed-switch ladder](#enterprise-fixed-switch-ladder),
-then the EX9200 chassis. The EX4600 is not in Feature Explorer, so the steps into and out
-of it compare data sheets [13], [14], [17].
-
-| Step | Software features gained | Hardware gained | Previous series has, this one lacks |
-|---|---|---|---|
-| EX4400 → EX4400-24X | Static adjacency segment identifiers for IS-IS, loop-free alternates, configurable VXLAN UDP port, MACsec on jumbo frames [20]; Mist core, distribution and services block roles [18] | 24 × 10GbE SFP+ ports; MACsec on the front-panel 100GbE ports [13] | Copper access ports and PoE [13] |
-| EX4400-24X → EX4600 | MC-LAG; unified ISSU in standalone mode [17] | 4 × 40GbE ports and two expansion slots (8 × 1/10GbE or 4 × 40GbE) [17] | 100GbE ports and MACsec [13], [17]; Mist role lists do not name the EX4600 [18] |
-| EX4600 → EX4650 | MPLS with LDP, RSVP, Layer 3 VPN, 6PE, Layer 2 circuit and segment routing (AFL licence); up to 64 links per LAG; ECN on VXLAN tunnels and PFC; VLAN translation for overlapping VLANs; dynamic load balancing in EVPN-VXLAN [19], [20]; Mist core, distribution and services block roles [18] | 48 × 25GbE and 8 × 100GbE ports, 4 Tbps [14] | Virtual Chassis of 10: the EX4650 takes 4 [2], [14], [17] |
-| EX4650 → EX9200 | VPLS, EVPN-MPLS, multicast VPN, nonstop active routing [20] | Redundant routing engines and switch fabrics; MACsec on the EX9200-40XS and EX9200-40T-MIC; 1 million MAC addresses [7] | |
-
-### Open conflicts
+## Open conflicts
 
 - **EX4000 PoE budgets**: the Hardware Compatibility Tool gives "Maximum PoE Budget"
   values about double the data sheet's: 2880 W against 960 W for the EX4000-48MP, 1440 W
@@ -349,9 +453,16 @@ of it compare data sheets [13], [14], [17].
   limits it in a footnote to line cards that are off sale [4], [7]; Feature Explorer lists
   "In-service software upgrade, ISSU" for the EX9200 without a line-card condition [20].
 - **EX5200 features**: Feature Explorer dates every EX5200 feature 26.2R1-S1, its first
-  release, and the EX4400 → EX5200 list includes basic features the EX4400 also runs
-  (for example OSPF import policy), so the EX5200 row above names only features Feature
-  Explorer also lists as new on the EX4400-24X [20].
+  release, and lists for it fewer long-standing features than for the EX4400: RIP, J-Web
+  and nine more features listed for every other access series are not in its list [20].
+  Its empty cells in the access matrix may be gaps in Feature Explorer rather than in the
+  switch.
+- **EX4600 MACsec** (‡ in the distribution and core matrix): the data sheet orders the
+  EX-QFX-MACSEC-AGG licence for the EX4600 [17]; the licensing guide's MACsec table does not
+  list the EX4600 [19].
+- **EX4650 PIM dense mode** (‡ in the distribution and core matrix): the data sheet lists
+  "PIM-SM, PIM-SSM, PIM-DM" [14]; Feature Explorer lists PIM-SSM but no dense mode for the
+  EX4650-48Y [20].
 
 ## References
 
@@ -369,31 +480,31 @@ of it compare data sheets [13], [14], [17].
 
 [7] "HPE Networking EX9200 Switch Series," data sheet, HPE, a00150784enw, PDF dated Sep. 25, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150784enw (accessed 2026-12-03). Verification: product description ("modular Ethernet core switches", "One custom silicon, an ASIC designed by HPE"); chassis list; line card list and the footnote "Last order date for EX9200-32XS, ... was March 31, 2022"; "EX9200 switch fabric"; "EX9200 routing engine" (EX9200-RE footnote).
 
-[8] "HPE Networking EX5200 Switch Series QuickSpecs," HPE, a50014660enw, updated Oct. 7, 2026. [Online]. Available: https://www.hpe.com/us/en/collaterals/collateral.a50014660enw.html (accessed 2026-12-03). Verification: Overview, first paragraph; models EX5200-24T, -48T, -24MP, -48MP and expansion modules EX5200-EM-8Y, EX5200-EM-2C.
+[8] "HPE Networking EX5200 Switch Series QuickSpecs," HPE, a50014660enw, updated Oct. 7, 2026. [Online]. Available: https://www.hpe.com/us/en/collaterals/collateral.a50014660enw.html (accessed 2026-12-03). Verification: Overview, first paragraph; models EX5200-24T, -48T, -24MP, -48MP and expansion modules EX5200-EM-8Y, EX5200-EM-2C; Technical Specifications, "EX5200-48MP/48T: 880 Gbps (unidirectional)/ 1760 Gbps (bidirectional)" and "EX5200-24MP/24T: 640 Gbps (unidirectional)/ 1280 Gbps (bidirectional)".
 
-[9] "HPE Networking EX4000 Switch Series," data sheet, HPE, a00150799enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150799enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[9] "HPE Networking EX4000 Switch Series," data sheet, HPE, a00150799enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150799enw (accessed 2026-12-04). Verification: Product overview, first sentence; model list (EX4000-12MP, -24MP and -48MP with 4, 4 and 8 × 2.5 MGig ports); packet switching capacities, "Non-blocking EX4000-48MP: 100 Gbps (unidirectional) /200 Gbps (bidirectional)", 48P/48T 176 Gbps.
 
-[10] "HPE Networking EX4100-F Switch Series," data sheet, HPE, a00150847enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150847enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[10] "HPE Networking EX4100-F Switch Series," data sheet, HPE, a00150847enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150847enw (accessed 2026-12-04). Verification: Product overview, first sentence; packet switching capacities, "Non-blocking EX4100-F-48P/48T: 128 Gbps (unidirectional)/256 Gbps (bidirectional)".
 
-[11] "HPE Networking EX4100 Switch Series," data sheet, HPE, a00150781enw, PDF dated Oct. 13, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150781enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[11] "HPE Networking EX4100 Switch Series," data sheet, HPE, a00150781enw, PDF dated Oct. 13, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150781enw (accessed 2026-12-04). Verification: Product overview, first sentence; packet switching capacities, "EX4100-24MP: 236 Gbps (unidirectional)/472 Gbps (bidirectional)", 48P/48T 376 Gbps.
 
 [12] "HPE Networking EX4100-H Switch Series," data sheet, HPE, a00150788enw, PDF dated Oct. 2, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150788enw (accessed 2026-12-03). Verification: Product description, first sentence.
 
-[13] "EX4400 line of Ethernet switches," data sheet, HPE, a00150783enw, PDF dated May 4, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150783enw (accessed 2026-12-03). Verification: Product overview, first sentence; model list (24X, 48XP, 48MXP among them).
+[13] "EX4400 line of Ethernet switches," data sheet, HPE, a00150783enw, PDF dated May 4, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150783enw (accessed 2026-12-04). Verification: Product overview, first sentence; model list (24X, 48XP, 48MXP among them); packet switching capacities (EX4400-48F 912 Gbps, EX4400-48MXP/48MP 1020 Gbps, EX4400-24X and -24MP 1080 Gbps, 48XP/48T 696 Gbps, all "(bidirectional)").
 
-[14] "HPE Networking EX4650 Switch Series," data sheet, HPE, a00150780enw, PDF dated Sep. 25, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150780enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[14] "HPE Networking EX4650 Switch Series," data sheet, HPE, a00150780enw, PDF dated Sep. 25, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150780enw (accessed 2026-12-04). Verification: Product overview, first sentence; hardware specifications, "2 Tbps (unidirectional)/4 Tbps (bidirectional)"; "Software features supported" lists (Multicast features: "PIM-SM, PIM-SSM, PIM-DM"); ordering information, EX4650-PFL and EX4650-AFL.
 
-[15] "HPE Networking EX3400 Switch Series," data sheet, HPE, a50014095enw, PDF dated Sep. 30, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a50014095enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[15] "HPE Networking EX3400 Switch Series," data sheet, HPE, a50014095enw, PDF dated Sep. 30, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a50014095enw (accessed 2026-12-04). Verification: Product overview, first sentence; packet-switching capacities, "168 Gbps (unidirectional)/336 Gbps (bidirectional)" for the 48-port models.
 
-[16] "Juniper Networks EX4300 line of Switches," data sheet, HPE, a00150782enw, PDF dated Oct. 15, 2025. [Online]. Available: https://www.hpe.com/psnow/doc/a00150782enw (accessed 2026-12-03). Verification: Product overview, first sentence; EX4300-48MP model entries. The data sheet also lists EX4300 models that are off sale.
+[16] "Juniper Networks EX4300 line of Switches," data sheet, HPE, a00150782enw, PDF dated Oct. 15, 2025. [Online]. Available: https://www.hpe.com/psnow/doc/a00150782enw (accessed 2026-12-04). Verification: Product overview, first sentence; EX4300-48MP model entries; packet-switching capacities, "48MP: 464 Gbps (unidirectional)/ 928 Gbps (bidirectional)". The data sheet also lists EX4300 models that are off sale.
 
-[17] "HPE Networking EX4600 Switch Series," data sheet, HPE, a00150785enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150785enw (accessed 2026-12-03). Verification: Product overview, first sentence.
+[17] "HPE Networking EX4600 Switch Series," data sheet, HPE, a00150785enw, PDF dated Oct. 12, 2026. [Online]. Available: https://www.hpe.com/psnow/doc/a00150785enw (accessed 2026-12-04). Verification: Product overview, first sentence; hardware specifications, "Switching capacity: 720 Gbps (unidirectional)/1.44 Tbps (bidirectional)"; the software feature lists (Layer 2, Link aggregation, Layer 3, High availability, MPLS, Device management, Traffic mirroring); "Campus distribution supporting IP Clos"; ordering information, EX4600-AFL and EX-QFX-MACSEC-AGG.
 
 [18] "Determine a Campus Fabric Topology (EX and QFX Series Switches)," Mist Wired Assurance documentation, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wired/topics/concept/choose-campus-fabric-topology.html (accessed 2026-12-03). Verification: "Campus Fabric IP Clos for Micro-Segmentation at Access Layer", list "The following switches support Campus Fabric IP Clos" (core, distribution, access and services block devices); the EVPN Multihoming and Core-Distribution sections link to the JVD validated platforms.
 
 [19] "Software Licenses for HPE Networking EX Switches," Licensing User Guide, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/topics/concept/licenses-for-ex.html (accessed 2026-12-03). Verification: Table 2 (EX hardware and classes), Table 3 (Flex three-tier features, Advanced and Premium), Table 4 (MACsec SKUs and models), Table 5 (Flow Based Telemetry SKUs), Table 6 (EX4650 PFL and AFL), Tables 7 and 8 (EX92XX SFL, AFL, ML); note on hardware support above Table 1.
 
-[20] "Feature Explorer," Pathfinder, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/feature-explorer/ (accessed 2026-12-03). Verification: Switching platforms EX3400, EX4000-8P to EX4000-48T, EX4100, EX4100 Multigigabit, EX4100-F, EX4100-H-12MP, -12T, -24F, -24MP, EX4300 Multigigabit, EX4400, EX4400 Multigigabit, EX4400-24X, EX4650-48Y, EX5200 and EX9200, Junos OS 26.2R1-S1 (the EX4600 is not listed); feature trees fetched as described in hpe.md, "Juniper sources" item 6.
+[20] "Feature Explorer," Pathfinder, HPE Juniper Networking. [Online]. Available: https://apps.juniper.net/feature-explorer/ (accessed 2026-12-03). Verification: Switching platforms EX3400, EX4000-8P to EX4000-48T, EX4100, EX4100 Multigigabit, EX4100-F, EX4100-H-12MP, -12T, -24F, -24MP, EX4300 Multigigabit, EX4400, EX4400 Multigigabit, EX4400-24X, EX4650-48Y, EX5200 and EX9200, Junos OS 26.2R1-S1 (the EX4600 is not listed); feature trees fetched as described in hpe.md, "Juniper sources" item 6. The gate matrices compare the leaf features (featureKey) of the trees for the ten EX4000 models, EX3400, EX4100-F, EX4100, EX4100 Multigigabit, EX4400, EX4400 Multigigabit, EX4400-24X, EX4300 Multigigabit, EX5200, EX4650-48Y and EX9200, fetched 2026-12-05.
 
 [21] "Validated Platforms and Software," Campus Fabric EVPN Multihoming JVD, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-evpn-multihoming/validated-platforms.html (accessed 2026-12-03). Verification: page needs JavaScript; table Fabric, Role, Platform, OS (access EX4400-48P, EX4100-48P, EX4000 on Junos OS 24.4R2; collapsed core QFX5120-48Y-8C).
 
