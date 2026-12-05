@@ -255,6 +255,46 @@ Gaps inside a series:
 
 - **9500 high performance** has NAT, PTP and AVB; the 9500X column does not list them [3].
 
+## Reading a model name
+
+Cisco publishes no naming key for its campus switches; a search of cisco.com finds only
+Cisco Community forum threads. The parts below come from the model names and the model
+and ordering tables in the data sheets; for example, the 9300 ordering table lists
+C9300L-48PF-4X-A as "48-port 1G copper with fixed 4x10G/1G SFP+ uplinks, full PoE+,
+Network Advantage" [16]. A fixed-switch name is C and the series, a dash, the downlink
+port count and letters for the port type and PoE, then the fixed uplinks, then the
+licence. The same letter can mean different things in different lines, so read a part
+against the line it is in.
+
+| Part | Meaning |
+|---|---|
+| C and four digits | The series: C1200, C1300, C9200 to C9610. The C9000 Smart Switches (C9350, C9550, C9610) keep the C prefix but are not named Catalyst [11], [17]. Industrial names start with IE- (IE-3400, IE-9320); IEM- marks an expansion module (IEM-3300-8T) [24] |
+| L, LM, CX, X after the series | Sub-families, not models. L: fixed uplinks (9200L, 9300L) [15], [16]. LM: "Catalyst 9300 mini" in the 9300 ordering table, with 4 × 25G uplinks [16]. CX: compact, fanless 9200 models [15]. X: a separate line with its own hardware or firmware: 9300X (UADP 2.0sec), 9500X (Silicon One Q200), 1300X [3], [13], [16] |
+| Last digit 5 of an IE series | The advanced-feature model of the same hardware: IE-3105, IE3505 and IE3505H against IE3100, IE3500 and IE3500H [20], [26], [27] |
+| T | 1G copper without PoE: C9300-48T "48 ports data" [16], C1300-24T-4G [13] |
+| P, PL, PF, FP | PoE+ 30 W. On C9200 and C9200L, P is "full PoE+" and PL "partial PoE+" [15]. On C9300L, PF is "full PoE+": C9300L-48PF-4X has 890 W with its default power supply, C9300L-48P-4X 505 W [16]. On Catalyst 1200 and 1300, FP models have the larger budget: C1300-48FP-4X 740 W, C1300-48P-4X 375 W [13] |
+| U | Cisco UPOE, 60 W: C9300-48U, C9350-48U [16], [17]. On Catalyst 1300X, U marks the models with 802.3bt Type 3 ports (C1300X-24MU-4X) [13] |
+| H | Cisco UPOE+, 90 W: C9300-48H, C9300X-48HX, C9350-48HX [16], [17] |
+| X after the PoE letter | 10G multigigabit copper: C9300-24UX, C9300X-48HX "48x 10G Multigigabit" [16] |
+| XM, XG, XN, N | Mixed or slower multigigabit. C9300-48UXM: 36 ports up to 2.5G and 12 up to 10G. UXG and PXG: some 10G multigigabit ports, the rest 1G (C9300L-48UXG-4X: 12 + 36; C9200L-48PXG-4X: 12 + 36). C9300-48UN: 48 ports up to 5G. C9300X-48HXN: 8 ports up to 10G and 40 up to 5G [15], [16] |
+| MGP; MU, NU, NGU (Catalyst 1300, 1300X) | MGP: 2.5G multigigabit with PoE+, mixed with 1G (C1300-48MGP-4X: 32 × 1G + 16 × 2.5G). On 1300X, M = 2.5G (24MU), N = 5G (10NU), NG = 1G plus 8 × 5G (24NGU, 48NGU) [13] |
+| S | 1G SFP: C9300-24S, C9350-24S [16], [17]. In an IE name, S is a 100/1000 SFP port: IE-3400-8T2S has 8 copper ports and 2 SFP [24] |
+| XT, XS, XTS (Catalyst 1300) | 10G copper, 10G SFP+, or both: C1300-24XT, -24XS, -24XTS [13] |
+| Y | 25G SFP28: C9300X-24Y "24 ports 25G/10G/1G SFP28" [16]; C9500-48Y4C has 48 × 1/10/25G [3] |
+| L in a core port field | 50G: C9500X-60L4D has 60 × 10/25/50G, C9550-48L4CD 48 × 50/25/10/1G [3], [18] |
+| Q | 40G QSFP: C9300L-24UXG-2Q "2x 40G fixed uplinks"; C9500-32QC has 32 × 40G or 16 × 100G [3], [16] |
+| C | 100G QSFP28: C9500-32C, C9550-32C, C9300X-NM-2C "2 x 100G/40G" [3], [16], [18] |
+| D, CD | D = 400G: C9500X-28C8D has 28 × 40/100G and 8 × 40/100/200/400G [3]. CD = four 100/40G or two 400G uplinks (C9550-24L4CD) [18] |
+| Uplink field after the second dash | Fixed uplinks, as count and letter: G = 1G, X = 10G SFP+, Y = 25G, Q = 40G (C9300L-24T-4G, C9300L-24T-4X, C9300LM-48T-4Y, C9300L-48UXG-2Q). A name without it has modular uplinks (C9300-48P) [16]. On C9200CX, 2X2G = 2 × 10G SFP+ and 2 × 1G copper [15]. On core switches the uplinks follow the downlinks without a dash: 48Y4C, 60L4D [3] |
+| B | Higher-scale models. C9300-24UB, -24UXB, -48UB: 64,000 MAC addresses, 112,000 IPv4 routes and deeper buffers; they stack only with other higher-scale models [16]. C9200-24PB, -48PB: 32 SD-Access virtual networks instead of 4 [15] |
+| H at the end of a 9200CX name | HVDC/AC internal power supply: C9200CX-8P-2XGH, C9200CX-8UXG-2XH [15] |
+| -XL | The larger-scale variant: C9550-64C-XL is the K100 model [18]; C9610-SUP-3XL has K100 and up to 2 million IPv4 routes, against 1 million on SUP-3 [9] |
+| Chassis digits | The total slot count, supervisor slots included: C9404R, C9407R and C9410R have 2, 5 and 8 line-card slots [7]; C9606R has 4 [8]; C9610R has 8 [9]. This is a pattern, not a Cisco definition |
+| -NM-, -NIM-, -LC-, -SUP- | Network module (C9300-NM-8X), C9350 network interface module (C9350-NIM-2C), line card (C9600-LC-48S), supervisor (C9600X-SUP-2). In a module name the digit is the port count and the letter the port type; M is multigigabit copper (C9300-NM-4M "4 x 10G/mGig copper") [8], [16], [17] |
+| -E, -A, -M | Licence ordered with the switch: Network Essentials, Network Advantage, or Meraki Advanced or Enterprise (C9300L-48T-4X-E, -A, -M) [16]. IE switches use -E and -A for the same two tiers (IE-3400-8P2S-E) [24] |
+| = | Spare part (C9300X-NM-8M=) [16] |
+| -D, -E on Catalyst 1200 and 1300 | Not expanded in the data sheets (C1200-8T-D, C1300-8T-E-2G) [12], [13] |
+
 ## References
 
 [1] "Switches: Support and Downloads," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/support/switches/index.html (accessed 2026-12-01). Verification: the End-of-Sale and End-of-Support icons next to each series under "Catalyst Series Campus LAN Switches" and "Industrial Ethernet, Embedded, Heavy Duty, and Rugged"; each series page shows "Status".
