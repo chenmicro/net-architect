@@ -29,8 +29,9 @@ holds the design rules.
 3. [stp.md](../techniques/stp.md), [fhrp.md](../techniques/fhrp.md) and
    [vxlan.md](../techniques/vxlan.md): the mechanisms behind the L2/L3 boundary choice in
    the architecture.
-4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md): the access controllers and
-   access points on sale, grouped as in [Wi-Fi](#wi-fi), with their uplink and PoE.
+4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md) and
+   [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md): the access controllers
+   and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their uplink and PoE.
 5. [wireless.md](../techniques/wireless.md): controller architecture, AP density and RF
    planning behind the Wi-Fi choices.
 

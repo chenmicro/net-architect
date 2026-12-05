@@ -36,7 +36,9 @@
   [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture),
   [wireless.md](../../techniques/wireless.md), [nac.md](../../techniques/nac.md), and
   [poe.md](../../techniques/poe.md). Series on sale and their generations (chassis,
-  enterprise fixed, industrial) are in [campus-switch.md](campus-switch.md).
+  enterprise fixed, industrial) are in [campus-switch.md](campus-switch.md); wireless
+  controllers and access points (Catalyst 9800 and CW9800, Cisco Wireless and Catalyst 9100
+  APs by group and rate class) are in [campus-wlan.md](campus-wlan.md).
 - **Nexus** is the data-center switching line — NX-OS based, optimized for
   low-latency, high-radix spine-leaf fabrics, VXLAN/EVPN, and DC-specific
   telemetry (e.g. buffer/queue visibility for AI fabric tuning). Default choice for
