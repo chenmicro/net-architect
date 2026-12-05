@@ -125,3 +125,17 @@ any current platform.
   (platform hardware and EOL data for these platforms: see the Nexus hardware
   section above)
 
+
+## Fetching Cisco documents
+
+- **Data sheets and release notes**: www.cisco.com HTML pages return 403 to plain HTTP
+  clients; read them with a fetch tool that renders or proxies the page, in slices by
+  character offset. PDFs under `/c/dam/` download directly.
+- **Cisco Feature Navigator** (per-platform feature lists for IOS XE switches): the web app at
+  https://cfnng.cisco.com/ calls a JSON API at `https://cfnngws.cisco.com/api/v1/` that
+  needs no login. POST `platform` with `{"mdf_product_type": "Switches"}` for platform IDs,
+  `release` with `{"platform_id": N, "mdf_product_type": "Switches", "release_id": null,
+  "feature_set_id": null}` for releases, and `by_product_result` with the same body (a
+  `release_id`, or null for all releases) for the features. Per-release results are
+  cumulative. Catalyst 1200/1300 are not covered, and CAT9300LM returned no features
+  (Dec. 2026).
