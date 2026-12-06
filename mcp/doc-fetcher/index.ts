@@ -13,7 +13,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { config as loadEnv } from "dotenv";
 import { z } from "zod";
 import { DEFAULT_BROWSER_TIMEOUT_MS, MAX_DOWNLOAD_BYTES, type FetchedDoc, fetchViaChrome, findChrome } from "./browser.js";
-import { UnsupportedTypeError, docToText } from "./doc-text.js";
+import { UnsupportedTypeError, docToTextAndMeta, pageDate, pdfLinks, pdfNamedAfter, type PdfMeta } from "./doc-text.js";
+import { registerCiscoTools } from "./cisco.js";
 import { registerHpeAoscxTools } from "./hpe-aoscx.js";
 import { registerHpeTools } from "./hpe.js";
 
@@ -348,7 +349,11 @@ server.registerTool(
       "says so. A browser load takes several seconds: for ordinary HTML pages use the " +
       "`fetch` tool from `mcp-server-fetch` first, and use this tool for PDFs, " +
       "JavaScript-rendered pages, or sites where that tool fails or times out. Content " +
-      "types other than HTML, PDF, text and JSON are rejected.",
+      "types other than HTML, PDF, text and JSON are rejected. The text is preceded by a " +
+      "header with the document's own date: for an HTML page, its 'Updated' date (or date " +
+      "meta tag) and the PDF links on the page, the one named after the page first; for a " +
+      "PDF, its title, page count and created/modified dates from the PDF metadata. Use " +
+      "them to check that a cited document is the current revision.",
     inputSchema: z.object({
       url: z.url().describe("Full http(s) URL of the document, e.g. a vendor datasheet PDF or HTML page"),
       max_chars: z
@@ -389,8 +394,9 @@ server.registerTool(
     if (doc.status >= 400) return fail(`Failed to fetch ${url}: HTTP ${doc.status}`);
 
     let text: string;
+    let pdf: PdfMeta | undefined;
     try {
-      text = await docToText(doc);
+      ({ text, pdf } = await docToTextAndMeta(doc));
     } catch (err) {
       if (err instanceof UnsupportedTypeError) {
         return fail(`Unsupported content type "${err.message}" at ${url}. This tool handles HTML, PDF, text and JSON only.`);
@@ -403,18 +409,51 @@ server.registerTool(
       ? ""
       : "\n\n[fetched with a plain HTTP GET: no browser available (install Chrome or set CHROME_PATH); " +
         "JavaScript-rendered content and sites that block non-browser clients will be missing]";
+    const header = docHeader(url, doc, pdf);
     return {
       content: [
-        { type: "text", text: (truncated ? truncatedText + truncationNote(url, max) : truncatedText) + note },
+        {
+          type: "text",
+          text: header + (truncated ? truncatedText + truncationNote(url, max) : truncatedText) + note,
+        },
       ],
     };
   },
 );
 
+const MAX_PDF_LINKS = 10;
+
+/** The dates and PDF links a document carries, as a few lines ahead of its text. */
+function docHeader(url: string, doc: FetchedDoc, pdf?: PdfMeta): string {
+  const lines: string[] = [];
+  if (doc.finalUrl && doc.finalUrl !== url) lines.push(`Final URL: ${doc.finalUrl}`);
+  if (pdf) {
+    lines.push(
+      `PDF: ${pdf.title ? `"${pdf.title}", ` : ""}${pdf.pages} pages; metadata created ${pdf.created ?? "—"}, ` +
+        `modified ${pdf.modified ?? "—"}`,
+    );
+  } else if (doc.html !== undefined) {
+    const date = pageDate(doc.html);
+    lines.push(date ? `Page date: ${date.date} (${date.source})` : "Page date: none found");
+    const links = pdfLinks(doc.html, doc.finalUrl || url);
+    const own = pdfNamedAfter(doc.finalUrl || url, links);
+    const ordered = own ? [own, ...links.filter((l) => l !== own)] : links;
+    if (ordered.length) {
+      const more = ordered.length > MAX_PDF_LINKS ? ` (first ${MAX_PDF_LINKS})` : "";
+      lines.push(`PDF links on the page: ${ordered.length}${more}`);
+      ordered.slice(0, MAX_PDF_LINKS).forEach((l) => lines.push(`  ${l === own ? "* named after the page: " : "- "}${l}`));
+    } else {
+      lines.push("PDF links on the page: none");
+    }
+  }
+  return lines.length ? `${lines.join("\n")}\n---\n\n` : "";
+}
+
 // ---- Vendor modules ----
 
 registerHpeTools(server);
 registerHpeAoscxTools(server);
+registerCiscoTools(server);
 
 // ---- Startup diagnostics ----
 

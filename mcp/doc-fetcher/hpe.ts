@@ -12,13 +12,13 @@ import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { DEFAULT_BROWSER_TIMEOUT_MS, fetchViaChrome } from "./browser.js";
-import { docToText, htmlToText } from "./doc-text.js";
+import { docToText, htmlToText, toIsoDate } from "./doc-text.js";
 import { DEFAULT_MAX_CHARS, errorText, fail, ok, requireChrome, runInPage } from "./hpe-common.js";
 
 const RESOURCE_LIBRARY_API =
   "https://www.hpe.com/us/en/resource-library/_jcr_content/polaris-body-zone/medialibrary.model.json";
 const COLLATERAL_BASE = "https://www.hpe.com/us/en/collaterals/collateral.";
-const DOWNLOAD_DOC_BASE = "https://www.hpe.com/psnow/downloadDoc/x.pdf";
+const PSNOW = "https://www.hpe.com/psnow";
 const SUPPORT_PORTAL = "https://networkingsupport.hpe.com";
 const QUICKSPECS_TIMEOUT_MS = 120_000;
 
@@ -64,6 +64,54 @@ function sliceSection(text: string, section: string): string | undefined {
   const later = [...first.values()].filter((i) => i > start);
   const end = later.length ? Math.min(...later) : lines.length;
   return lines.slice(start, end).join("\n");
+}
+
+/**
+ * A psnow document's PDF, named after its ID. The ID must also go in id= with ".pdf";
+ * without it HPE returns an empty body. ver= picks a version; without it HPE serves the
+ * newest it has published.
+ */
+const downloadDocUrl = (id: string, ver?: number) =>
+  `${PSNOW}/downloadDoc/${encodeURIComponent(id)}.pdf?id=${encodeURIComponent(id)}.pdf&isFutureVersion=true` +
+  `${ver ? `&ver=${ver}` : ""}&contentDisposition=attachment`;
+
+interface DocVersion {
+  ver: number;
+  date?: string;
+  label: string;
+}
+
+/**
+ * The version history the psnow viewer page (psnow/doc/<id>) offers in its
+ * #selectVersionHistory list, newest first. Empty when the page has none: PSN digital
+ * data sheets are generated per request (psnow/generateDDS) and have no versions.
+ */
+async function docVersions(id: string): Promise<DocVersion[]> {
+  const script = `new Promise(r => { let n = 0; const t = setInterval(() => {
+    const s = document.querySelector("#selectVersionHistory");
+    if (s || ++n > 40) { clearInterval(t); r(JSON.stringify({
+      viewer: !!document.querySelector('meta[property="og:url"][content*="/psnow/doc/"]'),
+      rows: s ? [...s.options].map(o => [o.value, o.textContent.trim()]) : [] })); }
+  }, 250); })`;
+  const raw = await runInPage(`${PSNOW}/doc/${encodeURIComponent(id)}`, script, QUICKSPECS_TIMEOUT_MS);
+  const { viewer, rows } = JSON.parse(raw || "{}") as { viewer?: boolean; rows?: Array<[string, string]> };
+  // Without the viewer's own og:url, HPE served something else (Akamai's bot check
+  // after many requests in a row): that says nothing about the document's versions.
+  if (!viewer) throw new Error("HPE served no viewer page (likely its bot check after many requests); retry later");
+  return (rows ?? [])
+    .map(([value, label]) => {
+      const date = label.match(/-\s*([A-Z][a-z]+ \d{1,2}, \d{4})/)?.[1];
+      return { ver: Number(value), date: date ? toIsoDate(date) : undefined, label };
+    })
+    .filter((v) => Number.isInteger(v.ver) && v.ver > 0)
+    .sort((a, b) => b.ver - a.ver);
+}
+
+/** The version and date a QuickSpecs footer prints: "c05052929 - 15576 - Worldwide - V34 - 19-October-2026". */
+function footerVersion(text: string): { ver: number; date?: string } | undefined {
+  const all = [...text.matchAll(/\bV(\d+) - (\d{1,2}-[A-Z][a-z]+-\d{4})\b/g)];
+  const last = all.at(-1);
+  return last ? { ver: Number(last[1]), date: toIsoDate(last[2]) } : undefined;
 }
 
 const NOTIFICATION_QUERY = `query NotificationList($notificationAfter: String, $notificationFirst: Int, $notificationFilterBy: NotificationsFilterByInput, $notificationOrderBy: [NotificationsOrderBy!], $notificationSearch: String) {
@@ -158,11 +206,15 @@ export function registerHpeTools(server: McpServer): void {
     "hpe_quickspecs",
     {
       description:
-        "Read an HPE QuickSpecs document by ID (from hpe_search_quickspecs): downloads the PDF " +
-        "and returns its text. QuickSpecs list every orderable model, power supplies and PoE " +
-        "budgets, transceivers, modules and technical specifications; they are long, so pick a " +
-        `section (${QUICKSPECS_SECTIONS.join(", ")}) and page with offset. ` +
-        "save_pdf_to also writes the PDF to that directory. Needs a local Chrome.",
+        "Read an HPE QuickSpecs document by ID (from hpe_search_quickspecs): downloads the " +
+        "latest version's PDF (HPE serves the newest when no version is named) and returns its " +
+        "text; the header gives the version and date printed in the PDF footer. verify_latest " +
+        "also reads the version history on the psnow viewer page (one more request), asks for " +
+        "the newest version by number, and warns if the footer differs. QuickSpecs " +
+        "list every orderable model, power supplies and PoE budgets, transceivers, modules and " +
+        `technical specifications; they are long, so pick a section (${QUICKSPECS_SECTIONS.join(", ")}) ` +
+        "and page with offset. save_pdf_to also writes the PDF there as <save_as>-<version " +
+        "date>.pdf. Needs a local Chrome.",
       inputSchema: z.object({
         id: docIdSchema.describe("QuickSpecs document ID, e.g. a00073540enw or c05052929"),
         section: z
@@ -178,25 +230,63 @@ export function registerHpeTools(server: McpServer): void {
           .optional()
           .describe(`Max characters to return (default ${DEFAULT_MAX_CHARS})`),
         save_pdf_to: z.string().optional().describe("Absolute directory path to save the PDF in"),
+        save_as: z
+          .string()
+          .regex(/^[A-Za-z0-9._-]+$/)
+          .optional()
+          .describe("File name without date or extension, e.g. 'QuickSpecs-2930F-c05052929' (default QuickSpecs-<id>)"),
+        verify_latest: z
+          .boolean()
+          .optional()
+          .describe("Also check the viewer page's version history and request the newest by number (one more request)"),
       }),
     },
-    async ({ id, section, offset, max_chars, save_pdf_to }) => {
-      // The ID must carry ".pdf" inside id=; without it HPE returns an empty body.
-      const url = `${DOWNLOAD_DOC_BASE}?id=${encodeURIComponent(id)}.pdf&isFutureVersion=true&contentDisposition=attachment`;
+    async ({ id, section, offset, max_chars, save_pdf_to, save_as, verify_latest }) => {
+      if (save_pdf_to && !path.isAbsolute(save_pdf_to)) return fail("save_pdf_to must be an absolute directory path");
+      // Without ver= HPE serves the newest version, so one request is enough. verify_latest
+      // reads the version history first and names the newest version explicitly.
+      let versions: DocVersion[] = [];
+      let versionNote = "";
+      if (verify_latest) {
+        try {
+          versions = await docVersions(id);
+          if (!versions.length) versionNote = "no version history on the viewer page; downloaded HPE's default (newest)";
+        } catch (err) {
+          versionNote = `version history unavailable (${errorText(err)}); downloaded HPE's default (newest)`;
+        }
+      }
+      const latest = versions[0];
+
       let text: string;
+      let savedTo = "";
+      let footer: { ver: number; date?: string } | undefined;
       try {
-        const doc = await fetchViaChrome(requireChrome(), url, QUICKSPECS_TIMEOUT_MS);
+        const doc = await fetchViaChrome(requireChrome(), downloadDocUrl(id, latest?.ver), QUICKSPECS_TIMEOUT_MS);
         if (doc.status >= 400) return fail(`QuickSpecs ${id}: HTTP ${doc.status}`);
         if (!doc.body?.length) return fail(`QuickSpecs ${id}: empty response; check the ID with hpe_search_quickspecs`);
-        if (save_pdf_to) {
-          if (!path.isAbsolute(save_pdf_to)) return fail("save_pdf_to must be an absolute directory path");
-          mkdirSync(save_pdf_to, { recursive: true });
-          writeFileSync(path.join(save_pdf_to, `${id}.pdf`), doc.body);
-        }
         text = (await docToText(doc)).trim();
+        footer = footerVersion(text);
+        if (save_pdf_to) {
+          const date = footer?.date ?? latest?.date ?? "undated";
+          const name = `${save_as ?? `QuickSpecs-${id}`}-${date}.pdf`;
+          mkdirSync(save_pdf_to, { recursive: true });
+          writeFileSync(path.join(save_pdf_to, name), doc.body);
+          savedTo = path.join(save_pdf_to, name);
+        }
       } catch (err) {
         return fail(`QuickSpecs ${id} failed: ${errorText(err)}`);
       }
+
+      const versionLines: string[] = [];
+      if (footer) versionLines.push(`Version V${footer.ver}, ${footer.date ?? "date not read"} (PDF footer)`);
+      if (latest) {
+        const same = footer?.ver === latest.ver;
+        versionLines.push(
+          `Latest on the viewer page: ${latest.label} (${versions.length} versions)` +
+            (footer && !same ? ` — WARNING: the PDF footer says V${footer.ver}, not V${latest.ver}` : ""),
+        );
+      }
+      if (versionNote) versionLines.push(versionNote);
 
       let body = text;
       if (section) {
@@ -213,7 +303,8 @@ export function registerHpeTools(server: McpServer): void {
       const header =
         `QuickSpecs ${id}${section ? `, section "${section}"` : ""}: characters ${start}-${next} of ${body.length}. ` +
         `Page: ${COLLATERAL_BASE}${id}.html` +
-        (save_pdf_to ? `\nPDF saved to ${path.join(save_pdf_to, `${id}.pdf`)}` : "");
+        (versionLines.length ? `\n${versionLines.join("\n")}` : "") +
+        (savedTo ? `\nPDF saved to ${savedTo}` : "");
       const more = next < body.length ? `\n\n[... more text: call again with offset ${next} ...]` : "";
       return ok(`${header}\n\n${chunk}${more}`);
     },

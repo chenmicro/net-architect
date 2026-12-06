@@ -1,5 +1,5 @@
-// Helpers shared by the HPE tool files (hpe.ts, hpe-aoscx.ts). Kept apart so neither
-// tool file imports the other.
+// Helpers shared by the vendor tool files (hpe.ts, hpe-aoscx.ts, cisco.ts). Kept apart so
+// no tool file imports another.
 
 import { DEFAULT_BROWSER_TIMEOUT_MS, fetchViaChrome, findChrome } from "./browser.js";
 
@@ -10,14 +10,9 @@ export const ok = (text: string) => ({ content: [{ type: "text", text } as Text]
 export const fail = (text: string) => ({ isError: true, content: [{ type: "text", text } as Text] });
 export const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-export function requireChrome(): string {
+export function requireChrome(why = "HPE tools need a local Chrome (HPE's sites refuse non-browser clients)"): string {
   const chromePath = findChrome();
-  if (!chromePath) {
-    throw new Error(
-      "HPE tools need a local Chrome (HPE's sites refuse non-browser clients). " +
-        "Install Chrome or set CHROME_PATH; see mcp/doc-fetcher/README.md.",
-    );
-  }
+  if (!chromePath) throw new Error(`${why}. Install Chrome or set CHROME_PATH; see mcp/doc-fetcher/README.md.`);
   return chromePath;
 }
 

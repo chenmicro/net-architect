@@ -96,20 +96,24 @@ claude mcp add doc-fetcher \
 | `fetch_draft` | `{ "name": "draft-sajassi-drake-l2vpn-evpn-overlay-00" }` | Draft text. Needs the exact revision; call `search_ietf` if you only know the topic |
 | `search_ietf` | `{ "query": "evpn overlay", "limit": 3 }` | Matching drafts and RFCs by name, revision, title, and datatracker link |
 | `search_web` | `{ "query": "Cisco Nexus 9364C-GX datasheet", "count": 5 }` | Numbered title, URL, and snippet results. Use it to find a URL for `fetch_doc` |
-| `fetch_doc` | `{ "url": "https://www.rfc-editor.org/rfc/rfc9000.pdf", "timeout_ms": 60000 }` | Plain text from an HTML, PDF, text or JSON URL, loaded in headless Chrome when available. An unsupported type returns an error naming the type |
+| `fetch_doc` | `{ "url": "https://www.rfc-editor.org/rfc/rfc9000.pdf", "timeout_ms": 60000 }` | Plain text from an HTML, PDF, text or JSON URL, loaded in headless Chrome when available, after a header with the document's own date: for HTML, the page's "Updated" date (or date meta tag) and its PDF links, the one named after the page first; for a PDF, its title, page count and metadata created/modified dates. An unsupported type returns an error naming the type |
 | `hpe_search_quickspecs` | `{ "query": "6400 Switch Series" }` | HPE QuickSpecs whose titles match, with document ID, last-updated date and page URL. `include_retired` adds retired ones |
-| `hpe_quickspecs` | `{ "id": "a00073540enw", "section": "Technical Specifications" }` | A QuickSpecs PDF as text: one section, or all, paged with `offset` and `max_chars`. `save_pdf_to` also saves the PDF |
+| `hpe_quickspecs` | `{ "id": "a00073540enw", "section": "Technical Specifications" }` | The latest QuickSpecs PDF as text, with the version and date from its footer: one section, or all, paged with `offset` and `max_chars`. `verify_latest` also checks the viewer page's version history (one more request). `save_pdf_to` saves the PDF as `<save_as>-<version date>.pdf` |
 | `hpe_eol_notices` | `{ "query": "8320" }` | HPE Networking Support Portal end-of-life notices, newest first, with announcement, end-of-sale and end-of-support dates and the notice ID |
 | `hpe_eol_notice` | `{ "id": "Tm90aWZpY2F0aW9uOjE3MzA4NA==" }` | One notice: milestones, SKU table and replacement SKUs |
 | `hpe_aoscx_guide_search` | `{ "guide": "cli", "platform": "6300", "query": "keepalive peer" }` | Topics of an AOS-CX software guide (HTML edition, newest release by default) ranked on title, summary and the guide's full-text index, with path and chapter. `toc` lists chapters, or a `chapter`'s subtopics; `version` picks a release (10.17 or later) |
+| `cisco_support_series` | `{ "category": "switches", "query": "9350" }` | Cisco support categories (from All Products), or a category's series with their series-page URLs |
+| `cisco_datasheets` | `{ "category": "switches", "series": "c9350-series-smart-switches" }` | A series' data sheet(s) as Cisco's own PDF, with page count and metadata dates, trying the PDF path, then the series page, then the category page, so most calls take one or two requests. `match` picks data sheets by title, `check_page_date` also compares the web page's date, `save_pdf_to` saves `<save_as>-<modified date>.pdf` |
 | `hpe_aoscx_guide_topic` | `{ "guide": "cli", "platform": "6300", "path": "vsx-commands/keepalive-peer.html" }` | One guide topic as text, with its URL to cite |
 
-The `hpe_*` tools need the browser (see [Optional browser](#optional-browser)): every HPE
-host they use refuses non-browser clients. They call the endpoints that HPE's own pages
+The `hpe_*` and `cisco_*` tools need the browser (see [Optional browser](#optional-browser)):
+every HPE host they use refuses non-browser clients, and cisco.com answers them with 403.
+Each browser load is slow and both sites notice bursts, so the tools make as few requests
+as they can: the most specific URL first, a parent page only when that fails. They call the endpoints that HPE's own pages
 use, which are undocumented and can change; the manual method is in
 [hpe.md](../../skills/vendor-matrix/hpe/hpe.md#documentation-sources). The code is in
-`hpe.ts` (QuickSpecs, end-of-life notices) and `hpe-aoscx.ts` (AOS-CX guides), with their
-shared helpers in `hpe-common.ts`; the shared Chrome client is `browser.ts`, and text
+`hpe.ts` (QuickSpecs, end-of-life notices), `hpe-aoscx.ts` (AOS-CX guides) and `cisco.ts`
+(Cisco data sheets), with their shared helpers in `hpe-common.ts`; the shared Chrome client is `browser.ts`, and text
 conversion `doc-text.ts`.
 
 ## Network access
@@ -125,6 +129,7 @@ fails outright rather than returning stale data if the host is unreachable.
 | `api.search.brave.com` | `search_web` |
 | The vendor's own domain | `fetch_doc`, so it needs unrestricted HTTPS egress. In browser mode, Chrome also loads the page's scripts, styles and images from their own hosts |
 | `www.hpe.com`, `networkingsupport.hpe.com` | `hpe_*` QuickSpecs and end-of-life tools |
+| `www.cisco.com` | `cisco_*` data-sheet tools |
 | `arubanetworking.hpe.com` | `hpe_aoscx_guide_*` tools |
 
 Huawei product documentation requires a login, so this tool can't retrieve it.

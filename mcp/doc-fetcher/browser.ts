@@ -327,6 +327,11 @@ export async function fetchViaChrome(
     cdp?.close();
     proc.kill();
     await Promise.race([exited, sleep(5_000)]);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      // Chromium's child processes can still be writing to the profile (ENOTEMPTY on Linux);
+      // a leftover temp folder must not discard a fetch that succeeded.
+    }
   }
 }
