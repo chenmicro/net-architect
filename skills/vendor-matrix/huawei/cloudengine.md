@@ -50,8 +50,9 @@ other product lines.
 - All CloudEngine switches in scope here ship on **V300** (**V300R026C00**, Sep. 2026,
   for CE9800/8800/6800 [1]; **V300R025C10**, ~2025; also V300R024C00, 2024; V300R023C00,
   2023; V300R022C00, 2022 — see version-mapping page [3] for the full compatibility
-  matrix). The version format is `V<major>R<year>C<build>` — e.g. R025 = release for
-  2025 [4].
+  matrix). The version number takes the form `VxxxRxxxCxx`, or `VxxxRxxxCxxSPCxxx` for a
+  patch, e.g. V300R026C00; `display version` prints it after the model family, as in
+  "(CE6800 V300R026C00)" [4].
   - The line is still VRP-based — Huawei's own Common Criteria cert describes it as
     "CE16800&CE8800&CE6800 Series Switches running VRP software V300R02" [5].
 - The VRP software version bundled with V300 host software is **VRP V800**
@@ -232,34 +233,35 @@ separate feature from M-LAG, with its own configuration section [7]:
 
 ## References
 
-[1] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation,"
-Huawei, V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778, login
-required). Verify in:
-the library title and issue metadata. Confirmed Oct. 31, 2026. For M-LAG IPs: References >
-Command Reference > High Availability > M-LAG Configuration Commands > m-lag ip address.
-Confirmed Nov. 12, 2026. For port profiles: Get to Know the Product > Hardware Description >
-Chassis > CE6800 > CE6885-48YS8CQ > CE6885-48YS8CQ (02355KTM); ... > CE8800 >
-CE8855-32CQ4BQ (02355KUD), CE8875-24BQ8DQ (02355SDV), CE8885-48BQ8EO (02357MFM); ... >
-CE9800 > CE9855-32DQ (02355YSE), CE9865-4C (02356BCE), CE9866-128DQ (02356KVT). For the DPFR model list:
-Configuration > Configuration Guide > High Availability Configuration > Data Plane Fault
-Awareness Configuration > Configuration Precautions for Data Plane Fault Awareness (Table
-1). Confirmed Nov. 29, 2026.
+[1] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in: the
+    library title and issue metadata. Confirmed Oct. 31, 2026. For M-LAG IPs: References >
+    Command Reference > High Availability > M-LAG Configuration Commands > m-lag ip address.
+    Confirmed Nov. 12, 2026. For port profiles: Get to Know the Product > Hardware
+    Description > Chassis > CE6800 > CE6885-48YS8CQ > CE6885-48YS8CQ (02355KTM); ... >
+    CE8800 > CE8855-32CQ4BQ (02355KUD), CE8875-24BQ8DQ (02355SDV), CE8885-48BQ8EO
+    (02357MFM); ... > CE9800 > CE9855-32DQ (02355YSE), CE9865-4C (02356BCE), CE9866-128DQ
+    (02356KVT). For the DPFR model list: Configuration > Configuration Guide > High
+    Availability Configuration > Data Plane Fault Awareness Configuration > Configuration
+    Precautions for Data Plane Fault Awareness (Table 1). Confirmed Nov. 29, 2026.
 
-[2] "CloudEngine 16800 Series Switches Product Documentation," Huawei, V300R026C00,
-Issue 01, September 2026 (HedEx library EDOC1100611763, login required). Cited for the
-per-feature "Configuration Precautions" hardware tables (iNOF, anti-locking PFC, buffer
-optimisation, data plane fault awareness, service telemetry) and the
-CE16800-X4/-X8/-X16 chassis and card list. Verify in: the library title and issue
-metadata at support.huawei.com HedEx, `docid=EDOC1100611763`. Confirmed Nov. 2, 2026. For
-the 100GE cards: Get to Know the Product > Hardware Description > Hardware Description
-(CE16800-X) > Cards > 100GE Interface Card. For the DPFR/DPCF chassis list: Configuration >
-Configuration Guide > High Availability Configuration > Data Plane Fault Awareness
-Configuration > Configuration Precautions for Data Plane Fault Awareness. Confirmed Nov. 29,
-2026.
+[2] "CloudEngine 16800 Series Switches Product Documentation," Huawei, V300R026C00, Issue
+    01, September 2026 (HedEx library EDOC1100611763). Cited for the per-feature
+    "Configuration Precautions" hardware tables (iNOF, anti-locking PFC, buffer
+    optimisation, data plane fault awareness, service telemetry) and the CE16800-X4/-X8/-X16
+    chassis and card list. Verify in: the library title and issue metadata at
+    support.huawei.com HedEx, `docid=EDOC1100611763`. Confirmed Nov. 2, 2026. For the 100GE
+    cards: Get to Know the Product > Hardware Description > Hardware Description (CE16800-X) >
+    Cards > 100GE Interface Card. For the DPFR/DPCF chassis list: Configuration >
+    Configuration Guide > High Availability Configuration > Data Plane Fault Awareness
+    Configuration > Configuration Precautions for Data Plane Fault Awareness. Confirmed Nov.
+    29, 2026.
 
 [3] "CloudEngine Switches Software Versions," Huawei Support. [Online]. Available: https://info.support.huawei.com/network/ptmngsys/Web/DC/en/version-mapping.html
 
-[4] "CloudEngine 16800 V300R025C10 Log Reference," Huawei Support, updated April 2026. [Online]. Available: https://support.huawei.com/enterprise/en/doc/EDOC1100561851/bbf994b3
+[4] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in: Version
+    Requirements (System Software Versions). Confirmed Dec. 6, 2026.
 
 [5] "Huawei CE16800&CE8800&CE6800 Series Switches running VRP software V300R02," Common Criteria Portal, certification document. [Online]. Available: https://www.commoncriteriaportal.org/files/epfiles/huawei-ce16800ce8800ce6800-series-switches-running-vrp-software-v300r02.pdf
 
@@ -270,13 +272,13 @@ was unreachable from this environment (robots policy/HTTP 403).
 Re-confirm the page and its release scope when the site is reachable.
 
 [7] "CloudEngine XH9000 and XH8000 Series Switches Product Documentation," Huawei,
-    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772, login
-    required). Verify in: Configuration > Configuration Guide > Intelligent Lossless
-    Network Configuration > Rail Group Configuration > Overview of Rail Group;
-    Configuration Precautions for Rail Group; ... > NPLB-ER Configuration >
-    Understanding NPLB-ER; Configuration Precautions for NPLB-ER; Configuration > Typical
-    Configuration Examples > Multi-Feature Configuration Examples > Example for
-    Configuring M-LAG Lite (Networking Requirements, Configuration Roadmap). Confirmed
-    Nov. 27, 2026. For DPFR/DPCF: Configuration > Configuration Guide > High Availability
-    Configuration > Data Plane Fault Awareness Configuration > Configuration Precautions
-    for Data Plane Fault Awareness. Confirmed Nov. 29, 2026.
+    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772). Verify
+    in: Configuration > Configuration Guide > Intelligent Lossless Network Configuration >
+    Rail Group Configuration > Overview of Rail Group; Configuration Precautions for Rail
+    Group; ... > NPLB-ER Configuration > Understanding NPLB-ER; Configuration Precautions
+    for NPLB-ER; Configuration > Typical Configuration Examples > Multi-Feature
+    Configuration Examples > Example for Configuring M-LAG Lite (Networking Requirements,
+    Configuration Roadmap). Confirmed Nov. 27, 2026. For DPFR/DPCF: Configuration >
+    Configuration Guide > High Availability Configuration > Data Plane Fault Awareness
+    Configuration > Configuration Precautions for Data Plane Fault Awareness. Confirmed Nov.
+    29, 2026.

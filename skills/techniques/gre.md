@@ -193,11 +193,11 @@ For AR's `ipsec tunnel-state-dynamic` and its restrictions, see
     Available: https://www.rfc-editor.org/rfc/rfc2890
 
 [3] "HiSecEngine USG6000F, USG6000G Product Documentation," Huawei, V600R026C00, Issue 01,
-    Sep. 30, 2026 (HedEx library EDOC1100605493, login required). Verify in: Configuration >
-    Configuration Guide > VPN Configuration > IPsec Configuration > Understanding IPsec >
-    IPsec Enhancements > Understanding GRE over IPsec; Configuration Examples for IPsec >
-    CLI: Example for Establishing a GRE over IPsec Tunnel Using an IPsec Profile; Using
-    ISAKMP; VPN Configuration > GRE Configuration > Understanding GRE > Keepalive Detection;
+    Sep. 30, 2026 (HedEx library EDOC1100605493). Verify in: Configuration > Configuration
+    Guide > VPN Configuration > IPsec Configuration > Understanding IPsec > IPsec
+    Enhancements > Understanding GRE over IPsec; Configuration Examples for IPsec > CLI:
+    Example for Establishing a GRE over IPsec Tunnel Using an IPsec Profile; Using ISAKMP;
+    VPN Configuration > GRE Configuration > Understanding GRE > Keepalive Detection;
     Configuring GRE - CLI > Configuring a GRE Tunnel > Configuring a Tunnel Interface,
     (Optional) Enabling the Keepalive Function; Command Reference > VPN > GRE Configuration
     Commands > keepalive (Tunnel interface view); Command Reference > Security Protection >
@@ -205,18 +205,18 @@ For AR's `ipsec tunnel-state-dynamic` and its restrictions, see
     Confirmed Nov. 14, 2026.
 
 [4] "NetEngine AR5700, AR6700, and AR8000 Product Documentation," Huawei, V600R026C00, Issue
-    01, Sep. 30, 2026 (HedEx library EDOC1100611044, login required). Verify in:
-    Configuration > CLI Configuration Guide > VPN Configuration > IPsec Configuration >
-    Configuring IPsec Using an IPsec Profile > Configuring a Tunnel Interface and Applying
-    an IPsec Profile; Configuring IPsec Using an IPsec Policy > Applying an IPsec Policy
-    Group; References > Command Reference > VPN > GRE Configuration Commands > keepalive
-    (Tunnel interface view); Configuration > CLI Configuration Guide > VPN Configuration >
-    DSVPN Configuration > Understanding DSVPN > Basic Concepts of DSVPN (mGRE attributes, no
-    keepalive); Configuring Basic DSVPN Functions > Configuring mGRE; Configuring DSVPN over
-    IPsec; References > Command Reference > VPN > GRE Configuration Commands > source (MGRE
-    Tunnel interface view), gre key; IPsec Configuration Commands > ipsec profile (Tunnel
-    interface view); DSVPN Configuration Commands > nhrp entry multicast dynamic. Confirmed
-    Nov. 14, 2026; DSVPN and mGRE sections Nov. 23, 2026.
+    01, Sep. 30, 2026 (HedEx library EDOC1100611044). Verify in: Configuration > CLI
+    Configuration Guide > VPN Configuration > IPsec Configuration > Configuring IPsec Using
+    an IPsec Profile > Configuring a Tunnel Interface and Applying an IPsec Profile;
+    Configuring IPsec Using an IPsec Policy > Applying an IPsec Policy Group; References >
+    Command Reference > VPN > GRE Configuration Commands > keepalive (Tunnel interface
+    view); Configuration > CLI Configuration Guide > VPN Configuration > DSVPN Configuration >
+    Understanding DSVPN > Basic Concepts of DSVPN (mGRE attributes, no keepalive);
+    Configuring Basic DSVPN Functions > Configuring mGRE; Configuring DSVPN over IPsec;
+    References > Command Reference > VPN > GRE Configuration Commands > source (MGRE Tunnel
+    interface view), gre key; IPsec Configuration Commands > ipsec profile (Tunnel interface
+    view); DSVPN Configuration Commands > nhrp entry multicast dynamic. Confirmed Nov. 14,
+    2026; DSVPN and mGRE sections Nov. 23, 2026.
 
 [5] "IP Addressing Configuration Guide, Cisco IOS XE 17.x," Cisco, chapter "Configuring
     NHRP" (sections How NHRP and NBMA Networks Interact; Configuring a GRE Tunnel for

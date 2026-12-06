@@ -432,40 +432,41 @@ maintenance window is agreed.
 
 ## References
 
-[1] Huawei, *CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation*,
-V300R026C00, Issue 01, 2026-09-30, HedEx library EDOC1100611778. Sections:
-- Configuration > Configuration Guide > Intelligent Lossless Network Configuration > iNOF
-  Configuration: Understanding iNOF (reflector/client connections, TCP port range and the four
-  payload types); Configuring an iNOF Reflector > Configuring iNOF Authentication
-  (HMAC-SHA256); Configuring an iNOF Reflector > Configuring the iNOF Reflector and Client
-  (`role`, `service-address`, `peer … reflect-client`, 256 clients per reflector);
-  Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation (role matrix,
-  reflector-only); Verifying the Configuration (`display inof peer connection`, `information
-  host`, `configuration zone|host-group`, `lldp|notice|synchronization packet statistics`).
-- Configuration > Configuration Guide > Intelligent Lossless Network Configuration >
-  Configuration Precautions for AI ECN (licensed: `CE-LIC-AFRD`), for Congestion Management (not
-  licensed; four-priority drop statistics), for Buffer Optimization (not licensed), and for PFC
-  Deadlock Prevention (not licensed; known unicast RoCE traffic only).
-- Configuration > Configuration Guide > High Availability Configuration > M-LAG Configuration
-  (peer-link and DFS group, M-LAG member interfaces, Configuration Precautions for dual-active
-  handling).
-- References > Command Reference: iNOF Configuration Commands; M-LAG Configuration Commands;
-  QoS Configuration Commands; `display eth-trunk`, `display vlan`.
+[1] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    Configuration > Configuration Guide > Intelligent Lossless Network Configuration > iNOF
+    Configuration: Understanding iNOF (reflector/client connections, TCP port range and the
+    four payload types); Configuring an iNOF Reflector > Configuring iNOF Authentication
+    (HMAC-SHA256); Configuring an iNOF Reflector > Configuring the iNOF Reflector and Client
+    (`role`, `service-address`, `peer … reflect-client`, 256 clients per reflector);
+    Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation (role matrix,
+    reflector-only); Verifying the Configuration (`display inof peer connection`,
+    `information host`, `configuration zone|host-group`, `lldp|notice|synchronization packet
+    statistics`); Configuration > Configuration Guide > Intelligent Lossless Network
+    Configuration > Configuration Precautions for AI ECN (licensed: `CE-LIC-AFRD`), for
+    Congestion Management (not licensed; four-priority drop statistics), for Buffer
+    Optimization (not licensed), and for PFC Deadlock Prevention (not licensed; known
+    unicast RoCE traffic only); Configuration > Configuration Guide > High Availability
+    Configuration > M-LAG Configuration (peer-link and DFS group, M-LAG member interfaces,
+    Configuration Precautions for dual-active handling); References > Command Reference:
+    iNOF Configuration Commands; M-LAG Configuration Commands; QoS Configuration Commands;
+    `display eth-trunk`, `display vlan`.
 
 Last confirmed 2026-11-03.
 
-[2] Huawei, *Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent
-Lossless Scenario)*, V100R026C00, Library Version 01, 2026-10-30, HedEx library EDOC1100624728
-(supersedes the V100R025C10 library *Xinghe Intelligent Fabric DCN Solution Product
-Documentation (Intelligent Lossless Scenario)*, EDOC1100559388). Sections:
-- Deployment Guide for the Centralized Storage Scenario > Intra-DC Network Deployment Guide >
-  Recommended Networking and Device Models > Three-Layer Networking for Centralized Storage:
-  must-deploy list (AI ECN, PFC, PFC deadlock detection and prevention), "iNOF is recommended …
-  deployed when Huawei OceanStor Dorado storage is used", "The hard zoning function is optional.
-  (To save ACL resources, you are advised to configure one host and one storage device for each
-  zone.)", reflector placement ("select one or two spine nodes on each plane as iNOF reflectors"),
-  dual planes, single-homed servers, and the scenario restrictions including the required
-  "Standard Package for the Centralized Storage Scenarios" or "Enhanced Package".
+[2] "Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent
+    Lossless Scenario)," Huawei, V100R026C00, Library Version 01, Oct. 30, 2026 (HedEx
+    library EDOC1100624728; supersedes the V100R025C10 library "Xinghe Intelligent Fabric
+    DCN Solution Product Documentation (Intelligent Lossless Scenario)", EDOC1100559388).
+    Verify in: Deployment Guide for the Centralized Storage Scenario > Intra-DC Network
+    Deployment Guide > Recommended Networking and Device Models > Three-Layer Networking for
+    Centralized Storage: must-deploy list (AI ECN, PFC, PFC deadlock detection and
+    prevention), "iNOF is recommended … deployed when Huawei OceanStor Dorado storage is
+    used", "The hard zoning function is optional. (To save ACL resources, you are advised to
+    configure one host and one storage device for each zone.)", reflector placement ("select
+    one or two spine nodes on each plane as iNOF reflectors"), dual planes, single-homed
+    servers, and the scenario restrictions including the required "Standard Package for the
+    Centralized Storage Scenarios" or "Enhanced Package".
 
 Last confirmed 2026-11-13.
 

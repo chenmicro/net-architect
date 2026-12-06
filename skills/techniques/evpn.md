@@ -130,11 +130,11 @@ support in Feature Explorer. Rechecked Oct. 16, 2026. Historical introduction:
 https://www.juniper.net/documentation/us/en/software/junos/release-notes/23.4/junos-release-notes-23.4r1/topics/new-features/feature-descriptions/evpn-6.html
 — introduction applies to the listed platforms, not all Junos products.
 
-[4] "ARP Broadcast Suppression on a VXLAN," Huawei CloudEngine 9800/8800/6800/5800
-V200R024C00 Configuration Guide (also covers V300R025C10 per Update Date 2024-11-13).
-[Online]. Available: https://support.huawei.com/enterprise/en/doc/EDOC1100420161/
-c7801b0d/arp-broadcast-suppression-on-a-vxlan — standard ARP suppression, arp
-broadcast-detect for tunnel-down convergence probing. Last confirmed Aug 2026.
+[4] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    References > Command Reference > IP Addresses and Services > ARP Configuration Commands >
+    arp broadcast-detect enable; Configuration > Configuration Guide > VXLAN Configuration >
+    VXLAN Configuration > Configuring ARP Broadcast Suppression. Confirmed Dec. 6, 2026.
 
 [6] A. Sajassi, S. Salam, S. Thoria, J. Drake, and J. Rabadan, "Integrated
 Routing and Bridging in Ethernet VPN (EVPN)," IETF RFC 9135, October 2021,

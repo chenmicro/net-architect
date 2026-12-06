@@ -172,23 +172,17 @@ without waiting for a host ARP request or an incoming data packet to trigger
 resolution. A silent device can be learned when it answers a probe [4].
 
 `arp smart-discover enable` turns this on, and `arp smart-discover interval
-<interval> count <count>` sets the scan interval and probe count. Recorded
-defaults are 1 s and up to 128 probes per interval. Existing ARP entries,
-device IPs, and VRRP VIPs are excluded from the scan. The command is documented
-for **VLANIF interface view**; VBDIF applicability is unverified [4]. This is a
-VLAN discovery feature, separate from the overlay ARP workflows above.
+<interval> count <count>` sets the scan interval (1–60 s, default 1 s) and the
+probes sent per interval (1–512, default 128). Existing ARP entries, device IPs,
+and VRRP VIPs are excluded from the scan. In V300R026C00 the command is
+documented for VLANIF, Ethernet (10GE to 800GE), and Eth-Trunk interface views;
+VBDIF is not among them [4]. This is a VLAN discovery feature, separate from the
+overlay ARP workflows above.
 
 Operational cautions recorded alongside the command: smart-discover can slow
 ARP learning when hosts already send ARP proactively, the probe load is
 non-trivial on a small subnet, and a nonresponding address may be probed
 indefinitely [4].
-
-**Verification status (2026-10-16):** the cited command page could not be
-revalidated — the fetch MCP refused it under robots policy and web retrieval
-returned HTTP 403. Everything in this subsection is therefore a historical
-library note, not confirmation against the current V300 release; verify the
-enable syntax, numerical defaults, and VLANIF/VBDIF applicability against the
-release in scope [4].
 
 ## Aging and refresh
 
@@ -479,13 +473,13 @@ reserved glean group 239.255.255.240 and leaf-generated ARP from the BD SVI.
 Verify "Proxied requests where the EP is not in COOP," "Glean ARP verification,"
 and "Other possible causes." Rechecked Oct. 16, 2026.
 
-[4] "ARP Configuration Commands — CloudEngine 9800, 8800, and 6800
-V300R024C00 Command Reference," Huawei, EDOC1100439391. [Online]. Available:
-https://support.huawei.com/enterprise/en/doc/EDOC1100439391/1c40b472/arp-configuration-commands
-— `arp smart-discover enable` in VLANIF interface view, ARP active detection
-for proactive silent-host learning. Previously recorded Aug. 2026; current
-recheck Oct. 16, 2026 blocked by robots policy/HTTP 403. Current command
-applicability and numerical defaults remain unverified.
+[4] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    References > Command Reference > IP Addresses and Services > ARP Configuration Commands >
+    arp smart-discover enable (views, 1 s interval, 128 probes, excluded addresses,
+    precautions) and arp smart-discover interval count (1–60 s, 1–512 probes); Configuration >
+    Configuration Guide > IP Addresses and Services Configuration > ARP Configuration >
+    Configuring ARP Active Detection. Confirmed Dec. 6, 2026.
 
 [5] "IEEE Standard for Local and Metropolitan Area Networks — Bridges and
 Bridged Networks," IEEE Std 802.1Q-2018 (incorporates 802.1D bridging,
@@ -691,16 +685,16 @@ previous packet"), and the page attributes that behavior to RFC 1122.
 Rechecked Oct. 16, 2026 via the Debian rendering; man7.org was unreachable
 from this environment. Re-confirm against the current man-pages release.
 
-[28] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation,"
-Huawei, V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library, login required).
-Verify in: Configuration > Configuration Guide > IP Addresses and Services
-Configuration > ARP Configuration > Configuring Dynamic ARP > Understanding Dynamic
-ARP (aging time, probe mode, number of probes); > Configuring Static ARP >
-Understanding Static ARP; References > Command Reference > IP Addresses and
-Services > ARP Configuration Commands > `arp timeout (interface view)` (default
-1200 s, 1–86400 s, VBDIF view) and `arp detect mode unicast` (default: last probe
-broadcast, the rest unicast). The concept page states broadcast as the default
-probe mode, which contradicts the command page. Confirmed Nov. 13, 2026.
+[28] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    Configuration > Configuration Guide > IP Addresses and Services Configuration > ARP
+    Configuration > Configuring Dynamic ARP > Understanding Dynamic ARP (aging time, probe
+    mode, number of probes); > Configuring Static ARP > Understanding Static ARP; References >
+    Command Reference > IP Addresses and Services > ARP Configuration Commands > `arp
+    timeout (interface view)` (default 1200 s, 1–86400 s, VBDIF view) and `arp detect mode
+    unicast` (default: last probe broadcast, the rest unicast). The concept page states
+    broadcast as the default probe mode, which contradicts the command page. Confirmed Nov.
+    13, 2026.
 
 [29] W. Eddy, Ed., "Transmission Control Protocol (TCP)," IETF RFC 9293,
 August 2022, §3.4 and Figure 5. [Online]. Available:

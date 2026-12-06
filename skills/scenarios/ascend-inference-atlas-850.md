@@ -403,16 +403,14 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
 
 ## References
 
-[1] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide,
-    Atlas 850 & 850E), Huawei, EDOC1100624718, Issue 01, Nov. 11, 2026 (Chinese only;
-    support.huawei.com, login required). Verify in: 2 总体介绍 (图 2-1 整体组网方案, 表 2-1 网络平面规划); 3
-    硬件接口介绍 (表 3-1, 表 3-2); 4 网络平面介绍 > 4.1 总线面网络 > 4.1.1 平面说明 to 4.1.7 768
-    卡组网 (表 4-1 to 4-5); 4.2 参数面网络 > 4.2.1 组网拓扑 > 4.2.1.1 组网介绍（RoCE） (表
-    4-8), 4.2.1.2 组网介绍（UBoE） (表 4-9), 4.2.1.3 and 4.2.1.4 组网示例; 4.2.2 配置计算节点 >
-    4.2.2.1 配置示例（RoCE）, 4.2.2.2 配置示例（UBoE） (图 4-33); 4.2.3 配置交换机; 4.3 业务面网络 (表
-    4-17, 图 4-35); 4.4 存储面网络 (表 4-18, 图 4-36); 4.5 管理面网络 (表 4-19, 图 4-37).
-    Confirmed Nov. 27, 2026 against the PDF; figures 2-1, 4-33 and 4-35 to 4-37 confirmed Nov. 29,
-    2026.
+[1] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide, Atlas 850 &
+    850E), Huawei, Issue 01, Nov. 11, 2026 (PDF file EDOC1100624718, Chinese only). Verify in: 2 总体介绍
+    (图 2-1 整体组网方案, 表 2-1 网络平面规划); 3 硬件接口介绍 (表 3-1, 表 3-2); 4 网络平面介绍 > 4.1 总线面网络 > 4.1.1 平面说明
+    to 4.1.7 768 卡组网 (表 4-1 to 4-5); 4.2 参数面网络 > 4.2.1 组网拓扑 > 4.2.1.1 组网介绍（RoCE） (表 4-8),
+    4.2.1.2 组网介绍（UBoE） (表 4-9), 4.2.1.3 and 4.2.1.4 组网示例; 4.2.2 配置计算节点 > 4.2.2.1 配置示例（RoCE）,
+    4.2.2.2 配置示例（UBoE） (图 4-33); 4.2.3 配置交换机; 4.3 业务面网络 (表 4-17, 图 4-35); 4.4 存储面网络 (表 4-18,
+    图 4-36); 4.5 管理面网络 (表 4-19, 图 4-37). Confirmed Nov. 27, 2026 against the PDF; figures
+    2-1, 4-33 and 4-35 to 4-37 confirmed Nov. 29, 2026.
 
 [2] "CANN 社区版 8.1.RC1.alpha002 HCCL 集合通信库用户指南" (HCCL User Guide), Huawei,
     Issue 01, May 20, 2025. [Online]. Available:
@@ -422,34 +420,32 @@ pairing stated in a note, to keep the plane compact. The EOR pair links up to th
     same section. Confirmed Nov. 27, 2026.
 
 [3] "CloudEngine XH9000 and XH8000 Series Switches Product Documentation," Huawei,
-    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772, login
-    required). Verify in: Get to Know the Product > Hardware Description > Chassis >
-    XH9000 > XH9230-128DQ (02356LDP), XH9330-128EO (02356LEA); Get to Know the Product >
-    Hardware Description > Chassis > Interface Split Scenarios (Table 1); Configuration >
-    Configuration Guide > Intelligent Lossless Network Configuration > Rail Group
-    Configuration > Configuration Precautions for Rail Group; ... > NPLB-ER
-    Configuration > Understanding NPLB-ER, Configuration Precautions for NPLB-ER.
-    Confirmed Nov. 27, 2026.
+    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772). Verify
+    in: Get to Know the Product > Hardware Description > Chassis > XH9000 > XH9230-128DQ
+    (02356LDP), XH9330-128EO (02356LEA); Get to Know the Product > Hardware Description >
+    Chassis > Interface Split Scenarios (Table 1); Configuration > Configuration Guide >
+    Intelligent Lossless Network Configuration > Rail Group Configuration > Configuration
+    Precautions for Rail Group; ... > NPLB-ER Configuration > Understanding NPLB-ER,
+    Configuration Precautions for NPLB-ER. Confirmed Nov. 27, 2026.
 
 [4] "Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent
     Lossless Scenario)," Huawei, V100R026C00, Library Version 01, Oct. 30, 2026 (HedEx
-    library EDOC1100624728, login required). Verify in: Deployment Guide for AI
-    Scenarios > Deployment Guide for the Ascend Scenario > Sample Plane/Storage Plane
-    Network Configuration > Networking Solution > Traditional Layer 3 Solution; ... > Recommended
-    Networking and Device Models > Recommended Models for Spine-Leaf Two-Layer Networking
-    (Tables 1 and 2); ... > Parameter Plane Network Configuration (chapter present in issue
-    01). Confirmed Nov. 29, 2026.
+    library EDOC1100624728). Verify in: Deployment Guide for AI Scenarios > Deployment Guide
+    for the Ascend Scenario > Sample Plane/Storage Plane Network Configuration > Networking
+    Solution > Traditional Layer 3 Solution; ... > Recommended Networking and Device Models >
+    Recommended Models for Spine-Leaf Two-Layer Networking (Tables 1 and 2); ... >
+    Parameter Plane Network Configuration (chapter present in issue 01). Confirmed Nov. 29,
+    2026.
 
 [5] "AI Storage Solution 1.6.0 Solution Description," Huawei, Issue 01, Sep. 30, 2026
-    (EDOC1100613306, support.huawei.com, login required). Verify in: 1.1.2 Solution
-    Architecture (Table 1-1, management platform row); 2.2.5 Networking of the AI Storage
-    Inference Solution (OceanStor A800 (AIDP)) (Figure 2-9 and the networking description);
-    2.3 Solution Highlights (Unified Cluster O&M Management). Confirmed Nov. 29, 2026
-    against the PDF.
+    (PDF file EDOC1100613306). Verify in: 1.1.2 Solution Architecture (Table 1-1, management platform
+    row); 2.2.5 Networking of the AI Storage Inference Solution (OceanStor A800 (AIDP))
+    (Figure 2-9 and the networking description); 2.3 Solution Highlights (Unified Cluster
+    O&M Management). Confirmed Nov. 29, 2026 against the PDF.
 
 [6] "iMaster CCAE Product Documentation (Standard)," Huawei, V100R026C10, Library Version
-    06, Nov. 20, 2026 (HedEx library EDOC1100584299, login required). Verify in: Glossary >
-    C (CCAE). Confirmed Nov. 29, 2026.
+    06, Nov. 20, 2026 (HedEx library EDOC1100584299). Verify in: Glossary > C (CCAE).
+    Confirmed Nov. 29, 2026.
 
 [7] HCCL source repository, Huawei, gitcode.com/cann/hccl @ 7dd166f5c4d7585fa876587f85b5b3e597c77c28,
     2026-11-28. Verify in: src/ops/op_common/topo_info (the top-level protocol

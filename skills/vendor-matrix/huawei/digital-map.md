@@ -152,25 +152,25 @@ days, and a link deleted without the blacklist returns on the next run [1].
 ## References
 
 [1] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612446 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612446`). Sections: Digital Map > Digital Map Usage
-Guide > General Configurations > Collecting Data > Device Data Collection > Creating a
-Collection Task (Table 1); General Configurations > Path Navigation (overview, Modeling a
-Region, Basic Navigation Mode > Constraints and Limitations); Topology Restoration >
-Configuring Restoration Algorithms; Data Asset Management > Managing Links > Managing
-Inter-Device Links; Digital Map > Security View > Network-Security Convergence > Limitations and
-Constraints (Table 2); Preparations > Collecting Third-Party Data (Table 1); Southbound Open
-Service > Package Management > Package Repository. Same topics and text as the iMaster
-NCE-Fabric MDC product documentation. Confirmed Nov. 4, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    Verify in: Digital Map > Digital Map Usage Guide > General Configurations > Collecting
+    Data > Device Data Collection > Creating a Collection Task (Table 1); General
+    Configurations > Path Navigation (overview, Modeling a Region, Basic Navigation Mode >
+    Constraints and Limitations); Topology Restoration > Configuring Restoration Algorithms;
+    Data Asset Management > Managing Links > Managing Inter-Device Links; Digital Map >
+    Security View > Network-Security Convergence > Limitations and Constraints (Table 2);
+    Preparations > Collecting Third-Party Data (Table 1); Southbound Open Service > Package
+    Management > Package Repository. Same topics and text as the iMaster NCE-Fabric MDC
+    product documentation. Confirmed Nov. 4, 2026.
 
 [2] "Digital Map Third-Party Device Driver Package Development Guide," Huawei, Issue 01,
-Apr. 17, 2023 (EDOC1100300656, no product version stated). Verify in:
-2.2 Driver Package Development. Confirmed Oct. 31, 2026.
+    Apr. 17, 2023 (DOCX file EDOC1100300656). Verify in: 2.2 Driver Package Development.
+    Confirmed Oct. 31, 2026.
 
-[3] "iMaster NCE-Fabric MDC Product Documentation," Huawei, V100R025C00, Issue 04, Jun. 30, 2026
-(HedEx library EDOC1100509717, login required). Verify in: Digital Map > Security View > Network-Security
-Convergence > General Configurations > Preparations > Deploying a GND Package and Uploading the
-Mapping File (Table 1). Confirmed Nov. 1, 2026.
+[3] "iMaster NCE-Fabric MDC Product Documentation," Huawei, V100R025C00, Issue 04, Jun. 30,
+    2026 (HedEx library EDOC1100509717). Verify in: Digital Map > Security View >
+    Network-Security Convergence > General Configurations > Preparations > Deploying a GND
+    Package and Uploading the Mapping File (Table 1). Confirmed Nov. 1, 2026.
 
 [4] `netsecurity_equipment` GND package, version 1.0.96, from
 iMasterNCE-Fabric_V100R025C00SPC120_netsecurity_equipment.zip (Huawei software download, iMaster
@@ -178,5 +178,6 @@ NCE-Fabric, release 267730047). Verify in:
 `plugin/default_pull_input_huawei/collect_config/`. Confirmed Oct. 31, 2026.
 
 [5] "iMaster NCE-Fabric V100R026C00 Digital Map DTRB," Huawei, Jul. 17, 2026 package date
-(in the V100R026C00 Digital Map Best Practices package, EDOC1100614770, no issue number). Verify in: DTRB Checklist > Path navigation > Supported device models. The
-checklist text refers to V100R024C10. Confirmed Nov. 1, 2026.
+    (XLSX file in the V100R026C00 Digital Map Best Practices package, EDOC1100614770).
+    Verify in: DTRB Checklist > Path navigation > Supported device models. The checklist
+    text refers to V100R024C10. Confirmed Nov. 1, 2026.

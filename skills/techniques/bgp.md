@@ -94,11 +94,11 @@ https://www.cisco.com/c/en/us/td/docs/security/secure-firewall/management-center
 Confirmed Nov. 12, 2026.
 
 [3] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
-V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778, login required).
-Verify in: References > Command Reference > IP Routing > BGP Configuration Commands >
-routing-table rib-only and active-route-advertise (BGP-VPN instance IPv4 address family
-view); > VXLAN > VXLAN Configuration Commands > peer advertise-community and peer
-route-policy export (BGP-EVPN address family view); > Routing Policy Configuration Commands >
-apply community; Configuration > Configuration Guide > IP Routing Configuration > BGP Configuration >
-Configuring Active-Route-Advertise > Understanding Active-Route-Advertise. Confirmed Nov.
-12, 2026.
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    References > Command Reference > IP Routing > BGP Configuration Commands > routing-table
+    rib-only and active-route-advertise (BGP-VPN instance IPv4 address family view); > VXLAN >
+    VXLAN Configuration Commands > peer advertise-community and peer route-policy export
+    (BGP-EVPN address family view); > Routing Policy Configuration Commands > apply
+    community; Configuration > Configuration Guide > IP Routing Configuration > BGP
+    Configuration > Configuring Active-Route-Advertise > Understanding
+    Active-Route-Advertise. Confirmed Nov. 12, 2026.

@@ -127,12 +127,12 @@
     for full Extreme Fabric details.
     Last confirmed: not fetched — written from architecture knowledge.
 
-[2] "NetEngine AR5700, AR6700, and AR8000 Product Documentation," Huawei, V600R026C00,
-    Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611044, login required). Verify in
-    References > Command Reference > IP Routing > OSPF Configuration Commands: ospf
-    network-type, ospf timer hello, ospf timer dead, ospf mtu-enable. Confirmed Nov. 23, 2026.
+[2] "NetEngine AR5700, AR6700, and AR8000 Product Documentation," Huawei, V600R026C00, Issue
+    01, Sep. 30, 2026 (HedEx library EDOC1100611044). Verify in: References > Command
+    Reference > IP Routing > OSPF Configuration Commands: ospf network-type, ospf timer
+    hello, ospf timer dead, ospf mtu-enable. Confirmed Nov. 23, 2026.
 
-[3] "SD-WAN Solution & iMaster NCE-Campus Product Documentation," Huawei, V100R026C00,
-    Issue 01, Sep. 30, 2026 (HedEx library EDOC1100613380, login required). Verify in
-    Configuring Overlay LAN-side Routes (OSPF or OSPFv3) > Parameter Description (Filling
-    MTU). Confirmed Nov. 23, 2026.
+[3] "SD-WAN Solution & iMaster NCE-Campus Product Documentation," Huawei, V100R026C00, Issue
+    01, Sep. 30, 2026 (HedEx library EDOC1100613380). Verify in: Configuring Overlay
+    LAN-side Routes (OSPF or OSPFv3) > Parameter Description (Filling MTU). Confirmed Nov.
+    23, 2026.

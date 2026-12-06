@@ -221,16 +221,12 @@ https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/6x/l2-configuration/cisco-api
 Layer 2 segments," plus Figure 2 "Cisco ACI VXLAN Packet Format" (a figure, with
 no offset table). Checked Oct. 19, 2026.
 
-[7] "Understanding Microsegmentation," Huawei CloudEngine 9800, 8800, 6800, and
-5800 V200R020C10 Configuration Guide — Security. [Online]. Available:
-https://support.huawei.com/enterprise/en/doc/EDOC1100198635/8f515dd/understanding-microsegmentation
-— "Group Policy ID field: When the value of the G flag bit is 1, the Group
-Policy ID field in the VXLAN packet header carries the ID of an EPG that the
-source server belongs to"; destination VTEP enforces GBP. **Not directly
-fetched**: support.huawei.com serves `User-agent: * / Disallow: /` in robots.txt,
-so this was read only as a search-index excerpt. Confirm manually against the
-page, and note the quoted release (V200R020C10) may not be current. Checked
-Oct. 19, 2026.
+[7] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    Configuration > Configuration Guide > Security Configuration > Microsegmentation
+    Configuration > Understanding Microsegmentation (Microsegmentation Information in the
+    VXLAN Packet Header; Inter-device Forwarding of Layer 3 Packets on a VXLAN Network).
+    Confirmed Dec. 6, 2026.
 
 [8] "VXLAN Packet Encapsulation and Policy Execution Method, and VXLAN Device
 and System," US11588665B2 (application US20210144028A1), Huawei Technologies

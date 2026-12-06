@@ -160,19 +160,17 @@ when a cluster is unavailable [1]:
 ## References
 
 [1] "HiSecEngine USG6000F, USG6000G Product Documentation," Huawei, V600R026C00, Issue 01,
-Sep. 30, 2026 (HedEx library EDOC1100605493, login required). Verify in:
-- models: Required Software Versions > Product Models;
-- hot standby: Configuration > Configuration Guide > High Availability Configuration > Hot
-  Standby Configuration > Overview of Hot Standby; > Understanding Hot Standby > Heartbeat
-  Link; > Hot Standby Working Modes and Device Roles; > Configuration Precautions for Hot
-  Standby;
-- IPsec: Configuration > Configuration Guide > VPN Configuration > IPsec Configuration >
-  Understanding IPsec > IPsec Enhancements > Understanding IPsec Hot Standby;
-- inter-DC cluster: Configuration > Configuration Guide > High Availability Configuration >
-  Inter-DC Cluster Configuration > Overview of the Inter-DC Cluster; > Understanding the
-  Inter-DC Cluster > Basic Concepts, Cluster Heartbeat Interface, Cluster Networking, Status
-  Information Backup > Session Backup When Forward and Return Paths Are Different, Cluster
-  Traffic Diversion > Traffic Diversion Between Clusters, Feature List; > Configuration
-  Precautions for CSS.
+    Sep. 30, 2026 (HedEx library EDOC1100605493). Verify in: models: Required Software
+    Versions > Product Models; hot standby: Configuration > Configuration Guide > High
+    Availability Configuration > Hot Standby Configuration > Overview of Hot Standby; >
+    Understanding Hot Standby > Heartbeat Link; > Hot Standby Working Modes and Device
+    Roles; > Configuration Precautions for Hot Standby; IPsec: Configuration > Configuration
+    Guide > VPN Configuration > IPsec Configuration > Understanding IPsec > IPsec
+    Enhancements > Understanding IPsec Hot Standby; inter-DC cluster: Configuration >
+    Configuration Guide > High Availability Configuration > Inter-DC Cluster Configuration >
+    Overview of the Inter-DC Cluster; > Understanding the Inter-DC Cluster > Basic Concepts,
+    Cluster Heartbeat Interface, Cluster Networking, Status Information Backup > Session
+    Backup When Forward and Return Paths Are Different, Cluster Traffic Diversion > Traffic
+    Diversion Between Clusters, Feature List; > Configuration Precautions for CSS.
 
 Confirmed Nov. 13, 2026.

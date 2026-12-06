@@ -93,8 +93,7 @@ and supported link speeds across vendors.
 [1] P. Lapukhov, A. Premji, and J. Mitchell, “Use of BGP for Routing in Large-Scale
 Data Centers,” RFC 7938, Aug. 2016. https://www.rfc-editor.org/rfc/rfc7938
 
-[2] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide,
-    Atlas 850 & 850E), Huawei, EDOC1100624718, Issue 01, Nov. 11, 2026 (Chinese only;
-    support.huawei.com, login required). Verify in: 4 网络平面介绍 > 4.2 参数面网络 > 4.2.1
-    组网拓扑, 4.2.1.1 组网介绍（RoCE） (轨道和平面, 表 4-8), 4.2.1.2 组网介绍（UBoE） (轨道和平面).
-    Confirmed Nov. 27, 2026 against the PDF.
+[2] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide, Atlas 850 &
+    850E), Huawei, Issue 01, Nov. 11, 2026 (PDF file EDOC1100624718, Chinese only). Verify in: 4
+    网络平面介绍 > 4.2 参数面网络 > 4.2.1 组网拓扑, 4.2.1.1 组网介绍（RoCE） (轨道和平面, 表 4-8), 4.2.1.2 组网介绍（UBoE）
+    (轨道和平面). Confirmed Nov. 27, 2026 against the PDF.

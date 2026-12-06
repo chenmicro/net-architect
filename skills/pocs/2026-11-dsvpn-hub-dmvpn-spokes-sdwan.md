@@ -693,36 +693,34 @@ as a limitation: hold time and IKE/OSPF dead timers then set how fast failure is
   V600R025C00SPC100, so each Huawei fact is re-checked on the device.
 - Cisco: the 17.x router configuration guides are the latest published for DMVPN and NHRP on
   2026-11-23; the spokes run IOS XE 26.2.1.
-- Huawei sources are cited by EDOC ID, per
-  [huawei.md](../vendor-matrix/huawei/huawei.md#sources-and-references).
 - Protocol background: [nhrp.md](../techniques/nhrp.md), [gre.md](../techniques/gre.md),
   [ospf-isis.md](../techniques/ospf-isis.md).
 
 [1] "NetEngine AR5700, AR6700, and AR8000 Product Documentation," Huawei, V600R026C00, Issue
-    01, Sep. 30, 2026. **EDOC1100611044**. Read Nov. 23, 2026. Sections used: DSVPN
-    Configuration: Understanding DSVPN; Configuration Precautions for DSVPN; Default
-    Settings; Configuring mGRE; Configuring NHRP; Understanding DSVPN over IPsec; Example
-    for Configuring DSVPN in Shortcut Mode (OSPF); Example for Configuring DSVPN over IPsec;
-    IPsec Configuration: Configuring IKE Negotiation; Example for Configuring IPsec VPN in a
-    VPN Instance (`sa binding vpn-instance`); Example for Configuring DSVPN over IPsec
-    Tunnels Between the Hub and Spokes Across Different Networks (transport, `shared`, `gre
-    key`); SD-WAN EVPN Configuration: Overview, Fundamentals, Establishment of an SD-WAN
-    Data Channel, SD-WAN EVPN Data Forwarding, Configuration Precautions; Command Reference:
-    source (MGRE Tunnel interface view), gre key, nhrp entry, nhrp entry holdtime, nhrp
-    registration no-unique, nhrp entry multicast dynamic, nhrp redirect, nhrp
-    authentication, nhrp authentication standard, encapsulation-mode, exchange-mode, ipsec
-    profile (Tunnel interface view), ospf network-type, ospf timer hello, ospf timer dead,
-    ospf mtu-enable, capture-packet local-host; Packet Capture Configuration: Overview of
-    Packet Capture.
+    01, Sep. 30, 2026 (HedEx library EDOC1100611044). Verify in: DSVPN Configuration:
+    Understanding DSVPN; Configuration Precautions for DSVPN; Default Settings; Configuring
+    mGRE; Configuring NHRP; Understanding DSVPN over IPsec; Example for Configuring DSVPN in
+    Shortcut Mode (OSPF); Example for Configuring DSVPN over IPsec; IPsec Configuration:
+    Configuring IKE Negotiation; Example for Configuring IPsec VPN in a VPN Instance (`sa
+    binding vpn-instance`); Example for Configuring DSVPN over IPsec Tunnels Between the Hub
+    and Spokes Across Different Networks (transport, `shared`, `gre key`); SD-WAN EVPN
+    Configuration: Overview, Fundamentals, Establishment of an SD-WAN Data Channel, SD-WAN
+    EVPN Data Forwarding, Configuration Precautions; Command Reference: source (MGRE Tunnel
+    interface view), gre key, nhrp entry, nhrp entry holdtime, nhrp registration no-unique,
+    nhrp entry multicast dynamic, nhrp redirect, nhrp authentication, nhrp authentication
+    standard, encapsulation-mode, exchange-mode, ipsec profile (Tunnel interface view), ospf
+    network-type, ospf timer hello, ospf timer dead, ospf mtu-enable, capture-packet
+    local-host; Packet Capture Configuration: Overview of Packet Capture. Confirmed Nov. 23,
+    2026.
 
 [2] "SD-WAN Solution & iMaster NCE-Campus Product Documentation," Huawei, V100R026C00, Issue
-    01, Sep. 30, 2026. **EDOC1100613380**. Read Nov. 23, 2026. Sections used: Configuring
-    Overlay LAN-side Routes (OSPF or OSPFv3) (process-ID ranges, Filling MTU, bidirectional
-    BGP↔LAN OSPF import, overlay route summarization, local tag); Configuring Overlay
-    LAN-Side Routes (BGP/BGP4+); FAQ: What Do I Do If LAN-side Traffic of a Hub Site with
-    LAN Routes Going Down Is Forwarded to Another Hub Site; Understanding the Solution >
-    Knowledge and Concepts > SD-WAN Solution and Architecture > VPN Isolation (underlay,
-    control and service VPNs).
+    01, Sep. 30, 2026 (HedEx library EDOC1100613380). Verify in: Configuring Overlay
+    LAN-side Routes (OSPF or OSPFv3) (process-ID ranges, Filling MTU, bidirectional BGP↔LAN
+    OSPF import, overlay route summarization, local tag); Configuring Overlay LAN-Side
+    Routes (BGP/BGP4+); FAQ: What Do I Do If LAN-side Traffic of a Hub Site with LAN Routes
+    Going Down Is Forwarded to Another Hub Site; Understanding the Solution > Knowledge and
+    Concepts > SD-WAN Solution and Architecture > VPN Isolation (underlay, control and
+    service VPNs). Confirmed Nov. 23, 2026.
 
 [3] "IP Addressing Configuration Guide, Cisco IOS XE 17.x," Cisco, chapter "Configuring
     NHRP." [Online]. Available:

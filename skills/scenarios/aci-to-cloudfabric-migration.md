@@ -121,14 +121,14 @@ The Huawei survey chapters don't cover these, so check them separately:
 
 ## References
 
-[1] "Best Practices of Migrating a Data Center Network to an SDN Network," Huawei,
-EDOC1100299470, updated Apr. 21, 2025 (outside a HedEx library, no issue number).
-Verify in: Data Center Network Migration > Migration
-Preparation > Live Network Information Collection (the information-dimension table); >
-Live Network Service Analysis (Table 1, Network protocol interconnection; Table 2);
-Data Center Network Migration > Network Migration > Scenario 6: ACI > Manual Migration >
-Step 4: Layer 3 Network Migration > Layer 3 Network Migration (static-route
-interconnection and gateway move). Confirmed Nov. 13, 2026 against a local CHM copy.
+[1] "Best Practices of Migrating a Data Center Network to an SDN Network," Huawei, updated
+    Apr. 21, 2025 (CHM file EDOC1100299470). Verify in:
+    Data Center Network Migration > Migration Preparation > Live Network Information
+    Collection (the information-dimension table); > Live Network Service Analysis (Table 1,
+    Network protocol interconnection; Table 2); Data Center Network Migration > Network
+    Migration > Scenario 6: ACI > Manual Migration > Step 4: Layer 3 Network Migration >
+    Layer 3 Network Migration (static-route interconnection and gateway move). Confirmed
+    Nov. 13, 2026 against a local CHM copy.
 
 [2] eDeskPro V100R025C10SPC310 (windows-x64), Huawei software package. The ACI collection
 template is in `product/CollectItem/ipmaster/IP/IPMaster.xml` (`CollectItemSet

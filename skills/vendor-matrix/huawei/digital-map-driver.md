@@ -431,8 +431,8 @@ run them off-peak [3]. Limits are 100 MB per software package and 2 MB for `pkg.
 ## References
 
 [1] "Digital Map Third-Party Device Driver Package Development Guide," Huawei, Issue 01,
-Apr. 17, 2023 (EDOC1100300656, no product version stated). Verify in:
-1.2 Main Function; 2.1 to 2.5; 3 Collector Capability Reference. Confirmed Oct. 31, 2026.
+    Apr. 17, 2023 (DOCX file EDOC1100300656). Verify in: 1.2 Main Function; 2.1 to 2.5; 3
+    Collector Capability Reference. Confirmed Oct. 31, 2026.
 
 [2] `netsecurity_equipment` GND package, version 1.0.96, from
 iMasterNCE-Fabric_V100R025C00SPC120_netsecurity_equipment.zip (Huawei software download, iMaster
@@ -442,30 +442,35 @@ in: `pkg.json`; `nic.zip`; `plugin/default_pull_input_huawei/collect_config/`;
 Confirmed Oct. 31, 2026.
 
 [3] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612446 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612446`). Verify in: Documentation Guide > What's New;
-Digital Map Usage Guide > General Configurations > Collecting Data > Device Data Collection >
-Creating a Collection Task (Table 1, secondary authentication table, indicator figures); Digital
-Map Usage Guide > FAQ > How Do I Perform a Switchover Between Distributed and Centralized Data
-Collection Modes on a Device? (Appendix); Path Navigation > Basic Navigation Mode > Constraints
-and Limitations; Security View > Network-Security Convergence > Limitations and Constraints;
-Southbound Open Service > Overview (Capability, Feature Introduction); Package Management >
-Package Repository (Repository Management, Package Management, Uploading a Public Key). Same
-topics and text as the iMaster NCE-Fabric MDC product documentation. Confirmed Nov. 4, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    Verify in: Documentation Guide > What's New; Digital Map Usage Guide > General
+    Configurations > Collecting Data > Device Data Collection > Creating a Collection Task
+    (Table 1, secondary authentication table, indicator figures); Digital Map Usage Guide >
+    FAQ > How Do I Perform a Switchover Between Distributed and Centralized Data Collection
+    Modes on a Device? (Appendix); Path Navigation > Basic Navigation Mode > Constraints and
+    Limitations; Security View > Network-Security Convergence > Limitations and Constraints;
+    Southbound Open Service > Overview (Capability, Feature Introduction); Package
+    Management > Package Repository (Repository Management, Package Management, Uploading a
+    Public Key). Same topics and text as the iMaster NCE-Fabric MDC product documentation.
+    Confirmed Nov. 4, 2026.
 
-[4] "iMaster NCE-Fabric MDC Product Documentation," Huawei, V100R025C00, Issue 04, Jun. 30, 2026
-(HedEx library EDOC1100509717, login required). Verify in: Digital Map > Security View > Network-Security
-Convergence > General Configurations > Preparations > Deploying a GND Package and Uploading the
-Mapping File. Confirmed Oct. 31, 2026.
+[4] "iMaster NCE-Fabric MDC Product Documentation," Huawei, V100R025C00, Issue 04, Jun. 30,
+    2026 (HedEx library EDOC1100509717). Verify in: Digital Map > Security View >
+    Network-Security Convergence > General Configurations > Preparations > Deploying a GND
+    Package and Uploading the Mapping File. Confirmed Oct. 31, 2026.
 
-[5] "iMaster NCE-Fabric V100R026C00 Digital Map Configuration Guide," Huawei, Issue 01,
-Sep. 30, 2026 (in the V100R026C00 Digital Map Best Practices package, EDOC1100614770). Verify in: 1.4.2.1 Device Data Collection, Creating a Collection Task; 1.5.8
-How Do I Perform a Switchover Between Distributed and Centralized Data Collection Modes on a Device?
-(Appendix: Mapping Between Collection Items and Tables). Confirmed Nov. 1, 2026.
+[5] "iMaster NCE-Fabric V100R026C00 Digital Map Configuration Guide," Huawei, Issue 01, Sep.
+    30, 2026 (DOCX file in the V100R026C00 Digital Map Best Practices package,
+    EDOC1100614770). Verify in: 1.4.2.1 Device Data Collection, Creating a Collection Task;
+    1.5.8 How Do I Perform a Switchover Between Distributed and Centralized Data Collection
+    Modes on a Device? (Appendix: Mapping Between Collection Items and Tables). Confirmed
+    Nov. 1, 2026.
 
-[6] "iMaster NCE-Fabric V100R026C00 Digital Map Best Practices," Huawei, Issue 01,
-Sep. 30, 2026 (EDOC1100614770). Verify in: 4.1 Information Survey; 7 Obtaining Driver Packages and
-Scripts; 8.3.1 Deploying Third-Party Device SND Packages. Confirmed Nov. 1, 2026.
+[6] "iMaster NCE-Fabric V100R026C00 Digital Map Best Practices," Huawei, Issue 01, Sep. 30,
+    2026 (DOCX file in the V100R026C00 Digital Map Best Practices package, EDOC1100614770).
+    Verify in: 4.1 Information Survey; 7 Obtaining Driver Packages and Scripts; 8.3.1
+    Deploying Third-Party Device SND Packages. Confirmed Nov. 1, 2026.
 
 [7] "iMaster NCE-Fabric Digital Map Third-Party Device Data Collection Template," Huawei, 05
-Collection Template (in the V100R026C00 Digital Map Best Practices package, EDOC1100614770). Verify in: Description. Confirmed Nov. 1, 2026.
+    Collection Template (XLSX file in the V100R026C00 Digital Map Best Practices package,
+    EDOC1100614770). Verify in: Description. Confirmed Nov. 1, 2026.

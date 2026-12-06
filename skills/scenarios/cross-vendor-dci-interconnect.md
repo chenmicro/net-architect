@@ -69,10 +69,14 @@ identical to Variant A.
 - **Management planes**: NDFC (Cisco) + iMaster NCE — independent but no
   translation layer complexity.
 
-### Configuration example: NX-OS 10.6(3)F BGW → CloudEngine V300R025C10 DCI GW
+### Configuration example: NX-OS 10.6(3)F BGW → CloudEngine V300R026C00 DCI GW
 
-This is the actual CLI from the Cisco 10.6(x) EVPN Multi-Site Config Guide [1]
-and the Huawei Segment VXLAN example [2].
+The NX-OS CLI is from the Cisco 10.6(x) EVPN Multi-Site Config Guide [1]. The
+CloudEngine CLI follows the V300R026C00 procedure for Segment VXLAN Layer 2
+interworking in local VNI mode, with the BGP EVPN commands as the library's
+Segment VXLAN example writes them for its transit leaf [2]: the inter-DC peer
+gets a split horizon group, so BUM traffic from one DC is not sent back to the
+other, and both peers re-originate the MAC routes they receive.
 
 #### NX-OS BGW (anycast mode)
 
@@ -135,7 +139,7 @@ interface LoopBack2
   ip address 10.255.0.2 255.255.255.255   ! NVE source (VTEP)
 
 # --- EVPN / VXLAN basic enable ---
-evn-overlay enable
+evpn-overlay enable
 
 # --- Bridge domain for stretched tenant (L2VNI 10000) ---
 bridge-domain 10
@@ -155,13 +159,22 @@ interface Nve1
   source 10.255.0.2
   vni 10000 head-end peer-list protocol bgp
 
-# --- BGP EVPN to NX-OS ---
+# --- BGP EVPN: local DC (10.255.0.10) and NX-OS (192.0.2.1) ---
 bgp 65002 instance evpn1
+  peer 10.255.0.10 as-number 65002
+  peer 10.255.0.10 connect-interface LoopBack2
   peer 192.0.2.1 as-number 65001
+  peer 192.0.2.1 ebgp-max-hop 255
   peer 192.0.2.1 connect-interface LoopBack1
   l2vpn-family evpn
     policy vpn-target
+    peer 10.255.0.10 enable
+    peer 10.255.0.10 import reoriginate
+    peer 10.255.0.10 advertise route-reoriginated evpn mac
     peer 192.0.2.1 enable
+    peer 192.0.2.1 split-group sg1
+    peer 192.0.2.1 import reoriginate
+    peer 192.0.2.1 advertise route-reoriginated evpn mac
 ```
 
 #### What must match
@@ -182,10 +195,12 @@ https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/vxl
 cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x/
 m_configuring_multisite_93x.html
 
-[2] "Example for Configuring Segment VXLAN to Implement Layer 2 Interworking
-(Local VNI Mode)," CloudEngine 16800 Series Typical Configuration Examples,
-Huawei. [Online]. Available:
-https://support.huawei.com/enterprise/en/doc/EDOC1000039339/6c964738/
-example-for-configuring-segment-vxlan-to-implement-layer-2-interworking-local-vni-mode
+[2] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    Configuration > Configuration Guide > VXLAN Configuration > VXLAN Configuration >
+    Configuring Segment VXLAN for Layer 2 Interworking > Configuring Segment VXLAN for Layer
+    2 Interworking (Local VNI Mode); ... > VXLAN Configuration Examples > Example for
+    Configuring Segment VXLAN to Implement Layer 2 Interworking (Mapping VNI Mode) (Leaf2
+    configuration file). Confirmed Dec. 6, 2026.
 
 ACI BGW-specific references: see [aci.md](../vendor-matrix/cisco/aci.md#references).

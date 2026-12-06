@@ -377,20 +377,20 @@ states:
     Read Nov. 23, 2026.
 
 [6] "NetEngine AR5700, AR6700, and AR8000 Product Documentation," Huawei, V600R026C00, Issue
-    01, Sep. 30, 2026 (HedEx library EDOC1100611044, login required). Verify in:
-    Configuration > CLI Configuration Guide > VPN Configuration > DSVPN Configuration:
-    Overview of DSVPN; Understanding DSVPN (Basic Concepts, DSVPN Fundamentals); Application
-    Scenarios (Hierarchical Hub Networking); Configuration Precautions for DSVPN; Default
-    Settings for DSVPN; Configuring mGRE; Configuring NHRP; Understanding DSVPN over IPsec;
-    Understanding DSVPN NAT Traversal; Understanding Dual-Hub DSVPN; Example for Configuring
-    DSVPN in Shortcut Mode (OSPF) and (BGP); VPN Configuration > IPsec Configuration >
-    Configuring IKE Negotiation; Example for Configuring DSVPN over IPsec Tunnels Between
-    the Hub and Spokes Across Different Networks; References > Command Reference > VPN >
-    DSVPN Configuration Commands: nhrp authentication, nhrp authentication standard, nhrp
-    entry, nhrp entry holdtime, nhrp entry multicast dynamic, nhrp network-id, nhrp
-    redirect, nhrp registration interval, nhrp registration no-unique, nhrp shortcut, nhrp
-    tunnel-if-state related; IPsec Configuration Commands: encapsulation-mode, exchange-mode
-    (IKEv1 feature package). Confirmed Nov. 23, 2026.
+    01, Sep. 30, 2026 (HedEx library EDOC1100611044). Verify in: Configuration > CLI
+    Configuration Guide > VPN Configuration > DSVPN Configuration: Overview of DSVPN;
+    Understanding DSVPN (Basic Concepts, DSVPN Fundamentals); Application Scenarios
+    (Hierarchical Hub Networking); Configuration Precautions for DSVPN; Default Settings for
+    DSVPN; Configuring mGRE; Configuring NHRP; Understanding DSVPN over IPsec; Understanding
+    DSVPN NAT Traversal; Understanding Dual-Hub DSVPN; Example for Configuring DSVPN in
+    Shortcut Mode (OSPF) and (BGP); VPN Configuration > IPsec Configuration > Configuring
+    IKE Negotiation; Example for Configuring DSVPN over IPsec Tunnels Between the Hub and
+    Spokes Across Different Networks; References > Command Reference > VPN > DSVPN
+    Configuration Commands: nhrp authentication, nhrp authentication standard, nhrp entry,
+    nhrp entry holdtime, nhrp entry multicast dynamic, nhrp network-id, nhrp redirect, nhrp
+    registration interval, nhrp registration no-unique, nhrp shortcut, nhrp tunnel-if-state
+    related; IPsec Configuration Commands: encapsulation-mode, exchange-mode (IKEv1 feature
+    package). Confirmed Nov. 23, 2026.
 
 [7] Wireshark source code, `epan/dissectors/packet-gre.h` (`GRE_NHRP 0x2001`) and
     `epan/dissectors/packet-nhrp.c` (operation type 8, extension type codes), master branch.

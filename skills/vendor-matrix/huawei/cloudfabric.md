@@ -200,46 +200,46 @@ stretches it at Layer 2 [1]:
 ## References
 
 [1] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612446 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612446`). Verify in: Digital Map > Digital Map Usage
-Guide > Overview. Confirmed Nov. 4, 2026. For inter-DC Layer 2: Solution Overview >
-Baseline Networking > Private Cloud Multi-DC Interconnection > Inter-DC Layer 2 Communication;
-Multi-Cloud Orchestration > Service Provisioning > Provisioning Multi-DC Interconnection on
-Private Clouds > Examples of Service Provisioning > Single PoD in the Private Cloud
-Multi-Site Scenario > East-West Inter-DC Layer 2 Communication; and Solution Overview > Encyclopedia > Private Cloud Interconnection > Transit
-VPC and Transit Router. Confirmed Nov. 12, 2026. For global transit VNIs: Multi-Cloud
-Orchestration > Multi-Cloud Access > Private Cloud Access > Configuring Global Transit
-VNIs. Confirmed Nov. 12, 2026. For Runbook under Digital Map: Digital Map > Job View >
-iMaster NCE-Fabric MDC Runbook. Confirmed Nov. 17, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    Verify in: Digital Map > Digital Map Usage Guide > Overview. Confirmed Nov. 4, 2026. For
+    inter-DC Layer 2: Solution Overview > Baseline Networking > Private Cloud Multi-DC
+    Interconnection > Inter-DC Layer 2 Communication; Multi-Cloud Orchestration > Service
+    Provisioning > Provisioning Multi-DC Interconnection on Private Clouds > Examples of
+    Service Provisioning > Single PoD in the Private Cloud Multi-Site Scenario > East-West
+    Inter-DC Layer 2 Communication; and Solution Overview > Encyclopedia > Private Cloud
+    Interconnection > Transit VPC and Transit Router. Confirmed Nov. 12, 2026. For global
+    transit VNIs: Multi-Cloud Orchestration > Multi-Cloud Access > Private Cloud Access >
+    Configuring Global Transit VNIs. Confirmed Nov. 12, 2026. For Runbook under Digital Map:
+    Digital Map > Job View > iMaster NCE-Fabric MDC Runbook. Confirmed Nov. 17, 2026.
 
 [2] "Stellar AI Fabric Data Center Network Solution Product Documentation," Huawei,
-V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612448 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612448`). Read for the solution documentation set: it
-has no Digital Map section, so Digital Map is an MDC-scenario feature [1]; and for the DCI-leaf
-role — "DCI Scenario Overview" and "Configuring Underlay Network Connectivity Between DCI Leaf
-Nodes" (DCI Scenario (Multi-Site and Non-MDC Scenario), DCI leaf naming, BGP EVPN stitching,
-EBGP/IBGP split, active-active placement, separate deployment), and "Multi-fabric Network
-Management". Confirmed Nov. 4, 2026; DCI topics rechecked Nov. 7, 2026. For Segment VXLAN
-DCI versus the multi-PoD unified VXLAN domain: Deployment Guide > Underlay Basic Network
-Pre-configuration > Manually Deploying the Underlay Network > Multi-DC Interconnection
-Pre-configuration > Multi-DC Overview, and DCI Scenario Overview. Confirmed Nov. 12, 2026.
-For logical VAS: Deployment Guide > Service Deployment >
-Deployment Guide Reference > iMaster NCE-Fabric Deployment Guide Reference > Service
-Provisioning Reference > Network Virtualization > Creating Logical Networks > Creating a
-Logical VAS. For logical-router static routes and BGP peers: Deployment Guide > Service
-Deployment > Datacenter Virtualization Solution > Service Provisioning Guide >
-Non-Multi-Tenant Network > VPC > Creating Logical Networks > Creating a Logical Router
-(Route List and BGP Peer tabs, RT Prefix), Creating a Logical Switch (RT Prefix, Host info
-collect), and Creating an Interconnection Interface; and … > Service
-Provisioning Reference > Network Virtualization > Configuring Public Policies > Configuring a
-Routing Policy. For resource pools: … > Interconnection and Commissioning Reference > Resource
-Pool Management > Configuring Interconnection Resources and Configuring Global Resources;
-and Manually Deploying the Underlay Network > … > Three-Layer Networking with Service Leaf
-Nodes and Border Leaf Nodes Combined > Network Planning > Network Parameter Planning.
-Confirmed Nov. 12, 2026.
+    V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612448). Read for
+    the solution documentation set: it has no Digital Map section, so Digital Map is an
+    MDC-scenario feature [1]; and for the DCI-leaf role — "DCI Scenario Overview" and
+    "Configuring Underlay Network Connectivity Between DCI Leaf Nodes" (DCI Scenario
+    (Multi-Site and Non-MDC Scenario), DCI leaf naming, BGP EVPN stitching, EBGP/IBGP split,
+    active-active placement, separate deployment), and "Multi-fabric Network Management".
+    Confirmed Nov. 4, 2026; DCI topics rechecked Nov. 7, 2026. For Segment VXLAN DCI versus
+    the multi-PoD unified VXLAN domain: Deployment Guide > Underlay Basic Network
+    Pre-configuration > Manually Deploying the Underlay Network > Multi-DC Interconnection
+    Pre-configuration > Multi-DC Overview, and DCI Scenario Overview. Confirmed Nov. 12, 2026.
+    For logical VAS: Deployment Guide > Service Deployment > Deployment Guide
+    Reference > iMaster NCE-Fabric Deployment Guide Reference > Service Provisioning
+    Reference > Network Virtualization > Creating Logical Networks > Creating a Logical VAS.
+    For logical-router static routes and BGP peers: Deployment Guide > Service Deployment >
+    Datacenter Virtualization Solution > Service Provisioning Guide > Non-Multi-Tenant
+    Network > VPC > Creating Logical Networks > Creating a Logical Router (Route List and
+    BGP Peer tabs, RT Prefix), Creating a Logical Switch (RT Prefix, Host info collect), and
+    Creating an Interconnection Interface; and … > Service Provisioning Reference > Network
+    Virtualization > Configuring Public Policies > Configuring a Routing Policy. For
+    resource pools: … > Interconnection and Commissioning Reference > Resource Pool
+    Management > Configuring Interconnection Resources and Configuring Global Resources; and
+    Manually Deploying the Underlay Network > … > Three-Layer Networking with Service Leaf
+    Nodes and Border Leaf Nodes Combined > Network Planning > Network Parameter Planning.
+    Confirmed Nov. 12, 2026.
 
-[3] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Issue 01, Sep. 30,
-    2026 (HedEx library EDOC1100609197, login required). Verify in: Getting Started >
-    Functions > AI Digital Map > AI Network Turbo; Digital Map Usage Guide > Fundamentals >
-    Digital Map Capabilities; Getting Started > Key Specifications > AI Digital MAP
-    Restrictions and Limitations (Table 1). Confirmed Nov. 27, 2026.
+[3] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Issue 01, Sep. 30, 2026
+    (HedEx library EDOC1100609197). Verify in: Getting Started > Functions > AI Digital Map >
+    AI Network Turbo; Digital Map Usage Guide > Fundamentals > Digital Map Capabilities;
+    Getting Started > Key Specifications > AI Digital MAP Restrictions and Limitations
+    (Table 1). Confirmed Nov. 27, 2026.

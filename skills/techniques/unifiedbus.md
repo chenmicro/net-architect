@@ -214,19 +214,16 @@ Further rules [1]:
     specifications themselves are behind a license agreement on that site. Confirmed
     Nov. 27, 2026.
 
-[3] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide,
-    Atlas 850 & 850E), Huawei, EDOC1100624718, Issue 01, Nov. 11, 2026 (Chinese only;
-    support.huawei.com, login required). Verify in: 4 网络平面介绍 > 4.2 参数面网络 >
-    4.2.1 组网拓扑 > 4.2.1.2 组网介绍（UBoE） (图 4-19 UBoE 报文, 图 4-20); 4.2.2
-    配置计算节点 > 4.2.2.2 配置示例（UBoE） (步骤3 配置QoS). Confirmed Nov. 27, 2026 against
-    the PDF.
+[3] "Ascend Inference Solution 26.2.0 组网指南（Atlas 850&850E产品）" (Networking Guide, Atlas 850 &
+    850E), Huawei, Issue 01, Nov. 11, 2026 (PDF file EDOC1100624718, Chinese only). Verify in: 4
+    网络平面介绍 > 4.2 参数面网络 > 4.2.1 组网拓扑 > 4.2.1.2 组网介绍（UBoE） (图 4-19 UBoE 报文, 图 4-20); 4.2.2
+    配置计算节点 > 4.2.2.2 配置示例（UBoE） (步骤3 配置QoS). Confirmed Nov. 27, 2026 against the PDF.
 
 [4] "CloudEngine XH9000 and XH8000 Series Switches Product Documentation," Huawei,
-    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772, login
-    required). Verify in: Configuration > Configuration Guide > Intelligent Lossless
-    Network Configuration > NPLB-ER Configuration > Understanding NPLB-ER; ... >
-    Configuration Precautions for NPLB-ER; Configuration > Configuration Guide > System
-    Monitoring Configuration > Service Telemetry Configuration > Configuring Throughput
-    Visualization for UBoE Packets; References > Command Reference > Command Reference >
-    Intelligent Lossless Network > NPLB-ER Configuration Commands > uboe, uboe enable.
-    Confirmed Nov. 27, 2026.
+    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772). Verify
+    in: Configuration > Configuration Guide > Intelligent Lossless Network Configuration >
+    NPLB-ER Configuration > Understanding NPLB-ER; ... > Configuration Precautions for
+    NPLB-ER; Configuration > Configuration Guide > System Monitoring Configuration > Service
+    Telemetry Configuration > Configuring Throughput Visualization for UBoE Packets;
+    References > Command Reference > Command Reference > Intelligent Lossless Network >
+    NPLB-ER Configuration Commands > uboe, uboe enable. Confirmed Nov. 27, 2026.

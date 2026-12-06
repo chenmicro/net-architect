@@ -658,54 +658,51 @@ V300R025C00. The AR6700V-L Azure guide is the same device release. The other Hua
 are supplementary R026C00 product documentation, cited where the solution guide is silent and
 compatible with this design; if one reports changed behaviour, the row that depends on it is
 re-read, and the baseline does not move. The Microsoft references cover the Azure platform.
-Huawei documentation is identified by its EDOC ID rather than a URL, per
-[huawei.md](../vendor-matrix/huawei/huawei.md#sources-and-references).
 
-[1] Huawei Technologies Co., Ltd., *Secure SD-WAN Portfolio Solution V100R025C00 Deployment
-    and Maintenance Guide*, V100R025C00. **EDOC1100523201**. Read on 2026-11-10. Sections
-    used: Secure SD-WAN Portfolio Solution Overview; Advanced Security Cloud Access Scenario
-    (Version Mapping; Solution Overview; Data Plan; Deployment Restrictions and Precautions;
-    Deployment Process; Installing Network Devices; iMaster NCE-Campus Pre-configurations —
-    three-level administrator split and GRE tunnel mode; Deployment Plan; Selecting a Scenario
-    View; Configuring Global Parameters; Creating a Site; Adding a Device; Configuring a WAN
-    Link; Configuring NTP; Sending Deployment Information to Onsite Deployment Personnel;
-    Onsite Deployment; Checking the Online Status of Devices After Onsite Deployment;
-    AR6700V-L Deployment; Configuring WAN Routes; Configuring Association with RR Sites;
-    Configuring a VN; Configuring a Topology; Configuring LAN Interfaces; Configuring VPC Routes
-    for Cloud Sites; Site-to-Internet Overview — access-mode restrictions; Local, Centralized
-    and Hybrid Internet Access; Application Identification; Configuring SAC; Creating an
+[1] "Secure SD-WAN Portfolio Solution V100R025C00 Deployment and Maintenance Guide," Huawei,
+    V100R025C00 (CHM file EDOC1100523201). Verify in: Secure SD-WAN Portfolio Solution
+    Overview; Advanced Security Cloud Access Scenario (Version Mapping; Solution Overview;
+    Data Plan; Deployment Restrictions and Precautions; Deployment Process; Installing
+    Network Devices; iMaster NCE-Campus Pre-configurations — three-level administrator split
+    and GRE tunnel mode; Deployment Plan; Selecting a Scenario View; Configuring Global
+    Parameters; Creating a Site; Adding a Device; Configuring a WAN Link; Configuring NTP;
+    Sending Deployment Information to Onsite Deployment Personnel; Onsite Deployment;
+    Checking the Online Status of Devices After Onsite Deployment; AR6700V-L Deployment;
+    Configuring WAN Routes; Configuring Association with RR Sites; Configuring a VN;
+    Configuring a Topology; Configuring LAN Interfaces; Configuring VPC Routes for Cloud
+    Sites; Site-to-Internet Overview — access-mode restrictions; Local, Centralized and
+    Hybrid Internet Access; Application Identification; Configuring SAC; Creating an
     Application Group; Intelligent Traffic Steering; QoS; WAN Optimization; Network Security
     Deployment — device signature database, ACL-based traffic filtering, security policy,
-    SSL-encrypted traffic detection).
+    SSL-encrypted traffic detection). Confirmed Nov. 10, 2026.
 
-[2] Huawei Technologies Co., Ltd., *NetEngine AR6700V-L V600R025C00 Deployment Guide
-    (Azure)*, V600R025C00. **EDOC1100591294**. Issue number and date: not yet recorded
-    (the CHM copy carries neither). Sections used: Before You Start (Product Models
-    and Specifications; Deployment Mode; Networking Types; Supported Regions (how to check: Info-Finder → AR6700V-L specifications →
-    Software Specifications > Resource Pool Management > Virtualization deployment environment >
-    Public cloud environment); Supported Flavors; Determining the
-    Product Model); Introduction to the Deployment Tool (Requirements on the Operating Environment;
-    Default Deployment Information); Single-Site Single-Gateway Networking (Deployment
-    Constraints; Site and Device Parameter Planning; ZTP Parameter Planning; Preparing for
-    Deployment; Creating Security Groups (WAN inbound ports for SD-WAN); Creating an Application; Creating an Image; Deploying an AR6700V-L Using the
-    Deployment Tool; Configuring iMaster NCE-Campus; Configuring Virtual Network Routes);
-    Error Codes; Configuring DTLS (the configuration topic the Creating Security Groups step
-    links to — RR as DTLS server, CPEs as clients);
-    Appendixes (Binding a Public IP Address; Binding an ExpressRoute Connection; Parameters
-    in the azure.json File).
+[2] "NetEngine AR6700V-L V600R025C00 Deployment Guide (Azure)," Huawei, V600R025C00
+    (CHM file EDOC1100591294). Verify in: Before You Start (Product Models and Specifications; Deployment
+    Mode; Networking Types; Supported Regions (how to check: Info-Finder → AR6700V-L
+    specifications → Software Specifications > Resource Pool Management > Virtualization
+    deployment environment > Public cloud environment); Supported Flavors; Determining the
+    Product Model); Introduction to the Deployment Tool (Requirements on the Operating
+    Environment; Default Deployment Information); Single-Site Single-Gateway Networking
+    (Deployment Constraints; Site and Device Parameter Planning; ZTP Parameter Planning;
+    Preparing for Deployment; Creating Security Groups (WAN inbound ports for SD-WAN);
+    Creating an Application; Creating an Image; Deploying an AR6700V-L Using the Deployment
+    Tool; Configuring iMaster NCE-Campus; Configuring Virtual Network Routes); Error Codes;
+    Configuring DTLS (the configuration topic the Creating Security Groups step links to —
+    RR as DTLS server, CPEs as clients); Appendixes (Binding a Public IP Address; Binding an
+    ExpressRoute Connection; Parameters in the azure.json File).
 
-[3] Huawei Technologies Co., Ltd., *SD-WAN Solution & iMaster NCE-Campus Product
-    Documentation*, V100R026C00, library version 01, 2026-09-30. **EDOC1100613380**. Read on
-    2026-11-10. Sections used: Version Requirements → Mapping AR Models; SD-WAN Networking →
-    Hub-Spoke Networking, Multi-Hub Networking; Deployment → iMaster NCE-Campus
-    Pre-configurations → Configuring a Tunnel Mode; Network Interconnection → Inter-Site
-    Interconnection → Device and Feature Requirements; Understanding the Solution → Knowledge
-    and Concepts → SD-WAN Solution and Architecture → Overlay Route (devices send overlay LAN
-    routes to the RR, which reflects them); Network Interconnection → Inter-Site
-    Interconnection → Overlay Configuration → Configuring Overlay LAN-Side Routes (not
-    configurable for an AR6700V-L deployed as a cloud site) → Configuring Overlay LAN-Side
-    Routes (Static Routes); Cloud Site Deployment → Introduction to Cloud Site Deployment
-    (Huawei Cloud or AWS only). These sections read on 2026-11-11.
+[3] "SD-WAN Solution & iMaster NCE-Campus Product Documentation," Huawei, V100R026C00,
+    Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100613380). Verify in: Version
+    Requirements → Mapping AR Models; SD-WAN Networking → Hub-Spoke Networking, Multi-Hub
+    Networking; Deployment → iMaster NCE-Campus Pre-configurations → Configuring a Tunnel
+    Mode; Network Interconnection → Inter-Site Interconnection → Device and Feature
+    Requirements; Understanding the Solution → Knowledge and Concepts → SD-WAN Solution and
+    Architecture → Overlay Route (devices send overlay LAN routes to the RR, which reflects
+    them); Network Interconnection → Inter-Site Interconnection → Overlay Configuration →
+    Configuring Overlay LAN-Side Routes (not configurable for an AR6700V-L deployed as a
+    cloud site) → Configuring Overlay LAN-Side Routes (Static Routes); Cloud Site Deployment
+    → Introduction to Cloud Site Deployment (Huawei Cloud or AWS only). These sections
+    confirmed Nov. 11, 2026. Confirmed Nov. 10, 2026.
 
 [4] Microsoft, *Source Network Address Translation (SNAT) for outbound connections — Azure Load
     Balancer*, Microsoft Learn,
@@ -713,19 +710,19 @@ Huawei documentation is identified by its EDOC ID rather than a URL, per
     (page updated 2026-08-21, read 2026-11-10). Used for: a public IP on a VM's NIC is a
     stateless 1:1 NAT that carries TCP, UDP, ICMP and ESP.
 
-[5] Huawei Technologies Co., Ltd., *HiSecEngine USG6000F, USG6000G Product Documentation*,
-    V600R026C00, library version 01, 2026-09-30. **EDOC1100605493**. Read on 2026-11-10.
-    Sections used: VPN Configuration → SD-WAN EVPN Configuration → Understanding SD-WAN EVPN →
-    SD-WAN EVPN Fundamentals (transport network, routing domain); Configuration Precautions
-    for SD-WAN EVPN (Hardware Requirements); STUN Configuration → Application Scenarios for
-    STUN (STUN in SD-WAN EVPN: STUN server on the RR, STUN clients on the CPEs), Understanding
-    STUN → STUN Implementation (NAT detection, pre- and post-NAT IP and port, hole punching),
-    Default Settings for STUN (server disabled by default; port 3478); Configuring SD-WAN EVPN
-    → (Optional) Configuring IPsec;
-    Understanding SD-WAN EVPN → SD-WAN EVPN Data Forwarding (GRE encapsulation); Command
-    Reference → `display bgp sd-wan routing-table peer` (TNP port fields and output example),
-    `display ipsec p2mp-sa` (output example: `TransformMode: ESP`, `Encap mode: TRANSPORT`),
-    `nat detect enable` (disabled by default), `source-port (STUN client view)`.
+[5] "HiSecEngine USG6000F, USG6000G Product Documentation," Huawei, V600R026C00, Library
+    Version 01, Sep. 30, 2026 (HedEx library EDOC1100605493). Verify in: VPN Configuration →
+    SD-WAN EVPN Configuration → Understanding SD-WAN EVPN → SD-WAN EVPN Fundamentals
+    (transport network, routing domain); Configuration Precautions for SD-WAN EVPN (Hardware
+    Requirements); STUN Configuration → Application Scenarios for STUN (STUN in SD-WAN EVPN:
+    STUN server on the RR, STUN clients on the CPEs), Understanding STUN → STUN
+    Implementation (NAT detection, pre- and post-NAT IP and port, hole punching), Default
+    Settings for STUN (server disabled by default; port 3478); Configuring SD-WAN EVPN →
+    (Optional) Configuring IPsec; Understanding SD-WAN EVPN → SD-WAN EVPN Data Forwarding
+    (GRE encapsulation); Command Reference → `display bgp sd-wan routing-table peer` (TNP
+    port fields and output example), `display ipsec p2mp-sa` (output example:
+    `TransformMode: ESP`, `Encap mode: TRANSPORT`), `nat detect enable` (disabled by
+    default), `source-port (STUN client view)`. Confirmed Nov. 10, 2026.
 
 [6] Microsoft, *Fsv2-series sizes — Azure Virtual Machines*, Microsoft Learn,
     `learn.microsoft.com/en-us/azure/virtual-machines/sizes/compute-optimized/fsv2-series`
@@ -745,19 +742,20 @@ Huawei documentation is identified by its EDOC ID rather than a URL, per
     (page updated 2026-09-29, read 2026-11-11). Used for: Networking limits (Azure Resource
     Manager), user-defined routes per route table = 1,000.
 
-[9] Huawei Technologies Co., Ltd., *NetEngine AR6700V-L V600R026C00 Communication Matrix*
-    (.xlsx), V600R026C00, issue 01, 2026-09-30. **EDOC1100609800**. Read on 2026-11-11. Sheets used: About This Document (column definitions: protocols are
-    transport-layer only); Body, the rows whose Special Scenario is `SD-WAN` (STUN detection
-    and response, 3478; STUN hole punching, 4500–65535, default 4500; DTLS to the RR or
-    edge-RR, server port 10000–65535, configurable).
+[9] "AR6700V-L V600R026C00 Communication Matrix," Huawei, V600R026C00, Issue 01, Sep. 30,
+    2026 (XLSX file EDOC1100609800). Verify in: About This Document (column definitions:
+    protocols are transport-layer only); Body, the rows whose Special Scenario is `SD-WAN`
+    (STUN detection and response, 3478; STUN hole punching, 4500–65535, default 4500; DTLS
+    to the RR or edge-RR, server port 10000–65535, configurable). Confirmed Dec. 6, 2026.
 
-[10] Huawei Technologies Co., Ltd., *NetEngine AR6700V-L Product Documentation*, V600R026C00,
-    library version 01, 2026-09-30. **EDOC1100609744**. Read on 2026-11-10. Sections used: Configuration → CLI Configuration
-    Guide → VPN Configuration → IPsec Configuration → Configuring an IPsec Proposal →
-    Understanding IPsec Security Protocols (Table 3, comparisons between AH and ESP: ESP
-    protocol number 50; NAT traversal supported); Understanding IPsec Encapsulation Modes
-    (transport mode inserts the ESP header after the original IP header, no new IP header);
-    Installation and Deployment → Deployment Guide → AR6700V-L Deployment (Huawei Cloud) →
-    AR6700V-L Deployment (Manual Deployment Through Manual Configuration) → AR6700V-L
-    Deployment (Single-Site Single-Gateway Networking) → Creating Security Groups (WAN inbound
-    ports for SD-WAN: UDP 123, 3478, 4500, 55100; TCP 22; ICMP), read on 2026-11-11.
+[10] "NetEngine AR6700V-L Product Documentation," Huawei, V600R026C00, Library Version 01,
+    Sep. 30, 2026 (HedEx library EDOC1100609744). Verify in: Configuration → CLI
+    Configuration Guide → VPN Configuration → IPsec Configuration → Configuring an IPsec
+    Proposal → Understanding IPsec Security Protocols (Table 3, comparisons between AH and
+    ESP: ESP protocol number 50; NAT traversal supported); Understanding IPsec Encapsulation
+    Modes (transport mode inserts the ESP header after the original IP header, no new IP
+    header); Installation and Deployment → Deployment Guide → AR6700V-L Deployment (Huawei
+    Cloud) → AR6700V-L Deployment (Manual Deployment Through Manual Configuration) →
+    AR6700V-L Deployment (Single-Site Single-Gateway Networking) → Creating Security Groups
+    (WAN inbound ports for SD-WAN: UDP 123, 3478, 4500, 55100; TCP 22; ICMP), confirmed Nov.
+    11, 2026. Confirmed Nov. 10, 2026.

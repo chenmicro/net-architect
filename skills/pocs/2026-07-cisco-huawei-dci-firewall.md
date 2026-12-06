@@ -1317,46 +1317,46 @@ route among them.
 ## References
 
 [1] "Stellar AI Fabric Data Center Network Solution Product Documentation," Huawei,
-V100R026C00, Library Version 01, 2026-09-30 (HedEx library EDOC1100612448, login required).
-Verify in: Deployment Guide > Underlay Basic Network Pre-configuration > Manually Deploying
-the Underlay Network > Multi-DC Interconnection Pre-configuration > Multi-DC Overview, and >
-Pre-configuration in the DCI Scenario (Multi-Site and Non-MDC Scenario) > DCI Scenario
-Overview, Configuring Layer 2 DCI, and Pre-configuration for DCI Route Optimization; and >
-Basic Network Pre-configuration of the Distributed Network Overlay in a Single DC >
-Three-Layer Networking with Service Leaf Nodes and Border Leaf Nodes Combined (Network
-Planning > Network Parameter Planning for interconnection VLANs 3000-3499; Underlay Network
-Deployment > Configuring Spine Nodes for the IRB reflection to the border leaves).
-Deployment Guide > Service Deployment > Datacenter Virtualization Solution > Service
-Provisioning Guide > Non-Multi-Tenant Network > VPC > Creating Logical Networks > Creating a
-Logical Router (Route List and BGP Peer tabs), Creating a Logical Switch (Host info
-collect), and Creating a Logical VAS. Deployment Guide > Service Deployment > Deployment
-Guide Reference > iMaster NCE-Fabric Deployment Guide Reference > Interconnection and
-Commissioning Reference > Resource Pool Management > Configuring Global Resources (VNI pool
-5000-15000). Confirmed Nov. 12, 2026.
+    V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612448). Verify
+    in: Deployment Guide > Underlay Basic Network Pre-configuration > Manually Deploying the
+    Underlay Network > Multi-DC Interconnection Pre-configuration > Multi-DC Overview, and >
+    Pre-configuration in the DCI Scenario (Multi-Site and Non-MDC Scenario) > DCI Scenario
+    Overview, Configuring Layer 2 DCI, and Pre-configuration for DCI Route Optimization; and >
+    Basic Network Pre-configuration of the Distributed Network Overlay in a Single DC >
+    Three-Layer Networking with Service Leaf Nodes and Border Leaf Nodes Combined (Network
+    Planning > Network Parameter Planning for interconnection VLANs 3000-3499; Underlay
+    Network Deployment > Configuring Spine Nodes for the IRB reflection to the border
+    leaves). Deployment Guide > Service Deployment > Datacenter Virtualization Solution >
+    Service Provisioning Guide > Non-Multi-Tenant Network > VPC > Creating Logical Networks >
+    Creating a Logical Router (Route List and BGP Peer tabs), Creating a Logical Switch
+    (Host info collect), and Creating a Logical VAS. Deployment Guide > Service Deployment >
+    Deployment Guide Reference > iMaster NCE-Fabric Deployment Guide Reference >
+    Interconnection and Commissioning Reference > Resource Pool Management > Configuring
+    Global Resources (VNI pool 5000-15000). Confirmed Nov. 12, 2026.
 
 [2] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30 (HedEx library EDOC1100612446, login
-required). Verify in: Multi-Cloud Orchestration > Service Provisioning > Provisioning Multi-DC
-Interconnection on Private Clouds > Examples of Service Provisioning > Single PoD in the Private
-Cloud Multi-Site Scenario > East-West Inter-DC Layer 2 Communication; and Multi-Cloud
-Orchestration > Multi-Cloud Access > Private Cloud Access > Configuring Global Transit VNIs.
-Confirmed Nov. 12, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    Verify in: Multi-Cloud Orchestration > Service Provisioning > Provisioning Multi-DC
+    Interconnection on Private Clouds > Examples of Service Provisioning > Single PoD in the
+    Private Cloud Multi-Site Scenario > East-West Inter-DC Layer 2 Communication; and
+    Multi-Cloud Orchestration > Multi-Cloud Access > Private Cloud Access > Configuring
+    Global Transit VNIs. Confirmed Nov. 12, 2026.
 
 [3] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
-V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778, login required). Verify
-in: Configuration > Configuration Guide > High Availability Configuration > M-LAG
-Configuration > Configuring a Dynamic Routing Protocol for Communication with an M-LAG >
-Configuring BGP or BGP4+ over M-LAG (confirmed Oct. 31, 2026); References > Command
-Reference > High Availability > M-LAG Configuration Commands > m-lag ip address (VBDIF and
-VLANIF views; confirmed Nov. 12, 2026). References > Command
-Reference > VXLAN > VXLAN Configuration Commands > vpn-target evpn (VPN instance IPv4
-address family view), import route-policy evpn, peer route-policy export and peer
-advertise-community (BGP-EVPN address family view); > IP Routing > Routing Policy
-Configuration Commands > if-match extcommunity-filter; > IP Routing > BGP Configuration
-Commands > routing-table rib-only (BGP-VPN instance IPv4 address family view) and peer
-advertise-community (IPv4). Confirmed Nov. 12, 2026. For OR matching and index ranges: >
-IP Routing > Routing Policy Configuration Commands > ip extcommunity-filter basic and ip
-ip-prefix. Confirmed Nov. 18, 2026.
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
+    Configuration > Configuration Guide > High Availability Configuration > M-LAG
+    Configuration > Configuring a Dynamic Routing Protocol for Communication with an M-LAG >
+    Configuring BGP or BGP4+ over M-LAG (confirmed Oct. 31, 2026); References > Command
+    Reference > High Availability > M-LAG Configuration Commands > m-lag ip address (VBDIF
+    and VLANIF views; confirmed Nov. 12, 2026). References > Command Reference > VXLAN >
+    VXLAN Configuration Commands > vpn-target evpn (VPN instance IPv4 address family view),
+    import route-policy evpn, peer route-policy export and peer advertise-community
+    (BGP-EVPN address family view); > IP Routing > Routing Policy Configuration Commands >
+    if-match extcommunity-filter; > IP Routing > BGP Configuration Commands > routing-table
+    rib-only (BGP-VPN instance IPv4 address family view) and peer advertise-community
+    (IPv4). Confirmed Nov. 12, 2026. For OR matching and index ranges: > IP Routing >
+    Routing Policy Configuration Commands > ip extcommunity-filter basic and ip ip-prefix.
+    Confirmed Nov. 18, 2026.
 
 [4] "Cisco Secure Firewall Management Center Device Configuration Guide, 10.x," Cisco.
 Verify in: Routing > Static and Default Routes (Add a static route; Routing tables > How

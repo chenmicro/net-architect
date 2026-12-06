@@ -107,10 +107,10 @@ around endpoint-driven spraying [3]:
 
 ## References
 
-[1] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Issue 01, Sep. 30,
-    2026 (HedEx library EDOC1100609197, login required). Verify in: Getting Started >
-    Functions > AI Digital Map > AI Network Turbo; Digital Map Usage Guide > Fundamentals >
-    Digital Map Capabilities. Confirmed Nov. 27, 2026.
+[1] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Issue 01, Sep. 30, 2026
+    (HedEx library EDOC1100609197). Verify in: Getting Started > Functions > AI Digital Map >
+    AI Network Turbo; Digital Map Usage Guide > Fundamentals > Digital Map Capabilities.
+    Confirmed Nov. 27, 2026.
 
 [2] "Configure Dynamic Load Balancing," Cisco Nexus 9000 Series NX-OS Unicast Routing
     Configuration Guide, Release 10.6(x). [Online]. Available:
@@ -132,8 +132,8 @@ around endpoint-driven spraying [3]:
     Confirmed Nov. 28, 2026.
 
 [4] "CloudEngine XH9000 and XH8000 Series Switches Product Documentation," Huawei,
-    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772, login
-    required). Verify in: Configuration > Configuration Guide > Intelligent Lossless
-    Network Configuration > Rail Group Configuration > Overview of Rail Group;
-    Configuration Precautions for Rail Group; ... > NPLB-ER Configuration >
-    Understanding NPLB-ER; Configuration Precautions for NPLB-ER. Confirmed Nov. 27, 2026.
+    V300R026C00, Library Version 02, Nov. 14, 2026 (HedEx library EDOC1100611772). Verify
+    in: Configuration > Configuration Guide > Intelligent Lossless Network Configuration >
+    Rail Group Configuration > Overview of Rail Group; Configuration Precautions for Rail
+    Group; ... > NPLB-ER Configuration > Understanding NPLB-ER; Configuration Precautions
+    for NPLB-ER. Confirmed Nov. 27, 2026.

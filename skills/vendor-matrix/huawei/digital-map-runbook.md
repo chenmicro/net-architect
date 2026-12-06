@@ -332,24 +332,23 @@ Process Packages, and Orchestrating a Workflow; Implementation > Blockly Functio
 Confirmed Nov. 18, 2026.
 
 [2] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612446 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612446`). Verify in: Digital Map > Job View >
-iMaster NCE-Fabric MDC Runbook, and its Preset Workflows > Preset ACI Coexistence Workflow Package
-and Usage Guide > Importing a Preset APIC Workflow. Confirmed Nov. 17, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    Verify in: Digital Map > Job View > iMaster NCE-Fabric MDC Runbook, and its Preset
+    Workflows > Preset ACI Coexistence Workflow Package and Usage Guide > Importing a Preset
+    APIC Workflow. Confirmed Nov. 17, 2026.
 
 [3] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Library Version 01,
-2026-09-30, HedEx library EDOC1100609197 (verify at support.huawei.com HedEx,
-`docid=EDOC1100609197`; the NCE-Fabric library, not the MDC one). Verify in: Maintenance
-and Troubleshooting > Emergency Maintenance > Emergency Plan > Runbook > Common Exceptions
-During Runbook Configuration Delivery > Lack of Runbook Licenses for Devices; and Restrictions
-and Precautions > Runbook Constraints and Precautions. Confirmed Nov. 18, 2026.
+    Sep. 30, 2026 (HedEx library EDOC1100609197; the NCE-Fabric library, not the MDC one).
+    Verify in: Maintenance and Troubleshooting > Emergency Maintenance > Emergency Plan >
+    Runbook > Common Exceptions During Runbook Configuration Delivery > Lack of Runbook
+    Licenses for Devices; and Restrictions and Precautions > Runbook Constraints and
+    Precautions. Confirmed Nov. 18, 2026.
 
 [4] "iMaster NCE-Fabric API Development Guide," Huawei, V100R026C00, Library Version 01,
-2026-09-30, HedEx library EDOC1100609192 (verify at support.huawei.com HedEx,
-`docid=EDOC1100609192`). Verify in: RESTful API Development Guide > Interface Reference >
-Runbook (Device Mapping Query Using Runbook, Runbook Incremental Configuration, Runbook
-Python Script API, Runbook Work Order Northbound Interface); … > Interface Reference > VPC >
-Logical Switch Management > Query Logical Switches and Query a Logical Switch by ID; … >
-VPC > Logical Topology Management > Query the Device Mapping Information of All Logical
-Switches; … > VPC > Logical Router Management > Add Static Route Information to a Logical
-Router. Confirmed Nov. 17, 2026.
+    Sep. 30, 2026 (HedEx library EDOC1100609192). Verify in: RESTful API Development Guide >
+    Interface Reference > Runbook (Device Mapping Query Using Runbook, Runbook Incremental
+    Configuration, Runbook Python Script API, Runbook Work Order Northbound Interface); … >
+    Interface Reference > VPC > Logical Switch Management > Query Logical Switches and Query
+    a Logical Switch by ID; … > VPC > Logical Topology Management > Query the Device Mapping
+    Information of All Logical Switches; … > VPC > Logical Router Management > Add Static
+    Route Information to a Logical Router. Confirmed Nov. 17, 2026.

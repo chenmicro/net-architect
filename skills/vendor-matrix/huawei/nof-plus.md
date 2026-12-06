@@ -788,13 +788,29 @@ silence is the finding.
 
 ## References
 
-[1] Huawei, *CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation*, V300R026C00, Issue 01, 2026-09-30, HedEx library EDOC1100611778. Sections:
-- Get to Know the Product > Hardware Description > Chassis (CE6885-SAN-56F, CE8855H-SAN-40F, CE8865-SAN-4C: ports and port rate notes) and Cards (CE88-SAN-D26F-H, CE88-SAN-D16CQ-H, CE88-SAN-D12F-H).
-- Configuration > Configuration Guide > Intelligent Lossless Network Configuration: iNOF Configuration (Overview of iNOF, Understanding iNOF, Configuration Precautions for iNOF, Configuring an iNOF Reflector > Configuring iNOF Authentication, Configuring an iNOF Reflector > Configuring the iNOF Reflector and Client, Configuring an iNOF Zone > Creating an iNOF Customized Zone, Configuring an iNOF Zone > (Optional) Configuring the Function of Automatically Adding Hosts to the iNOF Default Zone, Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation, Configuring an iNOF Zone > (Optional) Configuring the iNOF Zone Information Filtering Function, Configuring BFD for iNOF > Understanding BFD for iNOF, (Optional) Configuring RPFR, Verifying the Configuration); Antilocking PFC Configuration (Understanding, Configuration Precautions, Configuring Antilocking PFC, Configuration Examples); Buffer Optimization Configuration; rPFC Configuration; AI ECN Configuration > Configuration Precautions.
-- Configuration > Configuration Guide > High Availability Configuration > Data Plane Fault Awareness Configuration (Understanding > DPFR; Understanding > DPCF; Configuration Precautions).
-- Configuration > Configuration Guide > Security Configuration > MACsec Configuration > Configuration Precautions.
-- Configuration > Configuration Guide > System Monitoring Configuration: Service Telemetry Configuration > Configuration Precautions; Intelligent Traffic Analysis > IPAS.
-- References > Command Reference > Security > MACsec Configuration Commands > macsec cipher-suite.
+[1] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
+    V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in: Get to
+    Know the Product > Hardware Description > Chassis (CE6885-SAN-56F, CE8855H-SAN-40F,
+    CE8865-SAN-4C: ports and port rate notes) and Cards (CE88-SAN-D26F-H, CE88-SAN-D16CQ-H,
+    CE88-SAN-D12F-H); Configuration > Configuration Guide > Intelligent Lossless Network
+    Configuration: iNOF Configuration (Overview of iNOF, Understanding iNOF, Configuration
+    Precautions for iNOF, Configuring an iNOF Reflector > Configuring iNOF Authentication,
+    Configuring an iNOF Reflector > Configuring the iNOF Reflector and Client, Configuring
+    an iNOF Zone > Creating an iNOF Customized Zone, Configuring an iNOF Zone > (Optional)
+    Configuring the Function of Automatically Adding Hosts to the iNOF Default Zone,
+    Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation, Configuring an
+    iNOF Zone > (Optional) Configuring the iNOF Zone Information Filtering Function,
+    Configuring BFD for iNOF > Understanding BFD for iNOF, (Optional) Configuring RPFR,
+    Verifying the Configuration); Antilocking PFC Configuration (Understanding,
+    Configuration Precautions, Configuring Antilocking PFC, Configuration Examples); Buffer
+    Optimization Configuration; rPFC Configuration; AI ECN Configuration > Configuration
+    Precautions; Configuration > Configuration Guide > High Availability Configuration >
+    Data Plane Fault Awareness Configuration (Understanding > DPFR; Understanding > DPCF;
+    Configuration Precautions); Configuration > Configuration Guide > Security Configuration >
+    MACsec Configuration > Configuration Precautions; Configuration > Configuration Guide >
+    System Monitoring Configuration: Service Telemetry Configuration > Configuration
+    Precautions; Intelligent Traffic Analysis > IPAS; References > Command Reference >
+    Security > MACsec Configuration Commands > macsec cipher-suite.
 
 Last confirmed 2026-11-02.
 
@@ -802,32 +818,91 @@ Last confirmed 2026-11-02.
 
 [3] Huawei, *OceanStor NOF Enabler 1.2.0* software package (OceanStor_NOF_Enabler_1.2.0.zip), published on the Huawei enterprise support site under product OceanStor NOF Enabler (PID 251608654), software download. Inspected: install.sh; packages/OceanStor NOF Director/nvme-snsd-1.02.010-linux.{x86_64,aarch64}.rpm; packages/OceanStor NOF INI/nvme-ini-1.02.010-*.rpm (module metadata and depmod.d overrides). Last confirmed 2026-11-02.
 
-[4] Huawei, *Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent Lossless Scenario)*, V100R026C00, Library Version 01, 2026-10-30, HedEx library EDOC1100624728 (verify at support.huawei.com HedEx, `docid=EDOC1100624728`). Supersedes the V100R025C10 library *Xinghe Intelligent Fabric DCN Solution Product Documentation (Intelligent Lossless Scenario)*, EDOC1100559388. Sections:
-- About This Document (scope: distributed storage, centralized storage, AI training, AI inference, and HPC scenarios; Change History, issue 01 dated 2026-10-30); Introduction to the Intelligent and Lossless Network Solution > Application Scenario > Centralized Storage Scenario.
-- Deployment Guide for the Centralized Storage Scenario > Intra-DC Network Deployment Guide: Scenario Description (basic concepts, traffic model, failover paths and the default BFD for iNOF timers); Recommended Networking and Device Models (topology classes); Single-Layer, Two-Layer, and Three-Layer Networking for Centralized Storage, and Front- and Back-end Network Convergence at Three Sites for Centralized Storage (per-role must-deploy features, recommended and optional models, deployment mode, oversubscription, reflector placement, scenario restrictions and licences); Peripheral Product Description (storage arrays and CE version mapping, third-party arrays, servers, NICs, host OS, host software); Switch Configuration > Three-Layer and Two-Layer Networking of Centralized Storage (IPv4): Configuring Compute Leaf Nodes, Storage Leaf Nodes, and Spine Nodes per model, and Front- and Back-end Network Convergence at Three Sites (IPv4) > Configuring Spine Nodes (CE6885-SAN/CE8865-SAN/CE8855H-SAN) — iNOF reflector/client peering per plane, per-plane iNOF port, CE8855H-SAN pages.
-- Deployment Guide for the Centralized Storage Scenario > DCI Deployment Guide (Intra-city Long Distance Transmission): Scenario Description (link types, traffic models, HyperReplication/S limits); Recommended Networking and Device Models (baseline-per-architecture table) > Intra-city Long-Distance Deployment Solution (25GE Access): Networking Baseline 1 Combined Deployment of DCI Leaf Nodes and Service Leaf Nodes, Baseline 2 Independent Deployment of DCI Leaf Nodes, Baseline 3 Two-Layer DCI Networking, Baseline 4 Combined Deployment of Spine Nodes and DCI Leaf Nodes; and (100GE Access): Networking Baseline 1 Independent Deployment of DCI Leaf Nodes, Baseline 2 Two-Layer DCI Networking, Baseline 3 Combined Deployment of Spine Nodes and DCI Leaf Nodes — per-model distance × ports × rate budgets, port groups, oversubscription, reflector placement, function configurations. The baseline numbering is not the same in the two access-speed solutions.
-- Deployment Guide for the Centralized Storage Scenario > DCI Deployment Guide (Intra-city Long Distance Transmission) > Switch Configuration: (25GE Access) (IPv4) > Independent Deployment of DCI Nodes: Configuring DCI Leaf Nodes (CE6885-SAN or CE8865-SAN); (100GE Access) (IPv4) > Independent Deployment of DCI Nodes: Configuring DCI Leaf Nodes (CE8865-SAN/CE8855H-SAN), Configuring DCI Leaf Nodes (CE16800-X Equipped with J or J2 Series Cards); Two-Layer DCI Networking: Configuring DCI Leaf Nodes (CE8865-SAN); Combined Deployment of Spine Nodes and DCI Leaf Nodes: Configuring Spine Nodes (CE16800-X Switches Equipped with J/J2 Series Cards), Configuring Spine Nodes (CE8865-SAN) — headroom pool sizing, per-queue headroom, ECN/BDP thresholds, long-distance mode, MACsec-capable interfaces and the MACsec licence note.
-- Deployment Guide for the Centralized Storage Scenario > NoF+ Network O&M: (Optional) Configuring I/O Quality Visualization; Configuring IFIT Analysis.
+[4] "Stellar AI Fabric Data Center Network Solution Product Documentation (Intelligent
+    Lossless Scenario)," Huawei, V100R026C00, Library Version 01, Oct. 30, 2026 (HedEx
+    library EDOC1100624728). Supersedes the V100R025C10 library "Xinghe Intelligent Fabric
+    DCN Solution Product Documentation (Intelligent Lossless Scenario)", EDOC1100559388.
+    Verify in: About This Document (scope: distributed storage, centralized storage, AI
+    training, AI inference, and HPC scenarios; Change History, issue 01 dated Oct. 30,
+    2026); Introduction to the Intelligent and Lossless Network Solution > Application
+    Scenario > Centralized Storage Scenario; Deployment Guide for the Centralized Storage
+    Scenario > Intra-DC Network Deployment Guide: Scenario Description (basic concepts,
+    traffic model, failover paths and the default BFD for iNOF timers); Recommended
+    Networking and Device Models (topology classes); Single-Layer, Two-Layer, and
+    Three-Layer Networking for Centralized Storage, and Front- and Back-end Network
+    Convergence at Three Sites for Centralized Storage (per-role must-deploy features,
+    recommended and optional models, deployment mode, oversubscription, reflector placement,
+    scenario restrictions and licences); Peripheral Product Description (storage arrays and
+    CE version mapping, third-party arrays, servers, NICs, host OS, host software); Switch
+    Configuration > Three-Layer and Two-Layer Networking of Centralized Storage (IPv4):
+    Configuring Compute Leaf Nodes, Storage Leaf Nodes, and Spine Nodes per model, and
+    Front- and Back-end Network Convergence at Three Sites (IPv4) > Configuring Spine Nodes
+    (CE6885-SAN/CE8865-SAN/CE8855H-SAN) — iNOF reflector/client peering per plane, per-plane
+    iNOF port, CE8855H-SAN pages; Deployment Guide for the Centralized Storage Scenario >
+    DCI Deployment Guide (Intra-city Long Distance Transmission): Scenario Description (link
+    types, traffic models, HyperReplication/S limits); Recommended Networking and Device
+    Models (baseline-per-architecture table) > Intra-city Long-Distance Deployment Solution
+    (25GE Access): Networking Baseline 1 Combined Deployment of DCI Leaf Nodes and Service
+    Leaf Nodes, Baseline 2 Independent Deployment of DCI Leaf Nodes, Baseline 3 Two-Layer
+    DCI Networking, Baseline 4 Combined Deployment of Spine Nodes and DCI Leaf Nodes; and
+    (100GE Access): Networking Baseline 1 Independent Deployment of DCI Leaf Nodes, Baseline
+    2 Two-Layer DCI Networking, Baseline 3 Combined Deployment of Spine Nodes and DCI Leaf
+    Nodes — per-model distance × ports × rate budgets, port groups, oversubscription,
+    reflector placement, function configurations. The baseline numbering is not the same in
+    the two access-speed solutions; Deployment Guide for the Centralized Storage Scenario >
+    DCI Deployment Guide (Intra-city Long Distance Transmission) > Switch Configuration:
+    (25GE Access) (IPv4) > Independent Deployment of DCI Nodes: Configuring DCI Leaf Nodes
+    (CE6885-SAN or CE8865-SAN); (100GE Access) (IPv4) > Independent Deployment of DCI Nodes:
+    Configuring DCI Leaf Nodes (CE8865-SAN/CE8855H-SAN), Configuring DCI Leaf Nodes
+    (CE16800-X Equipped with J or J2 Series Cards); Two-Layer DCI Networking: Configuring
+    DCI Leaf Nodes (CE8865-SAN); Combined Deployment of Spine Nodes and DCI Leaf Nodes:
+    Configuring Spine Nodes (CE16800-X Switches Equipped with J/J2 Series Cards),
+    Configuring Spine Nodes (CE8865-SAN) — headroom pool sizing, per-queue headroom, ECN/BDP
+    thresholds, long-distance mode, MACsec-capable interfaces and the MACsec licence note;
+    Deployment Guide for the Centralized Storage Scenario > NoF+ Network O&M: (Optional)
+    Configuring I/O Quality Visualization; Configuring IFIT Analysis.
 
 Last confirmed 2026-11-13.
 
-[5] Huawei, *CloudEngine 16800 Series Switches Product Documentation*, V300R026C00, Issue 01, 2026-09-30, HedEx library EDOC1100611763 (verify at support.huawei.com HedEx, `docid=EDOC1100611763`). Sections:
-- Get to Know the Product > Hardware Description: Chassis (CE16800-X4, CE16800-X8, CE16800-X16); Cards (CE16800-X: CEX-L48YSAJ, CEX-L48YSJ, CEX-L36LQJ, CEX-L24CQJ, CEX-L36CQJ, CEX-L18DQJ, CEX-L72YS6CQJ2, CEX-L48CQJ2, CEX-L36DQ2CQJ2, CEX-L40DQJ2).
-- Configuration > Configuration Guide > Intelligent Lossless Network Configuration: iNOF Configuration (Configuration Precautions for iNOF, Configuring an iNOF Zone > Creating an iNOF Customized Zone, Configuring an iNOF Zone > (Optional) Configuring the iNOF Zone Information Filtering Function, Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation, (Optional) Configuring RPFR); Compute-Network Collaboration Configuration (Understanding Compute-Network Collaboration, Configuration Precautions for Compute-Network Collaboration); Antilocking PFC Configuration (Understanding Antilocking PFC, Configuration Precautions for Antilocking PFC); Buffer Optimization Configuration > Configuration Precautions for Buffer Optimization.
-- Configuration > Configuration Guide > System Monitoring Configuration > Service Telemetry Configuration > Configuration Precautions for Service Telemetry.
+[5] "CloudEngine 16800 Series Switches Product Documentation," Huawei, V300R026C00, Issue
+    01, Sep. 30, 2026 (HedEx library EDOC1100611763). Verify in: Get to Know the Product >
+    Hardware Description: Chassis (CE16800-X4, CE16800-X8, CE16800-X16); Cards (CE16800-X:
+    CEX-L48YSAJ, CEX-L48YSJ, CEX-L36LQJ, CEX-L24CQJ, CEX-L36CQJ, CEX-L18DQJ, CEX-L72YS6CQJ2,
+    CEX-L48CQJ2, CEX-L36DQ2CQJ2, CEX-L40DQJ2); Configuration > Configuration Guide >
+    Intelligent Lossless Network Configuration: iNOF Configuration (Configuration
+    Precautions for iNOF, Configuring an iNOF Zone > Creating an iNOF Customized Zone,
+    Configuring an iNOF Zone > (Optional) Configuring the iNOF Zone Information Filtering
+    Function, Configuring an iNOF Zone > (Optional) Configuring iNOF Zone Isolation,
+    (Optional) Configuring RPFR); Compute-Network Collaboration Configuration (Understanding
+    Compute-Network Collaboration, Configuration Precautions for Compute-Network
+    Collaboration); Antilocking PFC Configuration (Understanding Antilocking PFC,
+    Configuration Precautions for Antilocking PFC); Buffer Optimization Configuration >
+    Configuration Precautions for Buffer Optimization; Configuration > Configuration Guide >
+    System Monitoring Configuration > Service Telemetry Configuration > Configuration
+    Precautions for Service Telemetry.
 
 Last confirmed 2026-11-02.
 
-[6] Huawei, *iMaster NCE-FabricInsight Product Documentation*, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100609401 (verify at support.huawei.com HedEx, `docid=EDOC1100609401`). The V100R025C00 library was also read, for the What's New statement that dates the zone consistency comparison. Sections:
-- Product Description > Features > Application Assurance > NoF Network O&M: NoF Network O&M; NoF Network O&M > I/O Visualization; NoF Network O&M > Zone Consistency Comparison.
-- Product Description > Features > Network Resource > Telemetry: RoCE Gain Comparison; Performance KPI > Metric Details; Drop Records.
-- Operation Guide > Application Assurance > NoF Network O&M: NoF Network O&M Overview; Configuring I/O Measurement Tasks for NoF Services.
-- Document Package Information: About This Document (deployment solutions and the value-added packages each includes); What's New (V100R025C00 introduces the zone consistency comparison).
+[6] "iMaster NCE-FabricInsight Product Documentation," Huawei, V100R026C00, Library Version
+    01, Sep. 30, 2026 (HedEx library EDOC1100609401). The V100R025C00 library was also read,
+    for the What's New statement that dates the zone consistency comparison. Verify in:
+    Product Description > Features > Application Assurance > NoF Network O&M: NoF Network
+    O&M; NoF Network O&M > I/O Visualization; NoF Network O&M > Zone Consistency Comparison;
+    Product Description > Features > Network Resource > Telemetry: RoCE Gain Comparison;
+    Performance KPI > Metric Details; Drop Records; Operation Guide > Application Assurance >
+    NoF Network O&M: NoF Network O&M Overview; Configuring I/O Measurement Tasks for NoF
+    Services; Document Package Information: About This Document (deployment solutions and
+    the value-added packages each includes); What's New (V100R025C00 introduces the zone
+    consistency comparison).
 
 Last confirmed 2026-11-02.
 
-[7] Huawei, *iMaster NCE-Fabric Product Documentation*, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100609197 (verify at support.huawei.com HedEx, `docid=EDOC1100609197`; this is the NCE-Fabric library, not *iMaster NCE-Fabric MDC Product Documentation*). The same Configuring Zones page, with the same model list, is also in the V100R025C00 library. Sections:
-- Configuration Guide > Commissioning > Resource Pool Management > Configuring Zones (prerequisites and supported models).
+[7] "iMaster NCE-Fabric Product Documentation," Huawei, V100R026C00, Library Version 01,
+    Sep. 30, 2026 (HedEx library EDOC1100609197; this is the NCE-Fabric library, not
+    *iMaster NCE-Fabric MDC Product Documentation*). The same Configuring Zones page, with
+    the same model list, is also in the V100R025C00 library. Verify in: Configuration Guide >
+    Commissioning > Resource Pool Management > Configuring Zones (prerequisites and
+    supported models).
 
 Last confirmed 2026-11-02.
 

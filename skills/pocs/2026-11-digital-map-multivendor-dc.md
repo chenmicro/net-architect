@@ -365,16 +365,16 @@ policy and follows the post-NAT address.
 ## References
 
 [1] "Stellar AI Fabric Data Center Network Solution Product Documentation (MDC Scenario),"
-Huawei, V100R026C00, Library Version 01, 2026-09-30, HedEx library EDOC1100612446 (verify at
-support.huawei.com HedEx, `docid=EDOC1100612446`). The governing solution document, and the only
-source for the V100R026C00 facts here: it carries the MDC documentation set in full, with the
-same topics and text as the iMaster NCE-Fabric MDC product documentation. Read for: Device Data
-Collection > Creating a Collection Task (Table 1, secondary authentication table); Collecting
-Data > Synchronizing Data from Domain Controllers; Path Navigation (overview, Modeling a Region,
-Basic Navigation Mode > Constraints and Limitations); Topology Restoration > Configuring
-Restoration Algorithms; Managing Links > Managing Inter-Device Links; Security View >
-Network-Security Convergence > Limitations and Constraints (Table 2); Preparations > Collecting
-Third-Party Data (Table 1). Confirmed Nov. 4, 2026.
+    Huawei, V100R026C00, Library Version 01, Sep. 30, 2026 (HedEx library EDOC1100612446).
+    The governing solution document, and the only source for the V100R026C00 facts here: it
+    carries the MDC documentation set in full, with the same topics and text as the iMaster
+    NCE-Fabric MDC product documentation. Verify in: Device Data Collection > Creating a
+    Collection Task (Table 1, secondary authentication table); Collecting Data >
+    Synchronizing Data from Domain Controllers; Path Navigation (overview, Modeling a
+    Region, Basic Navigation Mode > Constraints and Limitations); Topology Restoration >
+    Configuring Restoration Algorithms; Managing Links > Managing Inter-Device Links;
+    Security View > Network-Security Convergence > Limitations and Constraints (Table 2);
+    Preparations > Collecting Third-Party Data (Table 1). Confirmed Nov. 4, 2026.
 
 [2] "Cisco Secure Firewall ASA Compatibility" and "Cisco Secure Firewall Threat Defense
 Compatibility Guide," Cisco. [Online]. Available:

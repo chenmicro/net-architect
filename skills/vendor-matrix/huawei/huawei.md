@@ -21,70 +21,92 @@ CloudEngine.
 
 ## Sources and references
 
-How this folder cites Huawei documents. The library-wide rules (numbered citations,
-verification paths, ordering by trust) are in
+How this folder, and every other file that cites Huawei, cites Huawei documents. The
+library-wide rules (numbered citations, verification paths, ordering by trust) are in
 [docs/authoring.md](../../../docs/authoring.md#source-annotations); this section adds what
 is specific to Huawei.
 
-support.huawei.com requires login, so a URL cannot verify a Huawei product
-documentation fact — the single exception to the URL requirement in
-[docs/authoring.md](../../../docs/authoring.md#source-annotations).
+Huawei's documentation sits on support.huawei.com behind a login, so a URL cannot verify
+it. A Huawei document is identified by its document ID instead: the one exception to the
+URL requirement in [docs/authoring.md](../../../docs/authoring.md#source-annotations).
+
+### Identifiers
+
+- **`EDOC…`**: after-sales documentation (support portal, product and solution
+  documentation). One EDOC ID names one deliverable, which can be a HedEx library, a PDF,
+  CHM, DOCX or XLSX file, or a package of such files.
+- **`itemId`**: pre-sales material (solution design guides, technical presentations), a
+  32-character hex string.
+- **Never invent an identifier.** If an ID, a library or an origin is missing, ask the
+  user for it rather than searching for one; do not fall back to a local mirror's folder
+  name or write "supplied by the user".
 
 ### Reference format
 
-**One identifier per audience tier:**
+Every entry records the title, the identifier and the kind of file it names, the version,
+issue and date the file states, the section path, and the date last confirmed:
 
-- **After-sales** (Support portal, HedEx product and solution documentation): an `EDOC...`
-  document ID.
-- **Pre-sales** (solution design guides, technical presentations): an `itemId`, a
-  32-character hex string.
+- **Only what the file states.** Not every file has a version or an issue (a CHM has
+  neither); leave such a field out, with no placeholder such as "no issue number".
+- **One paragraph per entry**, with no sub-list: join the parts with "; ".
+- **Dates**: document and confirmation dates as "Mon. D, YYYY"; access dates of public web
+  pages as YYYY-MM-DD.
+- **Section paths** follow "Verify in:" (public web pages: "Verification:"). Parts confirmed
+  on different dates each end with their own "Confirmed <date>.": "Confirmed Nov. 4, 2026.
+  For inter-DC Layer 2: … Confirmed Nov. 12, 2026."
+- **Notes on the document** ("supersedes …", "Chinese only") go inside the identifier's
+  parentheses, after the ID.
 
-**Every entry for documentation or pre-sales material** records the title, its `EDOC` or
-`itemId`, product or solution version, issue number, issue date, the table-of-contents
-path (or slide number) to the section, and the date last confirmed. A document or package
-outside a HedEx library additionally records where Huawei publishes it: its software
-release ID, or the package that contains it.
+The forms, by kind of source:
 
-- **Product documentation** (HedEx library): `"<Title>," Huawei, <version>, Issue <nn>,
-  <Mon. D, YYYY> (HedEx library <EDOC…>, login required). Verify in: <table-of-contents
-  path>.`
+- **HedEx library**: `"<Title>," Huawei, <version>, <Issue nn | Library Version nn>, <Mon.
+  D, YYYY> (HedEx library <EDOC…>[; <note>]). Verify in: <table-of-contents path>; <path>.
+  Confirmed <Mon. D, YYYY>.` Write "Issue" or "Library Version" as the library's cover
+  does.
+- **File with an EDOC ID**: `"<Title>," Huawei[, <version>][, Issue <nn>][, <Mon. D, YYYY>]
+  (<PDF | CHM | DOCX | XLSX> file <EDOC…>[, <note>]). Verify in: <section path>. Confirmed
+  <Mon. D, YYYY>.` Bracketed parts appear only when the file states them.
+- **File inside a package**: as above, naming the package: "(XLSX file in the V100R026C00
+  Digital Map Best Practices package, EDOC1100614770)".
+- **Pre-sales material**: as for a file, with `itemId <hex>` in place of the EDOC ID and a
+  slide number in the section path.
 - **Public product pages** (e.huawei.com): `"<Title>," Huawei Enterprise. [Online].
-  Available: <URL> (accessed <YYYY-MM-DD>). Verification: <section or table>.` A family
-  of pages with one layout can share an entry, with the URL pattern and one example.
+  Available: <URL> (accessed <YYYY-MM-DD>). Verification: <section or table>.` Pages that
+  share one layout can share an entry, with the URL pattern and one example.
 - **Data sheets** (e-file.huawei.com): `"<Title>," Huawei. [Online]. Available: <PDF URL>
-  (accessed <YYYY-MM-DD>). Verification: <section or table>.` The URL carries the
-  document's asset ID (`…/Material/<asset id>/…`).
-- **Never invent an identifier.** If an ID, a library, or an origin is missing, ask the
-  user for it rather than searching for one, and do not fall back to a local mirror's
-  folder name or write "supplied by the user".
-- **Model lists**: state a document's supported-model list as written, without hedging.
+  (accessed <YYYY-MM-DD>). Verification: <section or table>.` The URL carries the data
+  sheet's asset ID (`…/Material/<asset id>/…`).
+- **Other public Huawei pages** (IP Encyclopedia, hiascend.com, version mapping): the
+  library-wide web form, as for any vendor page.
 
 ### Trust order
 
-**Precedence — after-sales outranks pre-sales** whenever both cover the same claim, as
+**After-sales outranks pre-sales** whenever both cover the same claim, as
 [ordering sources by trust](../../../docs/authoring.md#ordering-sources-by-trust) requires:
 
 - Read after-sales first. Inside after-sales, **solution documentation outranks product
   documentation**: the solution guide states what the solution deploys and supports, and
-  the device or product documentation for the version and model supplies published
-  behaviour behind it. Where the two differ, follow the solution document and keep the
-  product document's wording only when it adds a constraint the solution text omits.
-- Pre-sales material is written ahead of the product and often not revisited when it
-  changes, so cite it only for what it alone can state: solution version history,
+  the product documentation for the version and model supplies the published behaviour
+  behind it. Where the two differ, follow the solution document, and keep the product
+  document's wording only when it adds a constraint the solution text omits.
+- Pre-sales material is written ahead of the product and often not revisited when the
+  product changes, so cite it only for what it alone can state: solution version history,
   compatibility matrices, positioning and cost comparisons, reference customers, and
   design-level recommendations the product documentation does not carry.
 - Never repeat a pre-sales figure that an after-sales document contradicts or narrows.
-  Replace it from the after-sales source, or record both and mark which is which — and
-  in any file that mixes the tiers, mark the tier per claim.
+  Replace it from the after-sales source, or record both and mark which is which; in a
+  file that mixes the tiers, mark the tier per claim.
+- **Model lists**: state a document's supported-model list as written, without hedging.
 
 ### Finding documents
 
-- **Verification** is a read of that section in a local copy of the HedEx library. Do not
-  fetch or search the web for Huawei product documentation.
-- **Converting**: a library ships as a single `.hdx` file. Convert it with
+- **Product documentation**: read the section in a local copy of the HedEx library; that
+  read is the verification. Do not fetch or search the web for Huawei product
+  documentation.
+- **Converting a library**: a library ships as one `.hdx` file. Convert it with
   [huawei-hdx-converter.py](https://gist.github.com/chenmicro/3f1008e180af05f7ee45fa739cfa133f)
-  (`python3 huawei-hdx-converter.py library.hdx`), which writes a `library_web/`
-  folder: topics under `content/`, table of contents in `toc.js`.
+  (`python3 huawei-hdx-converter.py library.hdx`), which writes a `library_web/` folder:
+  topics under `content/`, the table of contents in `toc.js`.
 - **Data sheets**: an e.huawei.com product page's source holds
   `documents/products/enterprise-network/<asset id>`; that document page's source holds
   `Material/<asset id>/<M2T…|M3T…>/<file>.pdf` (any `M<digit>T` prefix), served from
