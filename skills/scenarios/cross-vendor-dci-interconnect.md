@@ -71,7 +71,11 @@ identical to Variant A.
 
 ### Configuration example: NX-OS 10.6(3)F BGW → CloudEngine V300R026C00 DCI GW
 
-The NX-OS CLI is from the Cisco 10.6(x) EVPN Multi-Site Config Guide [1]. The
+The NX-OS CLI follows the BGW procedures in the Cisco 10.6(x) EVPN Multi-Site
+configuration guide [1]. The EVPN neighbor's `ebgp-multihop` and extended
+communities follow the BGP EVPN chapter [3], whose eBGP example peers between
+loopbacks with `ebgp-multihop 3`; the value has to cover the ISN path between the
+two loopbacks. The
 CloudEngine CLI follows the V300R026C00 procedure for Segment VXLAN Layer 2
 interworking in local VNI mode, with the BGP EVPN commands as the library's
 Segment VXLAN example writes them for its transit leaf [2]: the inter-DC peer
@@ -81,12 +85,21 @@ other, and both peers re-originate the MAC routes they receive.
 #### NX-OS BGW (anycast mode)
 
 ```cisco
-! --- Underlay to ISN ---
+! --- Underlay to ISN (DCI-facing) ---
 interface Ethernet1/1
   no switchport
   ip address 192.168.100.1/30
   ip pim sparse-mode
-  evpn multisite dci-tracking    ! mandatory on DCI-facing links
+  evpn multisite dci-tracking      ! mandatory for anycast BGWs
+  no shutdown
+
+! --- Fabric-facing link to a spine ---
+interface Ethernet1/2
+  no switchport
+  ip address 10.1.0.1/30
+  ip pim sparse-mode
+  evpn multisite fabric-tracking   ! mandatory for anycast BGWs
+  no shutdown
 
 ! --- Loopbacks ---
 interface Loopback0
@@ -98,9 +111,7 @@ interface Loopback100
   ip pim sparse-mode
 
 ! --- EVPN Multi-Site ---
-evn multisite border-gateway 100
-  dci-interface Loopback100
-  remote-vtep 203.0.113.1          ! CloudEngine DCI GW anycast IP
+evpn multisite border-gateway 100  ! site ID, the same on every BGW of the site
 
 ! --- NVE / VXLAN ---
 interface nve1
@@ -109,17 +120,18 @@ interface nve1
   host-reachability protocol bgp
   multisite border-gateway interface Loopback100
   member vni 10000
-    mcast-group 239.1.1.1
-  member vni 10000 associate-vrf
+    multisite ingress-replication  ! BUM to the other site
+    mcast-group 239.1.1.1          ! BUM inside the fabric
 
-! --- BGP EVPN to CloudFabric ---
+! --- BGP EVPN to CloudFabric (DCI GW 203.0.113.1) ---
 router bgp 65001
-  neighbor 203.0.113.1 remote-as 65002
-  neighbor 203.0.113.1 update-source Loopback100
-  address-family l2vpn evpn
-    send-community extended
-    send-community large
-    activate
+  neighbor 203.0.113.1
+    remote-as 65002
+    update-source Loopback100
+    ebgp-multihop 3                ! eBGP between loopbacks; set to the ISN hop count
+    peer-type fabric-external      ! next-hop rewrite on a Multi-Site BGW
+    address-family l2vpn evpn
+      send-community extended
 ```
 
 #### CloudEngine DCI GW (Segment VXLAN)
@@ -189,11 +201,14 @@ bgp 65002 instance evpn1
 
 ## References
 
-[1] "Configure VXLAN EVPN Multi-Site," Cisco Nexus 9000 Series NX-OS VXLAN
-Configuration Guide, Release 10.6(x). [Online]. Available:
-https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/vxlan/
-cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x/
-m_configuring_multisite_93x.html
+[1] "Cisco Nexus 9000 Series NX-OS VXLAN Configuration Guide, Release 10.6(x): Configure
+    VXLAN EVPN Multi-Site," Cisco. [Online]. Available:
+    https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/vxlan/cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x/m_configuring_multisite_93x.html
+    (accessed 2026-12-06; page updated Apr. 27, 2026). Verification: Configure VXLAN EVPN
+    Multi-Site BGW (evpn multisite border-gateway, multisite border-gateway interface);
+    the VNI step (multisite ingress-replication); DCI and fabric interface tracking (both
+    mandatory for anycast BGWs); BGP neighbor for fabric-external peers (peer-type
+    fabric-external).
 
 [2] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei,
     V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in:
@@ -204,3 +219,11 @@ m_configuring_multisite_93x.html
     configuration file). Confirmed Dec. 6, 2026.
 
 ACI BGW-specific references: see [aci.md](../vendor-matrix/cisco/aci.md#references).
+
+[3] "Cisco Nexus 9000 Series NX-OS VXLAN Configuration Guide, Release 10.6(x): Configure
+    VXLAN BGP EVPN," Cisco. [Online]. Available:
+    https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/vxlan/cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-106x/m_configuring_vxlan_bgp_evpn.html
+    (accessed 2026-12-06; page updated Apr. 27, 2026). Verification: the BGP EVPN
+    procedure, step "Configure extended community sending to neighbors: send-community
+    extended"; VXLAN BGP EVPN (eBGP) Configuration Example, Spine (9504-A), BGP overlay
+    (EVPN): neighbors with update-source loopback0 and ebgp-multihop 3.
