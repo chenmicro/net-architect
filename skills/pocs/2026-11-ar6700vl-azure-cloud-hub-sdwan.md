@@ -659,7 +659,7 @@ are supplementary R026C00 product documentation, cited where the solution guide 
 compatible with this design; if one reports changed behaviour, the row that depends on it is
 re-read, and the baseline does not move. The Microsoft references cover the Azure platform.
 Huawei documentation is identified by its EDOC ID rather than a URL, per
-[huawei.md](../vendor-matrix/huawei/huawei.md#documentation-sources).
+[huawei.md](../vendor-matrix/huawei/huawei.md#sources-and-references).
 
 [1] Huawei Technologies Co., Ltd., *Secure SD-WAN Portfolio Solution V100R025C00 Deployment
     and Maintenance Guide*, V100R025C00. **EDOC1100523201**. Read on 2026-11-10. Sections

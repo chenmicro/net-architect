@@ -47,6 +47,11 @@ Sources fall into two categories with different handling:
 Where a vendor's documentation needs a login, so a URL cannot verify it, the vendor file
 sets out the verification path that replaces the URL.
 
+Each vendor's hub file opens with a `## Sources and references` section that adapts these
+rules to the vendor: the entry format for each kind of document it publishes, its own
+trust tiers, and how to find and fetch each document. Every file in the vendor's folder
+follows it.
+
 Cite only documents a reader can obtain and check. A screenshot or pasted console output
 is not one: state the fact without a numbered citation, and name its source in words if
 needed.

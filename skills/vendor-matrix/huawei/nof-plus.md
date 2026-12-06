@@ -23,7 +23,7 @@
 - **Versions**: CloudEngine runs V300R026C00 [1], [5]; the solution documentation read
   here is V100R026C00 [4]. Feature availability has to be checked against both.
 - **Sources**: after-sales documentation only, ordered per
-  [huawei.md](huawei.md#documentation-sources) — device documentation ([1] for the
+  [huawei.md](huawei.md#sources-and-references) — device documentation ([1] for the
   CloudEngine 9800/8800/6800 SAN models, [5] for the CE16800-X), then FabricInsight
   and NCE-Fabric ([6], [7]), then the solution deployment guide [4]. A feature and its O&M
   counterpart are separate claims, so each is cited to the document that owns it.

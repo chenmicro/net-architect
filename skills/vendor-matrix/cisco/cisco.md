@@ -1,5 +1,57 @@
 # Cisco
 
+## Sources and references
+
+How this folder cites Cisco documents. The library-wide rules (numbered citations,
+verification paths, ordering by trust) are in
+[docs/authoring.md](../../../docs/authoring.md#source-annotations); this section adds what
+is specific to Cisco.
+
+### Reference format
+
+Every entry gives the title as Cisco writes it, "Cisco" as publisher, the URL, the date
+accessed, and a verification path naming the table or section that holds the fact.
+
+- **Data sheets**: `"<Title>," Cisco, updated <Mon. D, YYYY>. [Online]. Available: <data-sheet
+  page URL> (accessed <YYYY-MM-DD>). Verification: <table or section names>.` Cite the HTML
+  data-sheet page, not its PDF. The date is the page's "Updated" (or "Last updated") line;
+  where the page shows none, its date meta tag. `doc-fetcher` `fetch_doc` reports either.
+  Cisco's PDF of the same data sheet is the copy for tenders: its metadata modified date
+  usually matches the page date. When the page is newer than the PDF, check the cited
+  values in the PDF too, and say so in the verification path if they differ.
+- **Configuration guides and release notes**: `"<Title>," Cisco. [Online]. Available: <URL>
+  (accessed <YYYY-MM-DD>). Verification: <chapter, section or table>.` The release goes in
+  the title as Cisco writes it ("Cisco IOS XE 26.2.x").
+- **End-of-sale notices**: the notice title, its URL, and the milestone table (End-of-Sale
+  Date, Last Date of Support) in the verification path.
+- **Support pages** (series lists, Support and Downloads): the page title and URL; the
+  verification path names the list or icon read.
+- **Cisco Feature Navigator**: platform, release and feature set as queried, with the API
+  method below as the verification path.
+
+### Finding documents
+
+- **Data sheets**: `doc-fetcher` `cisco_datasheets` takes the category and series slugs of
+  the support URL (`…/support/<category>/<series>/series.html`, for example `switches` and
+  `c9350-series-smart-switches`) and returns Cisco's own PDF with its page count and
+  metadata dates. It tries the PDF path first, then the series page's "Data Sheets"
+  section, then the category page, so most calls take one or two requests;
+  `cisco_support_series` lists categories and series. By hand: Support > All Products >
+  category > series; the series page links the current data sheet. A data-sheet page
+  usually links its PDF at the same path with `.pdf`, or under `/c/dam/`; newer
+  `/site/us/en/` pages often link none, and the series page has it.
+- **HTML pages**: www.cisco.com HTML pages return 403 to plain HTTP
+  clients; read them with a fetch tool that renders or proxies the page, in slices by
+  character offset. PDFs under `/c/dam/` download directly.
+- **Cisco Feature Navigator** (per-platform feature lists for IOS XE switches): the web app at
+  https://cfnng.cisco.com/ calls a JSON API at `https://cfnngws.cisco.com/api/v1/` that
+  needs no login. POST `platform` with `{"mdf_product_type": "Switches"}` for platform IDs,
+  `release` with `{"platform_id": N, "mdf_product_type": "Switches", "release_id": null,
+  "feature_set_id": null}` for releases, and `by_product_result` with the same body (a
+  `release_id`, or null for all releases) for the features. Per-release results are
+  cumulative. Catalyst 1200/1300 are not covered, and CAT9300LM returned no features
+  (Dec. 2026).
+
 ## CVDs (Cisco Validated Designs)
 
 - CVDs are Cisco's published, tested reference architectures for a given use case
@@ -126,18 +178,3 @@ any current platform.
   [nexus-752-architecture.md](nexus-752-architecture.md)
   (platform hardware and EOL data for these platforms: see the Nexus hardware
   section above)
-
-
-## Fetching Cisco documents
-
-- **Data sheets and release notes**: www.cisco.com HTML pages return 403 to plain HTTP
-  clients; read them with a fetch tool that renders or proxies the page, in slices by
-  character offset. PDFs under `/c/dam/` download directly.
-- **Cisco Feature Navigator** (per-platform feature lists for IOS XE switches): the web app at
-  https://cfnng.cisco.com/ calls a JSON API at `https://cfnngws.cisco.com/api/v1/` that
-  needs no login. POST `platform` with `{"mdf_product_type": "Switches"}` for platform IDs,
-  `release` with `{"platform_id": N, "mdf_product_type": "Switches", "release_id": null,
-  "feature_set_id": null}` for releases, and `by_product_result` with the same body (a
-  `release_id`, or null for all releases) for the features. Per-release results are
-  cumulative. Catalyst 1200/1300 are not covered, and CAT9300LM returned no features
-  (Dec. 2026).

@@ -15,6 +15,193 @@ lines that came with Juniper Networks. Series and device detail live in the link
 
 Instant On and the Comware switches are separate lines, not covered here.
 
+## Sources and references
+
+How this folder cites HPE Aruba Networking and HPE Juniper Networking documents. The
+library-wide rules (numbered citations, verification paths, ordering by trust) are in
+[docs/authoring.md](../../../docs/authoring.md#source-annotations); this section adds what
+is specific to HPE.
+
+### Reference format
+
+Every entry gives the title as HPE writes it, "HPE" (or "HPE Aruba Networking" for
+TechDocs) as publisher, the URL, the date accessed, and a verification path naming the
+section or table that holds the fact.
+
+- **QuickSpecs**: `"<Title> QuickSpecs," HPE, <id>, V<n>, <Mon. D, YYYY>. [Online].
+  Available: https://www.hpe.com/us/en/collaterals/collateral.<id>.html (accessed
+  <YYYY-MM-DD>). Verification: <QuickSpecs section and table>.` The version and its date
+  are the ones the PDF footer prints ("V34 - 19-October-2026"; `hpe_quickspecs` reports
+  them) or the viewer's version list shows. A PDF link, when given, is
+  `https://www.hpe.com/psnow/downloadDoc/<id>.pdf?id=<id>.pdf&isFutureVersion=true&contentDisposition=attachment`,
+  without `ver=`, so it always serves the newest version.
+- **Data sheets with a document number** (`a00…enw`): `"<Title>," data sheet, HPE, <id>.
+  [Online]. Available: https://www.hpe.com/psnow/doc/<id> (accessed <YYYY-MM-DD>).
+  Verification: <section>.` Add the version and date as for QuickSpecs when the viewer
+  lists versions.
+- **Digital data sheets** (`PSN…WWEN`): as above, with the PSN number and no revision
+  date. HPE builds the PDF when it is requested, so the date it prints and its metadata
+  dates are the download date; the access date dates the copy.
+- **AOS-CX software guides**: `"AOS-CX <release> <Guide>," HPE Aruba Networking.
+  [Online]. Available: <topic URL> (accessed <YYYY-MM-DD>). Verification: <topic path>.`
+  The release folder (`10.18.xxxx`) is the version; see
+  [AOS-CX software guides](#aos-cx-software-guides).
+- **End-of-life notices**: the notice subject, its announcement date, and its detail page
+  on the HPE Networking Support Portal [6]; the verification path names the SKU or
+  replacement table.
+- **Juniper sources**: hardware guides by series and chapter [11]; the Hardware
+  Compatibility Tool by series and model column [10]; Feature Explorer by release and
+  platform queried [14]; the end-of-life page by product line and bulletin row [12].
+
+### Trust order
+
+- **QuickSpecs over data sheets.** A series' QuickSpecs lists every orderable model and
+  the technical specifications; its data sheet is a marketing summary. Cite a data sheet
+  only where no QuickSpecs exists, or for what only it states.
+- **A per-platform feature list is not a denial.** Feature Explorer omits some
+  long-standing features on some platforms; see [Juniper sources](#juniper-sources).
+
+### Finding documents
+
+Both lines are documented on HPE sites, except Juniper's end-of-life lists, which stay on
+support.juniper.net.
+
+| Need | HPE Aruba Networking | HPE Juniper Networking |
+|---|---|---|
+| Series list | Hardware documentation portal, per category [5] | HPE product page per line, for example "HPE Networking EX Switches" [9] |
+| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables | Juniper "Hardware Dates & Milestones" page per product line [12]; the HPE notices [6] carry none |
+| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets | Hardware guide per series on networkingdocs.hpe.com [11]; Pathfinder Hardware Compatibility Tool per model [10]; QuickSpecs where a series has them (the EX5200) [7] |
+| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists | Same psnow pattern [13] |
+| Software guides | AOS-CX help portal on HPE Aruba Networking TechDocs [8]; read the HTML edition, see [AOS-CX software guides](#aos-cx-software-guides) | Per-platform feature support in Feature Explorer [14]; licence tiers in the licensing guide [15] |
+| Validated designs | VSG site [4] | [JVDs](#juniper-validated-designs-jvds) |
+
+Most of these sites refuse non-browser clients or render their lists with JavaScript:
+fetch them with `doc-fetcher` `fetch_doc`, which loads the page in headless Chrome. The
+Juniper hardware guides on networkingdocs.hpe.com are the exception; see
+[Juniper sources](#juniper-sources).
+
+`doc-fetcher` has tools for the three most used sources: `hpe_search_quickspecs` and
+`hpe_quickspecs` for QuickSpecs, `hpe_eol_notices` and `hpe_eol_notice` for end-of-life
+notices, `hpe_aoscx_guide_search` and `hpe_aoscx_guide_topic` for AOS-CX software guides.
+They implement the methods below; use a method by hand when a tool fails, because the
+endpoints are HPE's own, undocumented ones and can change.
+
+#### QuickSpecs
+
+QuickSpecs are HPE's product specification documents [7]. A series' QuickSpecs lists
+every orderable model (sections "BTO Models" and "Rack Level Integration CTO Models"),
+the power supplies with their PoE budgets, transceivers, modules, software and technical
+specifications, and a revision history; the data sheet has only a summary. Models a data
+sheet omits can appear only in the QuickSpecs (the CX 6300L, for example).
+
+1. **Find the document ID.** HPE's site search does not find QuickSpecs reliably. Query the
+   Resource Library API instead, as a page in `fetch_doc`:
+   `https://www.hpe.com/us/en/resource-library/_jcr_content/polaris-body-zone/medialibrary.model.json?restype=quickspecs&topic=all-topic&product=all-product&status=active&search=<terms>&offset=0&limit=50&sort=date`.
+   It returns JSON: each item has a `title`, a `lastUpdated` date and a `cta.link` that
+   ends in the ID (`a00…enw`, `a50…enw` or an older `c0…` number). Search on the series
+   number with "Switch Series" ("6400 Switch Series"); "CX 6400" alone can miss. Set
+   `status=` empty to include retired QuickSpecs.
+2. **Read the document** at `https://www.hpe.com/us/en/collaterals/collateral.<id>.html`.
+   The page is long: `fetch_doc` stops at 100,000 characters, which can cut off the
+   power-supply and technical-specification sections, so save the full rendered text
+   or the PDF when those are needed.
+   - **PDF**: `https://www.hpe.com/psnow/downloadDoc/<id>.pdf?id=<id>.pdf&isFutureVersion=true&contentDisposition=attachment`.
+     The ID in `id=` must end in `.pdf`; without it the response body is empty. Without
+     `ver=` HPE serves the newest version; add `ver=<n>` for an earlier one. The PDF
+     footer prints the version and its date ("c05052929 - 15576 - Worldwide - V34 -
+     19-October-2026"). The viewer page, `https://www.hpe.com/psnow/doc/<id>`, lists every
+     version with its date in its version selector. The page's "Download" link,
+     `https://www.hpe.com/psnow/doc/<id>.pdf`, opens a viewer, not the file.
+3. **Cite** the collateral URL with the version and date from the PDF footer or the
+   viewer's version list, as in [Reference format](#reference-format), and name the
+   QuickSpecs section in the verification path.
+
+A data sheet's PDF is at
+`https://www.hpe.com/psnow/downloadDoc/<a00…enw>.pdf?id=<a00…enw>.pdf&isFutureVersion=true`
+for document numbers, and at
+`https://www.hpe.com/psnow/generateDDS/<PSN…WWEN>.pdf?oid=<number>&cc=WW&lc=EN` for `PSN`
+numbers (the digits between `PSN` and the country code). HPE builds a `PSN` data sheet
+when it is requested: it has no version history, and the date it prints ("December, 2026")
+and its PDF metadata dates are the download date, not a revision date.
+
+#### AOS-CX software guides
+
+HPE publishes each AOS-CX guide (CLI, Fundamentals, L2 Bridging, Security, VSX and others)
+per platform group and per release, through the AOS-CX help portal [8]. Read the HTML
+edition, not the PDF:
+
+- A new release ships as HTML only: 10.18 has no PDFs.
+- Within a release, the HTML at `<release>.xxxx/HTML/` follows the maintenance releases,
+  while the PDF stays at its first publication. The 10.17 CLI guide for the 6300 and 6400
+  has topics in HTML that its PDF ("Version 1, Published: November 2025") lacks, such
+  as `transport-vrf`.
+- Each topic has its own URL, which a citation can point to.
+
+1. **Find the guide folder.** The portal reads
+   `https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/json/aoscx/<guide>.json`,
+   which maps release, then switch series, to a folder name (`cli` → `10.18` → `6300` →
+   `CLI_6300-6400`). The guide keys are in
+   `https://arubanetworking.hpe.com/techdocs/aruba-web-portal-ux/models/aoscx/product.json`.
+   Both refuse non-browser clients: load them in `fetch_doc`.
+2. **Open the guide** at
+   `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>.xxxx/HTML/<folder>/index.html`
+   for 10.17 and later. Its search data, under `oxygen-webhelp/app/search/index/`, lists
+   every topic (`htmlFileInfoList.js`: path, title, summary), each topic's parent
+   (`link-to-parent.js`) and a full-text word index (`index-1.js` and up).
+3. **Titles carry a qualifier** the PDF does not: "authentication (ospf)" in HTML is
+   "authentication" under the OSPF chapter in the PDF. Search with and without it.
+4. **PDF**, when the whole file is needed: `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>/PDF/<name>.pdf`
+   for 10.13 to 10.17. The PDF name often differs from the folder name: lower case,
+   spaces as `_`, and platform lists rewritten (`ACLs_4100_6000_6100` is
+   `acls_4100i-6000-6100.pdf`; `Fundamentals_8100-83xx-93xx-10000` is
+   `fundamentals_8100-83xx-93xx-100xx.pdf`). Some guides have no PDF (9300 CLI, 8325 and
+   9300 Security), and some PDFs in the 10.17 folder are 10.16 inside (ACLs): check the
+   title page.
+5. **Cite** the topic URL, with the release folder (`10.18.xxxx`) as the version.
+
+#### Juniper sources
+
+1. **Redirects**: `www.juniper.net/documentation/...` redirects to the same path on
+   `networkingdocs.hpe.com`, and `www.juniper.net/us/en/products/...` to
+   `www.hpe.com/us/en/...` [9], [11]. `mcp-server-fetch` is refused by juniper.net's
+   robots.txt; `networkingdocs.hpe.com` downloads with `curl`.
+2. **End-of-life list** [12]: `https://support.juniper.net/support/eol/product/<line>_series/`
+   (for example `ex_series`) is rendered by JavaScript; read it with `doc-fetcher`
+   `fetch_doc`. It has one row per Technical Support Bulletin (TSB) with its SKUs, then EOL
+   Announced, Last Order, End of Hardware Failure Analysis, End of Engineering, Last
+   Software Version and End of Support. A series is off sale when the Last Order date has
+   passed for every chassis SKU. The TSB articles themselves need a support login.
+3. **Hardware guides** [11]: `https://networkingdocs.hpe.com/documentation/us/en/hardware/<series>/<series>.pdf`,
+   series in lower case with its suffix (`ex4100-f`, `ex4100-h`); topic pages are HTML
+   under `.../hardware/<series>/topics/...`. The EX9200 has no PDF at that path. Convert
+   with `pdftotext -raw` for per-model lists.
+4. **Data sheets** [13]: find the document ID with `doc-fetcher` `search_web`
+   (`site:hpe.com/psnow <series> data sheet`; the English ID ends in `enw`), then download
+   the PDF as for HPE Aruba Networking data sheets (above), through headless Chrome.
+   QuickSpecs, where a series has them, are found with `hpe_search_quickspecs`.
+5. **Hardware Compatibility Tool** [10]: `https://apps.juniper.net/hct/product/<SERIES>/hwspecs`
+   is rendered by JavaScript, with one column per model (ports, PoE, power). Some series
+   show "Hardware Specifications not available" (EX4650, EX9200, EX4100-H on the access
+   date).
+6. **Feature Explorer** [14]: the page is a JavaScript app, but its data endpoints answer
+   plain `curl` POSTs with a JSON body and `Content-Type: application/json`:
+   - `https://apps.juniper.net/feature-explorer/software-release` with
+     `{"software":"Junos OS"}` lists the releases (26.2R1-S1 the newest on the access
+     date).
+   - `.../getFeaturesForProductOnAReleaseAndSoftware.html` with
+     `{"software":"Junos OS","release":"26.2R1-S1","platform":"EX4400"}` returns the feature
+     tree for one platform (about 1.7 MB); leaves carry `featureKey`, `featureName` and
+     `introRelease`. Platform names are those in the Switching list of
+     `.../select-platform.html?typ=1&category=Switching` (`data-platform`), for example
+     "EX4400 Multigigabit" and "EX4650-48Y"; the EX4600 is not listed.
+   - `.../compareProducts` takes a list of `{productKey, software, platform}`, but timed
+     out (HTTP 504) for 25 platforms; call the single-platform endpoint per platform
+     instead and compare the `featureKey` sets.
+   Feature Explorer leaves out some long-standing features on some platforms (it lists
+   RIP and J-Web for the EX4100 but not the EX4400), so a feature missing from one
+   platform's list is not proof the platform lacks it. It carries no licence tier; the
+   Flex licence tables are in the licensing guide [15].
+
 ## HPE Aruba Networking
 
 Campus switches run AOS-CX, with AOS-S on the older generation; see
@@ -105,140 +292,6 @@ rate class) are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
   given JVD assumes Apstra-based intent-driven fabric management or a
   manually-configured EVPN-VXLAN build, since the operational model differs
   substantially.
-
-## Documentation sources
-
-Both lines are documented on HPE sites, except Juniper's end-of-life lists, which stay on
-support.juniper.net.
-
-| Need | HPE Aruba Networking | HPE Juniper Networking |
-|---|---|---|
-| Series list | Hardware documentation portal, per category [5] | HPE product page per line, for example "HPE Networking EX Switches" [9] |
-| End of sale | HPE Networking Support Portal, Notifications, Product End of Life [6]; each notice has its own detail page with the SKU and replacement tables | Juniper "Hardware Dates & Milestones" page per product line [12]; the HPE notices [6] carry none |
-| Hardware specifications | QuickSpecs, one per series, in the HPE Resource Library [7]. Cite these, not data sheets | Hardware guide per series on networkingdocs.hpe.com [11]; Pathfinder Hardware Compatibility Tool per model [10]; QuickSpecs where a series has them (the EX5200) [7] |
-| Data sheets | `https://www.hpe.com/psnow/doc/<id>`, where the ID is an `a00…enw` document number or a `PSN…WWEN` digital data sheet number. Marketing summary only; use when no QuickSpecs exists | Same psnow pattern [13] |
-| Software guides | AOS-CX help portal on HPE Aruba Networking TechDocs [8]; read the HTML edition, see [AOS-CX software guides](#aos-cx-software-guides) | Per-platform feature support in Feature Explorer [14]; licence tiers in the licensing guide [15] |
-| Validated designs | VSG site [4] | [JVDs](#juniper-validated-designs-jvds) |
-
-Most of these sites refuse non-browser clients or render their lists with JavaScript:
-fetch them with `doc-fetcher` `fetch_doc`, which loads the page in headless Chrome. The
-Juniper hardware guides on networkingdocs.hpe.com are the exception; see
-[Juniper sources](#juniper-sources).
-
-`doc-fetcher` has tools for the three most used sources: `hpe_search_quickspecs` and
-`hpe_quickspecs` for QuickSpecs, `hpe_eol_notices` and `hpe_eol_notice` for end-of-life
-notices, `hpe_aoscx_guide_search` and `hpe_aoscx_guide_topic` for AOS-CX software guides.
-They implement the methods below; use a method by hand when a tool fails, because the
-endpoints are HPE's own, undocumented ones and can change.
-
-### QuickSpecs
-
-QuickSpecs are HPE's product specification documents [7]. A series' QuickSpecs lists
-every orderable model (sections "BTO Models" and "Rack Level Integration CTO Models"),
-the power supplies with their PoE budgets, transceivers, modules, software and technical
-specifications, and a revision history; the data sheet has only a summary. Models a data
-sheet omits can appear only in the QuickSpecs (the CX 6300L, for example).
-
-1. **Find the document ID.** HPE's site search does not find QuickSpecs reliably. Query the
-   Resource Library API instead, as a page in `fetch_doc`:
-   `https://www.hpe.com/us/en/resource-library/_jcr_content/polaris-body-zone/medialibrary.model.json?restype=quickspecs&topic=all-topic&product=all-product&status=active&search=<terms>&offset=0&limit=50&sort=date`.
-   It returns JSON: each item has a `title`, a `lastUpdated` date and a `cta.link` that
-   ends in the ID (`a00…enw`, `a50…enw` or an older `c0…` number). Search on the series
-   number with "Switch Series" ("6400 Switch Series"); "CX 6400" alone can miss. Set
-   `status=` empty to include retired QuickSpecs.
-2. **Read the document** at `https://www.hpe.com/us/en/collaterals/collateral.<id>.html`.
-   The page is long: `fetch_doc` stops at 100,000 characters, which can cut off the
-   power-supply and technical-specification sections, so save the full rendered text
-   or the PDF when those are needed.
-   - **PDF**: `https://www.hpe.com/psnow/downloadDoc/x.pdf?id=<id>.pdf&isFutureVersion=true&contentDisposition=attachment`.
-     The ID in `id=` must end in `.pdf`; without it the response body is empty. Add
-     `ver=<n>` for an earlier version. The page's "Download" link,
-     `https://www.hpe.com/psnow/doc/<id>.pdf`, opens a viewer, not the file.
-3. **Cite** the collateral URL with the "Updated" date from the search result or the page's
-   version selector, and name the QuickSpecs section in the verification path.
-
-A data sheet's PDF is at
-`https://www.hpe.com/psnow/downloadDoc/x.pdf?id=<a00…enw>` for document numbers, and at
-`https://www.hpe.com/psnow/generateDDS/x.pdf?oid=<number>&cc=WW&lc=EN` for `PSN` numbers
-(the digits between `PSN` and the country code).
-
-### AOS-CX software guides
-
-HPE publishes each AOS-CX guide (CLI, Fundamentals, L2 Bridging, Security, VSX and others)
-per platform group and per release, through the AOS-CX help portal [8]. Read the HTML
-edition, not the PDF:
-
-- A new release ships as HTML only: 10.18 has no PDFs.
-- Within a release, the HTML at `<release>.xxxx/HTML/` follows the maintenance releases,
-  while the PDF stays at its first publication. The 10.17 CLI guide for the 6300 and 6400
-  has topics in HTML that its PDF ("Version 1, Published: November 2025") lacks, such
-  as `transport-vrf`.
-- Each topic has its own URL, which a citation can point to.
-
-1. **Find the guide folder.** The portal reads
-   `https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/json/aoscx/<guide>.json`,
-   which maps release, then switch series, to a folder name (`cli` → `10.18` → `6300` →
-   `CLI_6300-6400`). The guide keys are in
-   `https://arubanetworking.hpe.com/techdocs/aruba-web-portal-ux/models/aoscx/product.json`.
-   Both refuse non-browser clients: load them in `fetch_doc`.
-2. **Open the guide** at
-   `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>.xxxx/HTML/<folder>/index.html`
-   for 10.17 and later. Its search data, under `oxygen-webhelp/app/search/index/`, lists
-   every topic (`htmlFileInfoList.js`: path, title, summary), each topic's parent
-   (`link-to-parent.js`) and a full-text word index (`index-1.js` and up).
-3. **Titles carry a qualifier** the PDF does not: "authentication (ospf)" in HTML is
-   "authentication" under the OSPF chapter in the PDF. Search with and without it.
-4. **PDF**, when the whole file is needed: `https://arubanetworking.hpe.com/techdocs/AOS-CX/<release>/PDF/<name>.pdf`
-   for 10.13 to 10.17. The PDF name often differs from the folder name: lower case,
-   spaces as `_`, and platform lists rewritten (`ACLs_4100_6000_6100` is
-   `acls_4100i-6000-6100.pdf`; `Fundamentals_8100-83xx-93xx-10000` is
-   `fundamentals_8100-83xx-93xx-100xx.pdf`). Some guides have no PDF (9300 CLI, 8325 and
-   9300 Security), and some PDFs in the 10.17 folder are 10.16 inside (ACLs): check the
-   title page.
-5. **Cite** the topic URL, with the release folder (`10.18.xxxx`) as the version.
-
-### Juniper sources
-
-1. **Redirects**: `www.juniper.net/documentation/...` redirects to the same path on
-   `networkingdocs.hpe.com`, and `www.juniper.net/us/en/products/...` to
-   `www.hpe.com/us/en/...` [9], [11]. `mcp-server-fetch` is refused by juniper.net's
-   robots.txt; `networkingdocs.hpe.com` downloads with `curl`.
-2. **End-of-life list** [12]: `https://support.juniper.net/support/eol/product/<line>_series/`
-   (for example `ex_series`) is rendered by JavaScript; read it with `doc-fetcher`
-   `fetch_doc`. It has one row per Technical Support Bulletin (TSB) with its SKUs, then EOL
-   Announced, Last Order, End of Hardware Failure Analysis, End of Engineering, Last
-   Software Version and End of Support. A series is off sale when the Last Order date has
-   passed for every chassis SKU. The TSB articles themselves need a support login.
-3. **Hardware guides** [11]: `https://networkingdocs.hpe.com/documentation/us/en/hardware/<series>/<series>.pdf`,
-   series in lower case with its suffix (`ex4100-f`, `ex4100-h`); topic pages are HTML
-   under `.../hardware/<series>/topics/...`. The EX9200 has no PDF at that path. Convert
-   with `pdftotext -raw` for per-model lists.
-4. **Data sheets** [13]: find the document ID with `doc-fetcher` `search_web`
-   (`site:hpe.com/psnow <series> data sheet`; the English ID ends in `enw`), then download
-   the PDF as for HPE Aruba Networking data sheets (above), through headless Chrome.
-   QuickSpecs, where a series has them, are found with `hpe_search_quickspecs`.
-5. **Hardware Compatibility Tool** [10]: `https://apps.juniper.net/hct/product/<SERIES>/hwspecs`
-   is rendered by JavaScript, with one column per model (ports, PoE, power). Some series
-   show "Hardware Specifications not available" (EX4650, EX9200, EX4100-H on the access
-   date).
-6. **Feature Explorer** [14]: the page is a JavaScript app, but its data endpoints answer
-   plain `curl` POSTs with a JSON body and `Content-Type: application/json`:
-   - `https://apps.juniper.net/feature-explorer/software-release` with
-     `{"software":"Junos OS"}` lists the releases (26.2R1-S1 the newest on the access
-     date).
-   - `.../getFeaturesForProductOnAReleaseAndSoftware.html` with
-     `{"software":"Junos OS","release":"26.2R1-S1","platform":"EX4400"}` returns the feature
-     tree for one platform (about 1.7 MB); leaves carry `featureKey`, `featureName` and
-     `introRelease`. Platform names are those in the Switching list of
-     `.../select-platform.html?typ=1&category=Switching` (`data-platform`), for example
-     "EX4400 Multigigabit" and "EX4650-48Y"; the EX4600 is not listed.
-   - `.../compareProducts` takes a list of `{productKey, software, platform}`, but timed
-     out (HTTP 504) for 25 platforms; call the single-platform endpoint per platform
-     instead and compare the `featureKey` sets.
-   Feature Explorer leaves out some long-standing features on some platforms (it lists
-   RIP and J-Web for the EX4100 but not the EX4400), so a feature missing from one
-   platform's list is not proof the platform lacks it. It carries no licence tier; the
-   Flex licence tables are in the licensing guide [15].
 
 ## References
 

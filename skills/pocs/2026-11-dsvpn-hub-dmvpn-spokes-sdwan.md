@@ -694,7 +694,7 @@ as a limitation: hold time and IKE/OSPF dead timers then set how fast failure is
 - Cisco: the 17.x router configuration guides are the latest published for DMVPN and NHRP on
   2026-11-23; the spokes run IOS XE 26.2.1.
 - Huawei sources are cited by EDOC ID, per
-  [huawei.md](../vendor-matrix/huawei/huawei.md#documentation-sources).
+  [huawei.md](../vendor-matrix/huawei/huawei.md#sources-and-references).
 - Protocol background: [nhrp.md](../techniques/nhrp.md), [gre.md](../techniques/gre.md),
   [ospf-isis.md](../techniques/ospf-isis.md).
 

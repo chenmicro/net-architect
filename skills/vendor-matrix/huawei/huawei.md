@@ -19,11 +19,18 @@ Campus and data center product lines run different OS trains — do not conflate
 them. V600 on campus S-series is not the same CLI or feature set as V300 on
 CloudEngine.
 
-## Documentation sources
+## Sources and references
+
+How this folder cites Huawei documents. The library-wide rules (numbered citations,
+verification paths, ordering by trust) are in
+[docs/authoring.md](../../../docs/authoring.md#source-annotations); this section adds what
+is specific to Huawei.
 
 support.huawei.com requires login, so a URL cannot verify a Huawei product
 documentation fact — the single exception to the URL requirement in
 [docs/authoring.md](../../../docs/authoring.md#source-annotations).
+
+### Reference format
 
 **One identifier per audience tier:**
 
@@ -31,6 +38,28 @@ documentation fact — the single exception to the URL requirement in
   document ID.
 - **Pre-sales** (solution design guides, technical presentations): an `itemId`, a
   32-character hex string.
+
+**Every entry for documentation or pre-sales material** records the title, its `EDOC` or
+`itemId`, product or solution version, issue number, issue date, the table-of-contents
+path (or slide number) to the section, and the date last confirmed. A document or package
+outside a HedEx library additionally records where Huawei publishes it: its software
+release ID, or the package that contains it.
+
+- **Product documentation** (HedEx library): `"<Title>," Huawei, <version>, Issue <nn>,
+  <Mon. D, YYYY> (HedEx library <EDOC…>, login required). Verify in: <table-of-contents
+  path>.`
+- **Public product pages** (e.huawei.com): `"<Title>," Huawei Enterprise. [Online].
+  Available: <URL> (accessed <YYYY-MM-DD>). Verification: <section or table>.` A family
+  of pages with one layout can share an entry, with the URL pattern and one example.
+- **Data sheets** (e-file.huawei.com): `"<Title>," Huawei. [Online]. Available: <PDF URL>
+  (accessed <YYYY-MM-DD>). Verification: <section or table>.` The URL carries the
+  document's asset ID (`…/Material/<asset id>/…`).
+- **Never invent an identifier.** If an ID, a library, or an origin is missing, ask the
+  user for it rather than searching for one, and do not fall back to a local mirror's
+  folder name or write "supplied by the user".
+- **Model lists**: state a document's supported-model list as written, without hedging.
+
+### Trust order
 
 **Precedence — after-sales outranks pre-sales** whenever both cover the same claim, as
 [ordering sources by trust](../../../docs/authoring.md#ordering-sources-by-trust) requires:
@@ -48,22 +77,19 @@ documentation fact — the single exception to the URL requirement in
   Replace it from the after-sales source, or record both and mark which is which — and
   in any file that mixes the tiers, mark the tier per claim.
 
-**Every References entry** records the title, its `EDOC` or `itemId`, product or solution
-version, issue number, issue date, the table-of-contents path (or slide number) to the
-section, and the date last confirmed. A document or package outside a HedEx library
-additionally records where Huawei publishes it: its software release ID, or the package
-that contains it.
+### Finding documents
 
-- **Never invent an identifier.** If an ID, a library, or an origin is missing, ask the
-  user for it rather than searching for one, and do not fall back to a local mirror's
-  folder name or write "supplied by the user".
-- **Model lists**: state a document's supported-model list as written, without hedging.
 - **Verification** is a read of that section in a local copy of the HedEx library. Do not
-  fetch or search the web for Huawei documentation.
+  fetch or search the web for Huawei product documentation.
 - **Converting**: a library ships as a single `.hdx` file. Convert it with
   [huawei-hdx-converter.py](https://gist.github.com/chenmicro/3f1008e180af05f7ee45fa739cfa133f)
   (`python3 huawei-hdx-converter.py library.hdx`), which writes a `library_web/`
   folder: topics under `content/`, table of contents in `toc.js`.
+- **Data sheets**: an e.huawei.com product page's source holds
+  `documents/products/enterprise-network/<asset id>`; that document page's source holds
+  `Material/<asset id>/<M2T…|M3T…>/<file>.pdf` (any `M<digit>T` prefix), served from
+  `https://e-file.huawei.com/marketingcloud/pep/asset/20000001/Material/…`. Both download
+  without a browser.
 
 ## VRP (Versatile Routing Platform)
 

@@ -10,6 +10,70 @@ Hub for Extreme Networks. Series detail lives in the linked files.
 | Data center | [SLX 9540, SLX 9640, 8000 series](campus-switch.md) | SLX-OS or Extreme ONE OS, per series |
 | Campus WLAN | [Access points and controllers](campus-wlan.md) (universal APs, AP360i/e; IQ Controller on UCP or virtual) | IQ Engine (ExtremeCloud IQ, Platform ONE) or ExtremeCloud IQ Controller, per AP |
 
+## Sources and references
+
+How this folder cites Extreme Networks documents. The library-wide rules (numbered
+citations, verification paths, ordering by trust) are in
+[docs/authoring.md](../../../docs/authoring.md#source-annotations); this section adds what
+is specific to Extreme.
+
+### Reference format
+
+Every entry gives the title as Extreme writes it, "Extreme Networks" as publisher, the
+URL, the date accessed, and a verification path naming the section or table that holds the
+fact.
+
+- **Data sheets**: `"<Title>," data sheet, Extreme Networks, PDF dated <Month D, YYYY>.
+  [Online]. Available: <product page URL> ("View Data Sheet": <PDF URL>) (accessed
+  <YYYY-MM-DD>). Verification: <section or table>.` A data sheet prints no date or version,
+  so the date is the PDF's own (`pdfinfo` CreationDate). Give the product page as well as
+  the PDF: the page is where a reader finds the current data sheet.
+- **Guides and release notes** (documentation.extremenetworks.com): the guide title with
+  its software version, the topic page URL, and the chapter or topic in the verification
+  path.
+- **End-of-sale notices**: the notice PDF and its "Affected Products and Key Milestones"
+  table, found through the End of Sale and End of Service Life list [21].
+- **Product and listing pages**: the page title and URL; where the page is drawn by
+  JavaScript, the verification path says how it was read (the site map, a browser).
+
+### Finding documents
+
+| Need | Source |
+|---|---|
+| Series list | Product pages on extremenetworks.com, found through the site map [22] |
+| End of sale | End of Sale and End of Service Life list [21]; one PDF notice per announcement |
+| Hardware specifications | The per-series data sheet, from the "View Data Sheet" link on each product page. Extreme has no separate specification document like HPE QuickSpecs; installation guides add power and environmental detail |
+| Software guides and release notes | documentation.extremenetworks.com, HTML first; the index is the Product Documentation page [23] |
+
+No login is needed for any of them.
+
+1. **End-of-sale list** [21]: static HTML of about 0.5 MB, readable with `curl` or
+   `mcp-server-fetch` (page through it with `start_index`). Each table row has four cells:
+   date (with a hidden `yyyymmdd` span that sorts correctly), product line, product, and
+   the notice link. Some links are written `href= "` with a space, so match `href=\s*"`
+   when parsing. The notice PDFs are on `extr-p-001.sitecorecontenthub.cloud` and
+   download without a browser; the dates and replacements are in the table "Affected
+   Products and Key Milestones" (EOS, EOSM, EOSL, Replacement).
+2. **Series list** [22]: the product catalogue (`/products#f-productcategorytitle=Switches`)
+   is rendered by a search widget, and its results do not appear even in `fetch_doc`. Read
+   `https://www.extremenetworks.com/sitemap.xml` and keep the `/products/switches/` and
+   `/products/routers/` paths; the second path segment is Extreme's product family
+   (universal-switches, extremexos-switches, vsp-and-voss-switches, industrial-switches,
+   slx-switches, trusted-delivery-switches). The site map also keeps pages of series that
+   are off sale, so check each against the end-of-sale list.
+3. **Data sheets**: each product page is static HTML with a "View Data Sheet" anchor whose
+   `href` is the PDF on `extr-p-001.sitecorecontenthub.cloud`. Convert it with `pdftotext
+   -layout` for tables, and with `pdftotext -raw` for the per-model interface lists: the
+   two-column layout puts each model name in the middle of its port list, so `-layout`
+   mixes neighbouring models, while `-raw` keeps each model followed by its own ports. Data sheets made in 2026 come out with spaces around hyphens in model numbers
+   ("5520 - 48T"), so normalise those before searching. A data sheet has no printed date or
+   version; cite the PDF file date (`pdfinfo` CreationDate).
+4. **Documentation** [23]: the index page is static HTML; each series or software page
+   behind it is rendered by JavaScript, so read it with `doc-fetcher` `fetch_doc`. Guides
+   and release notes live on `documentation.extremenetworks.com` as HTML topic pages under
+   `/<Guide Name>/...`, with the PDF at `/<Guide Name>/downloads/<file>.pdf`. To find a
+   topic, use `search_web` with `site:documentation.extremenetworks.com <terms>`.
+
 ## Product portfolio & platform strategy
 
 - Extreme Networks positions as an end-to-end enterprise networking vendor
@@ -175,44 +239,6 @@ Hub for Extreme Networks. Series detail lives in the linked files.
     Extreme Fabric (SPBm) is simpler to deploy and operate than
     Juniper's EVPN-VXLAN campus fabric for small/medium campus use
     cases.
-
-## Documentation sources
-
-| Need | Source |
-|---|---|
-| Series list | Product pages on extremenetworks.com, found through the site map [22] |
-| End of sale | End of Sale and End of Service Life list [21]; one PDF notice per announcement |
-| Hardware specifications | The per-series data sheet, from the "View Data Sheet" link on each product page. Extreme has no separate specification document like HPE QuickSpecs; installation guides add power and environmental detail |
-| Software guides and release notes | documentation.extremenetworks.com, HTML first; the index is the Product Documentation page [23] |
-
-No login is needed for any of them.
-
-1. **End-of-sale list** [21]: static HTML of about 0.5 MB, readable with `curl` or
-   `mcp-server-fetch` (page through it with `start_index`). Each table row has four cells:
-   date (with a hidden `yyyymmdd` span that sorts correctly), product line, product, and
-   the notice link. Some links are written `href= "` with a space, so match `href=\s*"`
-   when parsing. The notice PDFs are on `extr-p-001.sitecorecontenthub.cloud` and
-   download without a browser; the dates and replacements are in the table "Affected
-   Products and Key Milestones" (EOS, EOSM, EOSL, Replacement).
-2. **Series list** [22]: the product catalogue (`/products#f-productcategorytitle=Switches`)
-   is rendered by a search widget, and its results do not appear even in `fetch_doc`. Read
-   `https://www.extremenetworks.com/sitemap.xml` and keep the `/products/switches/` and
-   `/products/routers/` paths; the second path segment is Extreme's product family
-   (universal-switches, extremexos-switches, vsp-and-voss-switches, industrial-switches,
-   slx-switches, trusted-delivery-switches). The site map also keeps pages of series that
-   are off sale, so check each against the end-of-sale list.
-3. **Data sheets**: each product page is static HTML with a "View Data Sheet" anchor whose
-   `href` is the PDF on `extr-p-001.sitecorecontenthub.cloud`. Convert it with `pdftotext
-   -layout` for tables, and with `pdftotext -raw` for the per-model interface lists: the
-   two-column layout puts each model name in the middle of its port list, so `-layout`
-   mixes neighbouring models, while `-raw` keeps each model followed by its own ports. Data sheets made in 2026 come out with spaces around hyphens in model numbers
-   ("5520 - 48T"), so normalise those before searching. A data sheet has no printed date or
-   version; cite the PDF file date (`pdfinfo` CreationDate).
-4. **Documentation** [23]: the index page is static HTML; each series or software page
-   behind it is rendered by JavaScript, so read it with `doc-fetcher` `fetch_doc`. Guides
-   and release notes live on `documentation.extremenetworks.com` as HTML topic pages under
-   `/<Guide Name>/...`, with the PDF at `/<Guide Name>/downloads/<file>.pdf`. To find a
-   topic, use `search_web` with `site:documentation.extremenetworks.com <terms>`.
 
 ## References
 

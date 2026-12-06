@@ -111,7 +111,7 @@ every HPE host they use refuses non-browser clients, and cisco.com answers them 
 Each browser load is slow and both sites notice bursts, so the tools make as few requests
 as they can: the most specific URL first, a parent page only when that fails. They call the endpoints that HPE's own pages
 use, which are undocumented and can change; the manual method is in
-[hpe.md](../../skills/vendor-matrix/hpe/hpe.md#documentation-sources). The code is in
+[hpe.md](../../skills/vendor-matrix/hpe/hpe.md#sources-and-references). The code is in
 `hpe.ts` (QuickSpecs, end-of-life notices), `hpe-aoscx.ts` (AOS-CX guides) and `cisco.ts`
 (Cisco data sheets), with their shared helpers in `hpe-common.ts`; the shared Chrome client is `browser.ts`, and text
 conversion `doc-text.ts`.

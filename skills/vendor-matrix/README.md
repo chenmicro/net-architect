@@ -19,6 +19,10 @@ editing a vendor file, together with the library-wide rules in
 - **Campus WLAN files** (`<vendor>/campus-wlan.md` and the like) follow the layout in
   [campus-network.md](../scenarios/campus-network.md#applying-the-groups-in-a-vendor-file),
   next to the access point groups they apply.
+- **Hub files start with `## Sources and references`**: the first `##` section, after the
+  title and any overview table. It holds the reference format per document type, the
+  vendor's trust order, and how to find each document. The other files in the folder
+  follow it and do not repeat it.
 - Every file ends with a `## References` section.
 
 ## What goes in a vendor file
