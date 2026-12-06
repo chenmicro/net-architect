@@ -2,7 +2,8 @@
 
 - **802.1X** is the standard for authenticated, encrypted-key wired/wireless port
   access — supplicant (endpoint) ↔ authenticator (switch/AP) ↔ authentication server
-  (RADIUS, e.g. Cisco ISE, Aruba ClearPass). Use it wherever the endpoint can run a
+  (RADIUS, e.g. Cisco ISE ([cisco/ise.md](../vendor-matrix/cisco/ise.md)), Aruba
+  ClearPass). Use it wherever the endpoint can run a
   supplicant (managed laptops, corporate devices).
 - **MAB** (MAC Authentication Bypass) is the fallback for devices that can't do
   802.1X (printers, older IoT, badge readers) — authenticates by MAC address against

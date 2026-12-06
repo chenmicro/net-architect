@@ -3,13 +3,15 @@
 **Scope: an overall design guide for a campus network built from Huawei, Cisco, HPE Aruba,
 HPE Juniper or Extreme products, alone or mixed.** It covers so far:
 
-1. [Network design](#network-design): choosing the campus solution (not written yet),
-   then the switch level for each place in the architecture, then the access points.
+1. [Network design](#network-design): choosing the campus solution, then the switch level
+   for each place in the architecture, then the access points.
 2. [Architecture](#architecture): the tiers, the L2/L3 boundary and redundancy.
 3. [Switch levels](#switch-levels): one level scale for the fixed campus switch series of
    all vendors, so that a design can compare series by what they do.
 4. [Wi-Fi](#wi-fi): the groups that order each vendor's access points, and how an access
    point sets the switch port it needs.
+5. [Campus solutions](#campus-solutions): what a vendor's solution file and its product
+   files record, so that solutions compare across vendors.
 
 Other parts are to follow. Industrial switches are out of scope. Product facts stay in each
 vendor's campus files, which apply the levels and groups to their own products; this file
@@ -38,6 +40,15 @@ holds the design rules.
    uplink and PoE.
 5. [wireless.md](../techniques/wireless.md): controller architecture, AP density and RF
    planning behind the Wi-Fi choices.
+6. [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md), with
+   [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md),
+   [cisco/ise.md](../vendor-matrix/cisco/ise.md),
+   [cisco/spaces.md](../vendor-matrix/cisco/spaces.md),
+   [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md) and
+   [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md): the vendors' campus
+   solutions, with their business model, fabric roles by level and scale, and one file per
+   product, laid out as in [Campus solutions](#campus-solutions). The
+   [nac.md](../techniques/nac.md) technique holds the mechanisms.
 
 ## Network design
 
@@ -46,10 +57,40 @@ points.
 
 ### Solution selection
 
-Choose the campus solution first: the vendor's campus architecture (fabric or
-traditional), its controller and management, and its licensing. The solution decides the
-vendors, whether the access layer is a fabric edge, and which roles distribution and core
-must carry. This step is not written yet.
+Choose the campus solution first. It decides the vendors, whether the access layer is a
+fabric edge, which roles distribution and core must carry, and the licence tier of every
+switch and access point. A solution is three choices, which the vendors sell, version and
+license apart, so each is made on its own:
+
+- **Campus fabric or none.** A fabric is the vendor's controller and its overlay: segmentation
+  by virtual network and group that follows the user across the campus, Layer 2 segments
+  stretched without spanning tree, and automated provisioning. It costs a controller sized for
+  the network, the vendor's upper licence tier on every fabric switch and access point, A3 access
+  switches and the border and control-plane roles on distribution or core; see the vendor's
+  solution file, which starts with its business model. Without a fabric the access layer is A1 or A2 and the licences stay at the base
+  tier.
+- **Network access control (NAC).** The RADIUS server that authenticates users and devices and
+  assigns their VLAN or group ([nac.md](../techniques/nac.md)). A campus needs one with or
+  without a fabric; a fabric's group-based policy takes its groups from the NAC, at the NAC's
+  upper licence tier. The vendor's NAC file gives its deployment sizes and licences.
+- **WLAN control**, below.
+
+The services the solution adds (location and IoT on the access points, experience monitoring,
+the endpoint agent) come with some licensing models and not others; the vendor's solution file
+lists which, and each service has its own file.
+
+Size the fabric before choosing switches:
+
+- **Controller size.** Size the controller by managed devices, concurrent endpoints and fabric
+  sites together, against the sizes in the vendor's controller file.
+- **Fabric sites.** Build fewer, larger fabric sites: each site needs its own border and
+  control-plane nodes. Split a location into several sites only where survivability, a
+  per-site limit or WAN latency calls for it. The vendor files give the site models and the
+  per-site limits.
+- **Latency.** A remote site shares the central controller, NAC and wireless controller only
+  within the round-trip limits in the vendor's controller and solution files. Where the WAN's round trip exceeds
+  the limit between a wireless controller and its access points, the site needs its own
+  wireless controller.
 
 Rules that hold already:
 
@@ -374,6 +415,75 @@ A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, 
 - **Open items**, where the vendor's documents leave a value unstated: what is missing,
   where it shows in the tables, and how to settle it.
 - **References**.
+
+## Campus solutions
+
+A vendor's campus solution is a set of products that the vendor sells, versions and licenses
+apart: the controller that builds the fabric, the NAC server, and services such as location and
+IoT, experience monitoring and the endpoint agent. Each vendor therefore has one solution file,
+which holds what ties the products together, and one file per product that is sold and run on
+its own. Where the vendor builds a product into another (the NAC into the fabric controller, for
+example), that product's file covers both. The solution file follows the switch levels and the
+Wi-Fi groups: the roles it lists point to the gate tables of the vendor's switch file and to the
+controllers of its WLAN file.
+
+### Applying the solution in a vendor file
+
+**Solution file** (`<vendor>/campus-solution.md`), in this order:
+
+- **Scope**: the controller release covered, its availability (general or controlled), and what
+  is left out.
+- **Business model**: first, since it decides the tier of every switch and access point. Each
+  licensing model the vendor sells, the tier that unlocks the fabric on switches, access points
+  and controllers, and a table of the services the subscription includes (NAC, location and
+  IoT, experience monitoring, endpoint agent) per model, each linked to its product file.
+- **Components**: one row per product (role in the solution, current release or models, file),
+  including the switches and the wireless.
+- **Fabric roles by level**: one table (Role, Level, What it does, Design rules); the series
+  that carry each role stay in the switch file's gate tables, linked, not copied. Then the
+  transits between sites, the wireless integration, and the fabric without the NAC.
+- **Site models**: the vendor's reference sites by endpoints, access points, fabric nodes,
+  control-plane and border nodes, and controller size.
+- **Fabric scale**: each fabric role per series, the fabric wireless controllers, and the
+  latency inside a site.
+- **Design limits**: the hard limits that change a design, each with its source.
+- **Open items** and **References**.
+
+**Controller file** (such as `cisco/catalyst-center.md`), in this order:
+
+- **Scope**: the release covered, its availability, and what is left out.
+- **Platforms**: the appliances and virtual appliance with their hardware.
+- **Assurance**: monitoring and analytics, checks of the fabric, management across several
+  controllers.
+- **Scale**: per appliance size (devices, endpoints, fabric sites, devices per site, virtual
+  networks), and the limits that split a site.
+- **Latency**: to the NAC and to the managed devices.
+- **Licensing**: the tier that unlocks each controller and assurance feature.
+- **Open items** and **References**.
+
+**NAC file** (such as `cisco/ise.md`), in this order:
+
+- **Scope**: the release covered and what is left out.
+- **Deployment models**: node roles, and the deployment sizes with their node counts and
+  concurrent sessions.
+- **Platforms**: the appliances on sale and the virtual and cloud platforms.
+- **Scale**: sessions per deployment and per node model, and the limits that decide a design.
+- **Licensing**: the tiers and what each unlocks, what consumes each tier, the other licences
+  (virtual appliance, device administration), and the ways to buy, including licences bundled
+  with switches.
+- **Placement**: where the nodes go and the latency they need.
+- **Open items** and **References**.
+
+**Service file** (location and IoT, experience monitoring, endpoint agent, such as
+`cisco/spaces.md`), in this order:
+
+- **Scope**: the release or documentation date covered, what the service does in a campus, and
+  what is left out.
+- **How it attaches to the network**: connectors, agents hosted on switches or access points,
+  or modules on the endpoint, with the platforms and releases they need.
+- **Licensing**: the tiers, how the service is counted, and what comes with each networking
+  licensing model versus bought on its own.
+- **Open items** and **References**.
 
 ## References
 

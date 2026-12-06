@@ -62,11 +62,13 @@ accessed, and a verification path naming the table or section that holds the fac
   version combinations are tested together) and for borrowing scale/timer
   guidance (e.g. max APs per WLC, max leafs per spine pair) rather than for
   novel or edge-case designs, which often fall outside what a CVD covers.
-- SD-Access (fabric-based campus, built on CVD guidance) is Cisco's routed-access/
-  overlay campus architecture — relevant whenever a campus design question leans
-  toward "routed access + segmentation via SGT" rather than traditional
-  three-tier (see [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture)
-  and [techniques/nac.md](../../techniques/nac.md)).
+- SD-Access is Cisco's campus fabric: routed access with a LISP and VXLAN overlay and SGT
+  segmentation, managed by Catalyst Center. Its CVD is the design guide. The campus solution's
+  business model, components and fabric are in [campus-solution.md](campus-solution.md), with
+  one file per product sold on its own: [catalyst-center.md](catalyst-center.md),
+  [ise.md](ise.md), [spaces.md](spaces.md), [thousandeyes.md](thousandeyes.md) and
+  [secure-client.md](secure-client.md). See
+  [scenarios/campus-network.md](../../scenarios/campus-network.md#solution-selection).
 
 ## Silicon One
 
@@ -83,7 +85,7 @@ accessed, and a verification path naming the table or section that holds the fac
 ## Catalyst vs. Nexus
 
 - **Catalyst** is the campus/enterprise-access product line — IOS-XE based,
-  optimized for port density, PoE, wireless integration (WLC/Mobility Express),
+  optimized for port density, PoE, wireless integration (Catalyst 9800 controllers, embedded wireless),
   and NAC/802.1X feature depth. Default choice for
   [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture),
   [wireless.md](../../techniques/wireless.md), [nac.md](../../techniques/nac.md), and
