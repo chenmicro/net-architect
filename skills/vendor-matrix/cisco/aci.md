@@ -609,6 +609,47 @@ an L3Out, so traffic enters at the pod where the endpoint lives [32]:
 A migration that keeps pod-local ingress must reproduce this on the target fabric, and
 the external routers' policy that depends on the /32s must be carried across.
 
+## ISE integration (Common Policy)
+
+APIC exchanges groups and IP bindings with Cisco ISE over pxGrid: ISE turns selected EPGs and
+ESGs into SGTs, and turns campus SGTs into external EPGs on chosen L3Outs. The ISE side, scale
+and behaviour are in [ise.md](ise.md#aci-integration-common-policy); the campus handoff in
+[campus-solution.md](campus-solution.md#data-center-handoff).
+
+- **Releases.** 6.1(1) introduced the integration as limited availability (beta); 6.1(2) added
+  shared services by route leaking across EPGs and microsegment EPGs; 6.1(3) changed the GUI
+  [35]. 6.2(1g) fixed three integration bugs: an external EPG in a campus L3Out missing
+  (CSCwk37514), configuration out of sync between APIC and ISE (CSCwj60150), and SGT bindings
+  missing on ACI (CSCwi86409) [36].
+- **ISE configures, APIC shows.** The connection appears under Integrations > ISE
+  Integrations, with its admin state (publish-and-listen, or listen only), the EPGs and ESGs
+  published to ISE, the SGTs subscribed, and both directions' bindings. The external EPGs ISE
+  creates sit under the tenant's L3Out, carry a banner saying they can be changed only from ISE,
+  and list their bindings under Operational > SGT Endpoints [35].
+- **Bindings are host prefixes.** Each SGT binding becomes a host subnet of the SGT's external
+  EPG [35]. An external EPG classifies by longest prefix match in a per-VRF table in which each
+  prefix points to one pcTag, so two external EPGs cannot hold the same subnet with the same
+  mask in one VRF; 0.0.0.0/0 always uses pcTag 15 [37].
+- **Shared services.** Campus prefixes arrive on the L3Out that holds the SGT external EPGs (the
+  "campus SGT L3Out"). To reach EPGs in another VRF, add a route-leaking external EPG on that
+  L3Out with the campus prefixes marked Shared Route Control Subnet, and attach the same shared
+  contract to it and, from ISE, to the SGT external EPG [35]. Shared services work from a campus
+  SGT to an EPG and from a campus SGT to an SGT [35].
+- **Restrictions with ingress enforcement** on the VRF of a campus SGT L3Out: no intersite
+  L3Out, no dynamic EPG classification in the same L3Out, and EPGs must be the providers of
+  shared-service contracts [35]. When ISE configures the first SGT external EPG, prefixes
+  learned on that L3Out can lose traffic for a few seconds [35].
+- **Where policy is enforced.** The VRF's policy control enforcement direction is ingress by
+  default. In general, a contract between an EPG and an L3Out external EPG in different VRFs is
+  enforced on the first leaf the packet hits, and for a shared L3Out the zoning rules are
+  installed only in the consumer VRF [38]. A campus SGT L3Out is the exception: with ingress
+  enforcement, traffic from a non-border leaf to the campus border leaf is enforced on the
+  border leaf [35]. So both directions between campus groups and DC EPGs are enforced on the
+  border leaves of the campus SGT L3Out.
+- **DC endpoints published to ISE** are the endpoints APIC has learned [35]. An endpoint object
+  exists only while the endpoint is learned [34], so a silent host has no binding in ISE until
+  the fabric learns it; see [Silent host detection](#silent-host-detection-arp-gleaning--gipo-tree).
+
 ## ACI Border Gateway (Heterogeneous Fabric Interconnect)
 
 ACI 6.1(x) introduced the **ACI Border Gateway (BGW)** — dedicated Nexus 9000
@@ -930,3 +971,11 @@ https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/6x/security-configuration/cis
 — verify the statement that "the objects representing endpoints (fvCEp, fvIp) are
 dynamically created and deleted based on the endpoint learning status." Checked
 2026-11-06 (search-result excerpt; section not read in full).
+
+[35] "Cisco APIC and Cisco ISE Integration," Cisco, updated Jan. 12, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/kb/cisco-apic-ise-integration.html (accessed 2026-12-08). Verification: "New and Changed Information"; "Guidelines and limitations for the Cisco APIC-ISE integration" (shared services, ingress restrictions, non-border leaf to campus-border leaf enforcement, traffic loss on the first SGT); "Supported scale numbers" note (SGT bindings serve as host prefixes); "Details from the Integrations tab" (admin state, Overview "DC endpoints", Endpoints tab); "Details from the Tenants tab" (banner, Operational > SGT Endpoints); "Configure route leaking for shared services".
+
+[36] "Cisco Application Policy Infrastructure Controller Release Notes, Release 6.2(1)," Cisco, updated Aug. 5, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/aci/apic/6x/release-notes/cisco-apic-release-notes-621.html (accessed 2026-12-08). Verification: "Resolved issues" (CSCwk37514, CSCwj60150, CSCwi86409, fixed in 6.2(1g)); release 6.2(1g) available Jan. 12, 2026.
+
+[37] "Troubleshoot ACI External Forwarding," Cisco, updated Aug. 10, 2022. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/application-policy-infrastructure-controller-apic/218046-troubleshoot-aci-external-forwarding.html (accessed 2026-12-08). Verification: "L3Out EPG" policy section, remarks under `vsh -c 'show system internal policy-mgr prefix'` (LPM table per VRF VNID, one pcTag per entry, no duplicate subnet and mask in a VRF, 0.0.0.0/0 uses pcTag 15).
+
+[38] "Troubleshoot ACI Security Policies - Contracts," Cisco, updated Aug. 5, 2022. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/application-policy-infrastructure-controller-apic/218030-troubleshoot-aci-security-policies-con.html (accessed 2026-12-08). Verification: "VRF policy control enforcement direction"; "Where is policy enforced?" table (Inter-VRF rows and the footnote "first leaf hit by the packet"); "Shared Layer 3 Out" (zoning rules only in the consumer VRF).

@@ -3,8 +3,8 @@
 **Scope: Cisco's on-premises campus solution, the SD-Access fabric managed by Catalyst Center,
 as documented for Catalyst Center 3.3.x, checked Dec. 6, 2026.** The file covers the business
 model (how the solution is licensed and which services come with it), the components and
-their files, and the SD-Access fabric: roles by level, site models, per-role scale and design
-limits. It applies the solution layout in
+their files, and the SD-Access fabric: roles by level, the handoff to a Cisco ACI data center,
+site models, per-role scale and design limits. It applies the solution layout in
 [campus-network.md](../../scenarios/campus-network.md#applying-the-solution-in-a-vendor-file).
 Each component that Cisco sells and runs on its own has its own file, listed in
 [Components](#components). See the [Cisco hub](cisco.md) for other product lines.
@@ -117,6 +117,44 @@ shared by up to 16 fabric sites, as a beta feature [11].
 **Without ISE.** Catalyst Center can build a fabric that segments by virtual network only, for a
 fabric at distribution that connects downstream to a Layer 2 switching domain [8].
 Group-based policy (SGTs) needs ISE; see [ise.md](ise.md).
+
+## Data center handoff
+
+An SD-Access site reaches the data center through an external border over an IP-based transit:
+VRF-lite and BGP, automated by Catalyst Center on the border. The transit carries no SGT [1].
+Toward a Cisco ACI data center the two fabrics stay independent, and three things are built
+separately:
+
+| Plane | How | Where |
+|---|---|---|
+| Routing | Each VN is handed off as its own VRF with eBGP (VRF-lite) [12], and reaches ACI on an L3Out [13] | Border configuration from Catalyst Center; L3Outs in APIC |
+| Groups and bindings | ISE's ACI connection: DC groups and their bindings to the borders over SXP, campus groups to ACI as external EPGs [13] | [ise.md](ise.md#aci-integration-common-policy), [aci.md](aci.md#ise-integration-common-policy) |
+| Policy | The campus policy in Catalyst Center, contracts in APIC [13] | Each controller |
+
+- **What Catalyst Center configures on the border.** The Layer 3 handoff makes the border's
+  external interface an 802.1Q trunk with one VLAN and SVI per VN on a switch, or a
+  subinterface per VN on a router, with eBGP per VN [14], [12]. Per external interface and VN
+  you enter the VLAN ID, and either pick an IP pool from which Catalyst Center assigns the /30s,
+  or enter the local and peer addresses yourself, not both [14], [12]. No access or routed port
+  is offered, so a peer that cannot be changed must accept an 802.1Q trunk; matching its VLANs
+  and addresses is done by entering them by hand. The peer side, including any route leaking
+  to shared services, is configured manually [12].
+- **Campus to DC is enforced on the border.** The border learns DC bindings over SXP as a
+  listener of the ISE PSNs, one connection per VN sourced from a loopback in that VN, and
+  enforces SGACLs on the handoff SVIs toward the DC with `cts role-based enforcement vlan-list`
+  [13]. With these bindings the borders filter traffic from the campus toward the ACI data
+  center [13].
+- **A DC core between the fabrics.** A Nexus 9000 in NX-OS mode forwards SGT-tagged packets
+  without stripping or changing the tag but does no SGT enforcement [15], so a DC core running
+  VRF-lite between the border and the ACI border leaves is transit only.
+- **Routing automation (NDO).** Nexus Dashboard Orchestrator 4.4 can automate the routing
+  plane: it reads the VNs from Catalyst Center with read-only access, creates a "shadow" VRF and
+  L3Out per VN in tenant `common` with a contract to the DC VRF's vzAny, and leaks the chosen
+  DC subnets into it [16]. It provisions only ACI; devices in between (an IPN) are configured
+  from its sample configuration [16]. Limits: limited availability, up to 32 VNs, up to two
+  ACI fabrics, up to 10 ACI VRFs per VN, no multicast, no IPv6 automation, and when a VN maps
+  to several ACI VRFs only non-overlapping prefixes can be shared [16]. It shares no groups;
+  ISE does that.
 
 ## Site models
 
@@ -231,3 +269,13 @@ sale ([campus-wlan.md](campus-wlan.md#access-controllers)).
 [10] "Cisco Catalyst Center Compatibility Matrix," SD-Access, Catalyst Center release 3.3.2, Cisco. [Online]. Available: https://www.cisco.com/c/dam/en/us/td/docs/Website/enterprise/catalyst_center_compatibility_matrix/index-sda.html (accessed 2026-12-06). Verification: select release 3.3.2 and read the "ISE" and "Wireless" sections (Catalyst 9800 and CW9800 controllers and embedded wireless platforms with compatible IOS XE releases); the same data is in resources/data-sda-min.json under "DNAC SDA Compatibility Matrix" → "3.3.2".
 
 [11] "Release Notes for Cisco Catalyst Center, Release 3.3.2," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/release-notes/3-3-2/cisco-catalyst-center-release-notes-3-3-2.html (accessed 2026-12-06). Verification: Table 5, "Shared wireless controller for multiple fabric sites" (beta, maximum 16 fabric sites); Table 6, "Security service insertion" limitation.
+
+[12] "SD-Access Deployment Using Cisco Catalyst Center," Cisco Validated Solution Profile, Cisco, updated Dec. 11, 2025. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/cisco-validated-solution-profiles/validated-profile-sda-deployment.html (accessed 2026-12-09). Verification: "Peer device and shared services routing" (each SVI on switching platforms or subinterface on router platforms tied to a VN, eBGP); the layer 3 handoff procedure (steps a and b manual on the peer device; table "Information required": the interface as a trunk port on a switch platform, a VLAN and SVI per VN, a /30 from a predefined pool or a customized peer address).
+
+[13] "Cisco Common Policy Integration Guide," Cisco, updated Jan. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/cisco-validated-solution-profiles/common-policy-integration-guide.html (accessed 2026-12-08). Verification: "Policy enforcement in SD-Access Border Nodes" (SXP listener per VN from a loopback in the VN, `cts role-based enforcement vlan-list` on the SVIs toward the fusion router, Figure 3).
+
+[14] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Provision SD-Access LISP Fabric Network," Cisco, updated Nov. 2, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/b_cisco_catalyst_center_ug_3_1_x_chapter_01110.html (accessed 2026-12-09). Verification: "Add a device as a border node", steps 7 to 11 (Layer 3 handoff: local AS number, TCP MSS on the handoff SVIs, Add External Interface, VLAN ID per virtual network, IP address pool or manual Local and Peer IP Address, not both).
+
+[15] "Cisco Nexus 9000 Series NX-OS Security Configuration Guide, Release 10.6(x)," chapter "Configuring Cisco TrustSec," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/security/cisco-nexus-9000-series-nx-os-security-configuration-guide-release-106x.pdf (accessed 2026-12-08). Verification: "SGT Tagged Packet" (N9K passes SGT-tagged packets unchanged; "NX-OS N9K does not do any SGT enforcement").
+
+[16] "Nexus Dashboard Orchestrator SD-Access and ACI Integration for ACI Fabrics, Release 4.4.x," Cisco, updated Jul. 29, 2024. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/ndo/4x/articles-441/nexus-dashboard-orchestrator-aci-sd-access-and-aci-integration-441.html (accessed 2026-12-08). Verification: "SD-Access and Cisco ACI Integration" (limited availability, shadow VRFs, read-only template in tenant common, contract to vzAny, IPN not provisioned); "SD-Access and Cisco ACI Integration Guidelines" (non-overlapping prefixes across mapped ACI VRFs, no IPv6 automation, no multicast); "Scalability of SD-Access and ACI Integration" (32 VNs, two ACI fabrics, 10 VRFs per VN); prerequisites (read-only Catalyst Center access).
