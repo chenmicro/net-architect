@@ -9,7 +9,7 @@ services:
   docker-sandbox:
     build: .
     # Same version as the LABEL in the Dockerfile.
-    image: docker-sandbox:1.2.0
+    image: docker-sandbox:1.5.0
     # Built here only, never pulled: no registry has this image.
     pull_policy: build
     container_name: docker-sandbox

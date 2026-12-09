@@ -7,7 +7,7 @@ headless Chromium, and is reached over SSH on a published port.
 | File | Purpose |
 |---|---|
 | [compose.yaml](compose.yaml) | The `docker-sandbox` service: security settings, published SSH port, mounts |
-| [Dockerfile](Dockerfile) | Image: Node 22 (Debian bookworm), Python 3, `uv`, Chromium, Noto fonts including CJK, OpenSSH server, poppler-utils (`pdftotext`, `pdfinfo`), LibreOffice without GUI (Writer, Calc, Impress), pandoc, unpacking tools (7-Zip, bsdtar, bzip2, zstd, cpio, rpm2cpio, unsquashfs, file), ARM64 binutils, OpenJDK 17 (headless JDK), git, curl, jq, rsync |
+| [Dockerfile](Dockerfile) | Image: Node 22 (Debian bookworm), Python 3, `uv`, Chromium, Noto fonts including CJK, OpenSSH server, poppler-utils (`pdftotext`, `pdfinfo`), LibreOffice without GUI (Writer, Calc, Impress), pandoc, unpacking tools (7-Zip, bsdtar, bzip2, zstd, cpio, rpm2cpio, unsquashfs, file), binwalk 3 with extra extractors (sasquatch, vmlinux-to-elf, uefi-firmware-parser, lz4, lzop, cabextract, dtc, Sleuth Kit, SRecord), ARM64 binutils, OpenJDK 17 (headless JDK), git, curl, jq, rsync |
 | [sshd_config](sshd_config) | Key-only login as `node`, no forwarding |
 | [entrypoint.sh](entrypoint.sh) | Creates the SSH host key on first start, then runs sshd |
 | [ssh_config.example](ssh_config.example) | Client SSH config for the agent's machine; copy to `ssh_config` (ignored) |
@@ -101,6 +101,13 @@ created with.
   `aarch64-linux-gnu-objdump` reads ARM64 binaries. Extract into `/workspace`, never
   `/share`. Signature files (`.cms`) can be read with `openssl cms -cmsout -print
   -inform DER -in <file>.cms`.
+- Firmware and software images whose layout is unknown: `binwalk <file>` lists what it
+  finds and at which offsets; `binwalk -eM -C /workspace/<out> <file>` extracts every
+  layer it recognises, recursively. Each layer is written out as a copy, so check free
+  space first: extraction can take several times the image size.
+  The image has no RAR extractor: RAR hits in Linux images are the format's signature
+  inside libraries and tools (libarchive, `magic.mgc`), not archives, and binwalk logs
+  them as failed extractions. Add `-x rar` to leave them out.
 
 ## Versions
 
@@ -108,4 +115,10 @@ The Dockerfile carries the image version in its `org.opencontainers.image.versio
 label, and `compose.yaml` tags the image with the same version. Bump both with every
 change to this folder, so `docker image ls docker-sandbox` shows which build runs.
 The Node base image, `node:22-bookworm-slim`, follows Node 22 on Debian 12; `uv` is
-pinned to an exact release.
+pinned to an exact release; binwalk is pinned to a crate version and built
+in a separate `rust:1-bookworm` stage, so only its binary reaches the image;
+vmlinux-to-elf and uefi-firmware are pinned on PyPI and built in a
+`debian:bookworm` stage (one of vmlinux-to-elf's dependencies needs a C compiler);
+`srec2bin` is a wrapper around SRecord's `srec_cat`, because binwalk 3.1.0 calls a
+command Debian doesn't ship; sasquatch is a pinned release `.deb`,
+checked against its SHA-256.
