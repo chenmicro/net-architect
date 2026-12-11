@@ -83,7 +83,7 @@ apply. Each file is a single atomic technique.
 | ARP | [arp.md](skills/techniques/arp.md) | RFC 826, flooding vs. suppression, gleaning, ARP/MAC timer mismatch, Linux neighbor cache |
 | STP | [stp.md](skills/techniques/stp.md) | PVST+ vs. MSTP vs. RSTP, root placement, cross-vendor interop |
 | FHRP | [fhrp.md](skills/techniques/fhrp.md) | VRRP (RFC 5798) vs. HSRP/GLBP, preemption, tracking, anycast gateway |
-| QoS | [qos.md](skills/techniques/qos.md) | Classification/marking/queuing, trust models, DSCP, DC vs. campus/WAN |
+| QoS | [qos.md](skills/techniques/qos.md) | DSCP service classes, classification and marking (incl. application recognition), layer and tunnel mapping (802.1Q, Wi-Fi UP, VXLAN/CAPWAP), queuing, vendor trust defaults |
 | Management Plane | [management-plane.md](skills/techniques/management-plane.md) | LLDP/CDP, RADIUS/TACACS+, SNMP/telemetry, port mirroring, NTP/syslog |
 | Network Performance Monitoring (NPM) | [npm.md](skills/techniques/npm.md) | Device, flow, packet, active-probe, and path evidence |
 | Application Performance Monitoring (APM) | [apm.md](skills/techniques/apm.md) | Taxonomy, host-agent vs. network-derived collection, selection |

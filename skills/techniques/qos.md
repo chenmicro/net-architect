@@ -1,128 +1,205 @@
 # Quality of Service (QoS)
 
-- QoS ensures predictable network behavior for traffic that is
-  delay-sensitive (voice, video), loss-sensitive (storage replication,
-  financial transactions), or bandwidth-constrained (real-time
-  collaboration). In Ethernet/IP networks, QoS operates at Layer 2 (802.1p
-  CoS, 3-bit priority in the VLAN tag) and Layer 3 (DSCP, 6-bit
-  Differentiated Services Code Point in the IP header).
+QoS gives traffic classes different treatment at each hop: a class gets a priority, a share of a
+link, a drop preference or a rate limit. In IP networks the class travels in the 6-bit
+Differentiated Services Code Point (DSCP) of the IP header [1]; the network edge classifies and
+marks traffic, and the nodes inside act on the marking alone [2]. Ethernet and Wi-Fi carry their
+own 3-bit priority, which devices map to and from the DSCP. The design question is end to end:
+one class model, one trust boundary, and the same treatment of each class across switches,
+wireless and the WAN, whatever the vendor.
 
-## The QoS architecture: classification → marking → queuing
+## Service classes and DSCP
 
-1. **Classification**: identify traffic by header fields (L2 CoS, L3
-   DSCP/IP-precedence, L4 port, protocol) or by ingress interface/VLAN.
-2. **Marking**: write (or rewrite) the CoS/DSCP/MPLS-EXP value so downstream
-   devices can act on it without re-classifying. Mark as close to the source
-   as possible.
-3. **Queuing/scheduling**: map marked traffic to egress queues with
-   bandwidth guarantees, priority (strict/low-latency), and congestion
-   avoidance (WRED/ECN).
+- **Per-hop behaviours (PHBs)**: the DSCP selects a PHB, the forwarding treatment at a node [1].
+  - *Default (DF)*: DSCP `000000`, best effort [1].
+  - *Class Selector (CS0 to CS7)*: DSCPs `xxx000`, kept for backward compatibility with IP
+    Precedence; a higher class selector gets forwarded no worse than a lower one [1].
+  - *Expedited Forwarding (EF)*: DSCP 46 (`101110`); low loss, low latency and low jitter,
+    for traffic that the edge of a domain polices to a negotiated rate [3].
+  - *Assured Forwarding (AF)*: four classes with three drop precedences each (AF11 to AF43);
+    within a class, packets with a higher drop precedence are dropped first [4].
+  - *Lower Effort (LE)*: DSCP 1 (`000001`), for traffic that should yield to best effort. It
+    replaces CS1 as the scavenger marking, because a domain that treats CS1 as a class selector
+    forwards it ahead of best effort, a priority inversion [5].
+  - *Non-Queue-Building (NQB)*: DSCP 45, for flows that send at low rates and build no queue;
+    they get a separate queue with the same forwarding preference as best effort and no
+    reserved capacity of their own [6].
+- **Service classes**: RFC 4594 sets out twelve classes and their DSCPs, and expects a
+  network to start with three or four classes for user traffic and add others as needed [7]:
+
+| Service class | DSCP | Examples [7] |
+|---|---|---|
+| Network control | CS6 | Routing |
+| Telephony | EF | IP telephony bearer |
+| Signaling | CS5 | IP telephony signaling |
+| Multimedia conferencing | AF41, AF42, AF43 | Adaptive video conferencing |
+| Real-time interactive | CS4 | Video conferencing, interactive gaming |
+| Multimedia streaming | AF31, AF32, AF33 | Streaming video and audio on demand |
+| Broadcast video | CS3 | Broadcast TV, live events |
+| Low-latency data | AF21, AF22, AF23 | Client/server transactions |
+| OAM | CS2 | Operations and management |
+| High-throughput data | AF11, AF12, AF13 | Store-and-forward applications |
+| Standard | DF | Undifferentiated applications |
+| Low-priority data | CS1; LE since RFC 8622 [5] | Traffic with no bandwidth assurance |
+
+## Classification and marking
+
+- **Classifiers**: a behaviour-aggregate (BA) classifier selects packets by the DSCP alone; a
+  multi-field (MF) classifier uses other header fields, such as addresses, ports and the
+  incoming interface [2]. Classification and marking usually happen at the boundary of a
+  Differentiated Services domain; marking close to the source is "pre-marking" [2].
+- **Trust**: a device that accepts the markings of arriving packets trusts them; an untrusted
+  port re-marks packets as they enter [8]. Where the trust boundary sits decides which
+  markings the network honours; defaults differ by vendor (see [Trust models](#trust-models)).
+- **Classification by application**: recognising the application from the payload or the flow
+  (deep packet inspection, signatures) is not standardised; each vendor runs its own engine and
+  application list. Only the export of the result has a specification: the IPFIX
+  `applicationId` information element is a Classification Engine ID plus a Selector ID [9],
+  carried over IPFIX [10]. For layer 7 applications the engine ID is PANA-L7, a proprietary
+  definition whose Selector ID is unique only among devices of the same vendor [9], so the
+  same application has different IDs from different vendors. RFC 6759 is an Informational RFC
+  written by Cisco [9].
+- **Metering and marking by rate**: a policer measures a class against a rate and colours
+  each packet green, yellow or red. The single-rate three-colour marker uses one rate and two
+  burst sizes [11]; the two-rate three-colour marker uses a committed and a peak rate [12]. The
+  colour then sets the AF drop precedence or drops the packet.
+
+## Mapping between layers
+
+- **Ethernet**: the 802.1Q tag carries a 3-bit priority (class of service, CoS, 0 to 7);
+  untagged frames, including the native VLAN of a trunk, carry none [13].
+- **Wi-Fi**: 802.11 carries a 3-bit User Priority (UP), and the UP selects one of four access
+  categories (AC_VO voice, AC_VI video, AC_BE best effort, AC_BK background) [8].
+  - *Downstream* (wired to wireless): RFC 8325 maps each RFC 4594 class to a UP: EF to UP 6
+    (voice), AF4x, CS4, AF3x and CS3 to UP 4 (video), CS5 to UP 5, AF2x to UP 3, OAM, AF1x
+    and DF to UP 0, and low-priority data to UP 1 (background); unused codepoints go to
+    UP 0 [8]. LE and legacy CS1 both map to UP 1 [5]. NQB gets its own queue in UP 0, or UP 3
+    or UP 5 where the hardware has no separate queue [6].
+  - *Upstream* (wireless to wired): an AP MUST NOT derive the DSCP from the UP that a client
+    set; where client markings are kept, the AP passes the client's DSCP through, except CS6
+    and CS7 [8]. The common default of DSCP = UP × 8 loses classes: it puts telephony (UP 6)
+    on CS6, the network control class [8].
+  - Passing through DSCP from unauthenticated devices is not recommended [8].
+- **Tunnels** (VXLAN, CAPWAP, GRE, IPsec): the outer header carries its own DSCP.
+  - *Uniform model*: copy the inner DSCP to the outer header at encapsulation and back at
+    decapsulation, so the tunnel is invisible to QoS [14].
+  - *Pipe model*: the egress uses the inner DSCP and ignores the outer one; IPsec tunnels
+    usually follow it [14].
+  - *ECN*: an encapsulator in normal mode copies the inner ECN field to the outer header, and
+    the decapsulator carries a Congestion Experienced mark from the outer header into the
+    inner one [15].
+  - Which model a device follows, and whether the outer DSCP can be set apart from the inner
+    one, is in the device's vendor file ([capwap.md](capwap.md), [vxlan.md](vxlan.md)).
+
+## Queuing, scheduling and congestion
+
+- **Queues**: each egress port has a small number of queues, and classes map to them by DSCP
+  or CoS; a device has fewer queues than RFC 4594 has classes, so classes share queues.
+- **Scheduling**: a strict-priority queue serves EF traffic first; the edge of a domain
+  SHOULD police EF to a negotiated rate and drop the excess [3], which also keeps the queue from
+  starving the others. The other queues share the rest by weight.
+- **Congestion avoidance**: active queue management drops or ECN-marks packets before a queue
+  fills; operational deployments SHOULD use it [16]. Random Early Detection (RED) and its
+  weighted variant (WRED, drop thresholds per drop precedence) are the common forms. With
+  ECN, an ECN-capable packet is marked Congestion Experienced instead of being dropped [17].
+- **Policing and shaping**: a policer drops or re-marks traffic above a rate [11], [12]; a
+  shaper delays it to a rate, typically at the WAN edge to match the carrier's committed rate.
 
 ## Cross-vendor / variants
 
-QoS is not a single protocol — it's a set of behaviors built on IP/Ethernet
-fields that are standard, but **the trust model and default behavior differ
-by vendor**. When connecting Cisco to Huawei, the two sides can carry each
-other's marked traffic correctly, but they won't necessarily *trust* it
-out of the box.
-
 ### Trust models
 
-| Vendor | Default trust | What it means |
+What an interface does with arriving markings when no QoS policy is configured:
+
+| Platform (release) | Default | Detail |
 |---|---|---|
-| **Cisco** (Catalyst, IOS-XE) | Ports default to **untrusted** | Ingress CoS/DSCP is reset to 0 unless `mls qos trust dscp` or `trust cos` is configured [1]. |
-| **Cisco** (Nexus, NX-OS) | Ports default to **trust DSCP** | Nexus switches trust incoming DSCP markings by default (the DC-oriented assumption is that the marking was done at the hypervisor/NIC) [2]. |
-| **Huawei** (CloudEngine, VRP) | Ports default to **untrusted** (per-port) but can be set to trust DSCP/802.1p | Similar to Cisco IOS-XE — explicit trust config is needed. |
-| **Huawei** (NetEngine, VRP) | Typically **trust DSCP** on routed interfaces | Router behavior — trusting L3 markings is the norm. |
+| Cisco Catalyst 9300 (IOS XE 26.x) | Trusts DSCP | DSCP and precedence are preserved and set the queue; a pure Layer 2 packet falls back to CoS, which is rewritten to 0 unless a CoS table-map policy keeps it [13] |
+| Cisco Nexus 9000 (NX-OS 10.6(x)) | Trusts DSCP | DSCP is preserved unless a QoS policy sets it; Layer 3 ports trust DSCP [18] |
+| Huawei CloudEngine S (V600R026C00) | Layer 2: 802.1p; Layer 3: DSCP | A Layer 2 interface trusts the 802.1p of tagged packets and gives untagged packets the interface priority, 0 (best effort); outgoing DSCP is not re-marked [19] |
+| Huawei CloudEngine 9800/8800/6800 (V300R026C00) | Layer 2: 802.1p; Layer 3: DSCP | As the CloudEngine S [20] |
+| HPE Aruba CX 5420/6200/6300/6400 (AOS-CX 10.19) | Trust none | Ignores all packet headers and gives every packet the local priority of CoS map entry 0 [21] |
+| Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22] |
 
-The interop risk: a Cisco Catalyst port (untrusted by default) connected to a
-Huawei CE port (also untrusted by default) strips all QoS markings in both
-directions — neither side trusts the other's traffic. Fix it by explicitly
-configuring `trust dscp` on the inter-switch link on both sides.
+### Application recognition
 
-### Marking alignment
-
-DSCP values and their intended per-hop behavior (PHB) are standardized
-(RFC 2474 [3] / RFC 2475 [4]), but **what each value means** — which traffic
-class it maps to —
-is organization-specific. A DSCP value of 46 (EF, Expedited Forwarding,
-commonly used for voice) maps to the same PHB on Cisco and Huawei, but
-Cisco's default queue mapping may differ from Huawei's default.
-
-- The fix is not a protocol change — it's a **documented QoS design**: agree
-  on a DSCP-to-queue mapping, configure it explicitly on both sides, and
-  validate with `show policy-map interface` during commissioning.
-
-### Congestion management: WRED vs. Tail Drop
-
-Both vendors support WRED (Weighted Random Early Detection) to avoid TCP
-global synchronization during congestion. The WRED profile (min/max
-thresholds, drop probability) must be aligned if both sides enforce
-congestion management on the same flow direction.
+Each vendor's recognition engine has its own application list and IDs [9]; a multi-vendor
+network cannot share application IDs between engines, so the class model, not the
+application, is what the vendors share.
 
 ## Design considerations
 
-### Cross-vendor checklist
-
-1. **Trust model**: explicitly configure `trust dscp` on inter-switch
-   physical links — don't rely on platform defaults.
-2. **DSCP-to-queue mapping**: publish the mapping table (which DSCP values go
-   to which queue, which queue gets priority/strict scheduling) and configure
-   it identically on both sides.
-3. **Ingress marking**: if re-marking happens at the edge (e.g., marking
-   traffic from a specific VLAN with a specific DSCP), document where the
-   marking occurs — mark once, as close to the source as possible, and let
-   downstream devices trust the marking.
-4. **Queue depth and buffer**: Cisco and Huawei switches have different
-   buffer architectures (shared vs. per-port, deep vs. shallow).
-   PFC/ECN-based lossless Ethernet for RoCEv2
-   ([roce.md](roce.md)) is a separate
-   concern with its own requirements beyond generic QoS.
-5. **Voice/video**: EF (DSCP 46) traffic should map to a strict-priority
-   (LLQ/Priority Queue) on both sides; AF41 (DSCP 34) for interactive video
-   with guaranteed bandwidth — these mappings must match or one side drops
-   what the other considers critical.
-
-### DC vs. campus/WAN edge
-
-- **DC fabric**: most east-west traffic is trusted by default (marked by the
-  server/hypervisor). QoS is typically simplified to a small number of
-  classes (e.g., lossless RoCEv2 class, best-effort, maybe a control-plane
-  class) rather than the 8–12 class campus/WAN model.
-- **Campus/WAN edge**: more classes (voice, video, transactional data, bulk
-  data, scavenger), explicit trust boundaries at access ports, and
-  policers/shapers at the WAN edge to match carrier CIR. Cross-vendor QoS
-  alignment matters most at the WAN edge handoff.
+1. **One class model, end to end.** Pick the classes from RFC 4594 [7], start with few, and map
+   them to the queues each platform has. Mark LE, not CS1, for scavenger traffic [5].
+2. **Set trust explicitly on every inter-device link.** The defaults disagree
+   ([Trust models](#trust-models)): a Catalyst or Nexus port queues by DSCP; an Aruba CX port
+   ignores every marking; a Layer 2 CloudEngine port and Switch Engine use the 802.1p priority
+   and ignore the DSCP [13], [18]–[22]. A
+   mixed-vendor link needs DSCP trust configured on both ends.
+3. **Mark at the access edge.** Trust endpoints only where their markings are wanted (IP
+   phones, managed hosts); re-mark the rest at the access port or the AP [2], [8].
+4. **Wi-Fi upstream: pass DSCP, not UP.** Do not let the AP derive DSCP from the client's UP;
+   pass the client DSCP through where it is trusted, or re-mark it [8].
+5. **Check every tunnel.** VXLAN, CAPWAP and WAN tunnels each decide whether the outer DSCP
+   follows the inner one [14]; the underlay queues on the outer DSCP only.
+6. **Data center versus campus.** A data center fabric usually has few classes and a lossless
+   class for RoCEv2 ([roce.md](roce.md)); a campus has more classes, trust boundaries at the
+   access ports, and shaping at the WAN edge.
 
 ## Relationship to other techniques
 
-- [roce.md](roce.md) — PFC/ECN-based lossless Ethernet for RoCEv2 is a
-  separate QoS class with its own buffer and congestion-control requirements
-  beyond generic DSCP-based QoS.
-- [campus-network.md](../scenarios/campus-network.md#architecture) — campus QoS design has more classes
-  and explicit trust boundaries at access ports, vs. the simplified DC model.
+- [roce.md](roce.md): PFC and ECN for lossless RoCEv2 are a separate class with their own
+  buffer and congestion rules.
+- [capwap.md](capwap.md) and [vxlan.md](vxlan.md): the tunnels whose outer DSCP carries the
+  class across the wireless and fabric underlay.
+- [npm-apm.md](npm-apm.md): flow export, where IPFIX carries the recognised application.
+- [multipath-load-balancing.md](multipath-load-balancing.md): Cisco policy-driven dynamic load
+  balancing selects traffic through QoS classification.
+- [campus-network.md](../scenarios/campus-network.md#campus-solutions): the campus
+  Application experience sections (application recognition, classification and marking,
+  queuing and scheduling, application policy) and where each vendor file holds them.
 
 ## References
 
-[1] Cisco, "QoS Trust Behavior on Catalyst Switches," Cisco IOS-XE QoS
-    Configuration Guide.
-    *Changeable* — verify at Cisco IOS-XE Configuration Guides:
-    https://www.cisco.com/c/en/us/support/ios-nx-os-software/ios-xe-17/products-installation-and-configuration-guides-list.html
-    Search current guide for "QoS trust" or "mls qos trust."
-    Last confirmed: not fetched — written from architecture knowledge.
+[1] K. Nichols, S. Blake, F. Baker, and D. Black, "Definition of the Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers," RFC 2474, Dec. 1998; Proposed Standard, updated by RFC 3168, 3260, 8436. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2474 — §3 (6-bit DSCP); §4.1 (Default PHB, `000000`); §4.2.2.2 (Class Selector codepoints `xxx000` and their ordering).
 
-[2] Cisco, "Configuring QoS on Nexus 9000 Series Switches," Cisco NX-OS QoS
-    Configuration Guide.
-    *Changeable* — verify at Cisco Nexus 9000 Configuration Guides:
-    https://www.cisco.com/c/en/us/support/switches/nexus-9000-series-switches/products-installation-and-configuration-guides-list.html
-    Select current NX-OS release, search guide for "QoS" or "trust DSCP."
-    Last confirmed: not fetched — written from architecture knowledge.
+[2] S. Blake, D. Black, M. Carlson, E. Davies, Z. Wang, and W. Weiss, "An Architecture for Differentiated Services," RFC 2475, Dec. 1998; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2475 — §1.2 (BA and MF classifier definitions); §2.3.4 (location of traffic conditioners and MF classifiers; pre-marking in the source domain).
 
-[3] K. Nichols, S. Blake, F. Baker, D. Black, "Definition of the
-    Differentiated Services Field (DS Field) in the IPv4 and IPv6 Headers,"
-    RFC 2474, December 1998.
-    [Online]. Available: https://www.rfc-editor.org/rfc/rfc2474
+[3] B. Davie et al., "An Expedited Forwarding PHB (Per-Hop Behavior)," RFC 3246, Mar. 2002; Proposed Standard. [Online]. Available: https://www.rfc-editor.org/rfc/rfc3246 — §2 (EF definition); §2.7 (recommended codepoint `101110`); §3 (edge SHOULD police EF to a negotiated rate and drop the excess).
 
-[4] S. Blake, D. Black, M. Carlson, E. Davies, Z. Wang, W. Weiss,
-    "An Architecture for Differentiated Services," RFC 2475, December 1998.
-    [Online]. Available: https://www.rfc-editor.org/rfc/rfc2475
+[4] J. Heinanen, F. Baker, W. Weiss, and J. Wroclawski, "Assured Forwarding PHB Group," RFC 2597, June 1999; Proposed Standard. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2597 — §2 (four classes, three drop precedences); §6 (recommended codepoints AF11 to AF43).
+
+[5] R. Bless, "A Lower-Effort Per-Hop Behavior (LE PHB) for Differentiated Services," RFC 8622, June 2019; Proposed Standard, updates RFC 4594 and 8325. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8622 — §6 (codepoint `000001`, the CS1 priority inversion); §11 (LE and legacy CS1 to UP 1 in RFC 8325).
+
+[6] G. White, T. Fossati, and R. Geib, "A Non-Queue-Building Per-Hop Behavior (NQB PHB) for Differentiated Services," RFC 9956, May 2026; Proposed Standard, updates RFC 8325. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9956 — §4 (DSCP 45); §3 (separate queue, forwarding preference equal to Default, no reserved capacity); §7.3.2 (Wi-Fi: separate queue in UP 0, else UP 3, else UP 5).
+
+[7] J. Babiarz, K. Chan, and F. Baker, "Configuration Guidelines for DiffServ Service Classes," RFC 4594, Aug. 2006; Informational, updated by RFC 5865 and 8622. [Online]. Available: https://www.rfc-editor.org/rfc/rfc4594 — Figure 3 (DSCP to service class mapping) and the paragraph after it (three or four classes to start).
+
+[8] T. Szigeti, J. Henry, and F. Baker, "Mapping Diffserv to IEEE 802.11," RFC 8325, Feb. 2018; Proposed Standard, updated by RFC 8622 and 9956. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8325 — §1.6 (trust); §2.4 (default UP-to-DSCP mapping and its conflicts); Figure 1 (downstream DSCP to UP and AC); §5.2 (APs MUST NOT map client UP to DSCP); §5.3 (DSCP passthrough except CS6 and CS7; not from unauthenticated devices).
+
+[9] B. Claise, P. Aitken, and N. Ben-Dvora, "Cisco Systems Export of Application Information in IP Flow Information Export (IPFIX)," RFC 6759, Nov. 2012; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc6759 — §4 Figure 1 (applicationId: Classification Engine ID and Selector ID); §4.1 Table 1 (PANA-L7, engine ID 13, Selector ID global across one enterprise's devices).
+
+[10] B. Claise, B. Trammell, and P. Aitken, "Specification of the IP Flow Information Export (IPFIX) Protocol for the Exchange of Flow Information," RFC 7011 (STD 77), Sep. 2013; Internet Standard. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7011
+
+[11] J. Heinanen and R. Guerin, "A Single Rate Three Color Marker," RFC 2697, Sep. 1999; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2697 — §1 (CIR, CBS, EBS; green, yellow, red).
+
+[12] J. Heinanen and R. Guerin, "A Two Rate Three Color Marker," RFC 2698, Sep. 1999; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2698 — §1 (PIR and CIR).
+
+[13] "Quality of Service Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9300 Switches)," Cisco, PDF modified Nov. 3, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/qos/b_26x_qos_9300_cg.html (accessed 2026-12-11). Verification: Configuring QoS > QoS Implementation > Layer 2 Frame Prioritization Bits (CoS in the 802.1Q tag, native VLAN untagged); > Trust Behavior > Trust Behavior for Wired Ports ("the default trust mode for a port is DSCP based", fallback to CoS, Table 7); > Default Wired QoS Configuration; Example: Table Map Configuration to Retain CoS Markings (CoS rewritten to 0 without the policy).
+
+[14] D. Black, "Differentiated Services and Tunnels," RFC 2983, Oct. 2000; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2983 — §3.1 (uniform and pipe models); §5.1 (IPsec tunnels usually follow the pipe model).
+
+[15] B. Briscoe, "Tunnelling of Explicit Congestion Notification," RFC 6040, Nov. 2010; Proposed Standard, updated by RFC 9601. [Online]. Available: https://www.rfc-editor.org/rfc/rfc6040 — §4.1 (normal mode copies the ECN field); §4.2 Figure 4 (decapsulation).
+
+[16] F. Baker and G. Fairhurst, Eds., "IETF Recommendations Regarding Active Queue Management," RFC 7567 (BCP 197), July 2015; obsoletes RFC 2309. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7567 — §4.1 (deployments SHOULD use AQM); §1.2 (RED).
+
+[17] K. Ramakrishnan, S. Floyd, and D. Black, "The Addition of Explicit Congestion Notification (ECN) to IP," RFC 3168, Sep. 2001; Proposed Standard, updated by RFC 4301, 6040, 8311, 9768. [Online]. Available: https://www.rfc-editor.org/rfc/rfc3168 — §5 (ECT and CE codepoints; marking instead of dropping).
+
+[18] "Cisco Nexus 9000 Series NX-OS Quality of Service Configuration Guide, Release 10.6(x)," Cisco, PDF modified Nov. 23, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/qos/cisco-nexus-9000-series-nx-os-quality-of-service-configuration-guide-106x.html (accessed 2026-12-11). Verification: Configuring Marking > About Marking > Trust Boundaries; Configuring Marking > Configuring DSCP Port Marking ("The default behavior of the device is to preserve the DSCP value or to trust DSCP"; DSCP trusted on Layer 3 ports).
+
+[19] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > QoS Configuration > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1: trusted priority in Layer 2 and Layer 3 mode, PHB-to-DSCP mapping of outgoing packets disabled, interface priority 0; Table 4: internal priority to queue); > Configuring DiffServ Domain-based Priority Mapping > Specifying the Packet Priority Trusted on an Interface. Confirmed Dec. 11, 2026.
+
+[20] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei, V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in: Configuration > Configuration Guide > QoS Configuration > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1); > Configuring DiffServ Domain-based Priority Mapping > Specifying the Packet Priority Trusted on an Interface. Confirmed Dec. 11, 2026.
+
+[21] "Quality of Service Guide, AOS-CX 10.19, 5420, 6200, 6300, 6400 Switch Series," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-commands/qos-trust.html (accessed 2026-12-11). Verification: QoS commands > qos trust (parameter `none`: "Ignores all packet headers ... CoS map entry 0. Default."); QoS overview > QoS on the switch > QoS trust.
+
+[22] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-11). Verification: Quality of Service > Configuring Traffic Groups > Enabling and Disabling 802.1p Examination ("enabled by default"); > Enabling and Disabling Diffserv Examination ("disabled by default"), pp. 1452–1453.
