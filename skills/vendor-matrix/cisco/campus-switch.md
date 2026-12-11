@@ -4,7 +4,10 @@
 Catalyst 1200/1300, Catalyst 9000, C9000 Smart Switches and Industrial Ethernet. It
 groups the series by generation so a design can tell an older platform from its
 successor. It has a chassis ladder, fixed switches by level (distribution and core, then access),
-and an industrial ladder. Meraki MS switches and embedded switches (ESS) are
+and an industrial ladder, then the switch's part of the campus Application experience sections
+(application recognition, classification and marking, queuing and scheduling, application
+policy) as the [campus guide](../../scenarios/campus-network.md#product-files) lays them out,
+for the Catalyst 9300 on IOS XE 26.x. Meraki MS switches and embedded switches (ESS) are
 out of scope. See the [Cisco hub](cisco.md) for other product lines; data center
 Nexus switches are in [nexus-hardware.md](nexus-hardware.md).
 
@@ -104,8 +107,8 @@ the upgrade path for Catalyst 6500 and 6800 [8].
 
 ### Feature gates
 
-The core chassis differ by supervisor generation. Rows list the features that differ, from
-Cisco Feature Navigator, all releases (CAT9600 for SUP-1, C9600X-SUP-2, C9610-SUP-3/3XL)
+The core chassis differ by supervisor generation. Rows list the features that differ, and
+AVC/NBAR2, which the access series and Catalyst 9400 have, from Cisco Feature Navigator, all releases (CAT9600 for SUP-1, C9600X-SUP-2, C9610-SUP-3/3XL)
 [23]; the two Layer 2 border rows come from the 9600 data sheet [19]. An empty cell means the
 source lists no support; † = Feature Navigator lists it but the data sheet says "not
 available".
@@ -122,18 +125,23 @@ available".
 | ESI multihoming | ✓ | ✓ † |  |
 | Layer 2 border handoff | ✓ |  |  |
 | SD-Access Layer 2 border | ✓ |  |  |
+| AVC/NBAR2 |  |  |  |
 
 - **Open conflicts**: the 9600 data sheet lists MPLS-TE as "not available at FCS, but it is
   hardware capable" and EVPN centralized gateway and ESI multihoming as "Not available" on
   C9600X-SUP-2; Feature Navigator lists "MPLS-TE: AutoTunnel Mesh Groups", "Asymmetric IRB
   (Centralized Gateway)" and "ESI Multihome" features for it [19], [23].
+- **AVC/NBAR2**: the 9600 System Management Configuration Guide for IOS XE 26.x has no
+  application recognition chapter [42], and the Cisco C9000 AVC guide lists the C9350 only
+  [43].
 - C9610: NAT came in IOS XE 26.1.1a. StackWise Virtual, SD-Access and Flexible NetFlow are
   "not available at FCS, but it is hardware capable"; MPLS VPN labels "will be available in
   future software releases" [17], [24], [25]. Rosen MVPN is listed on all three [23].
 - Catalyst 9400 (C9400X-SUP-2/2XL), the modular access chassis, has redundant supervisors,
   StackWise Virtual "with ISSU", up to 384 PoE ports (full UPOE+ 90 W on 260 at maximum
   power), 100G hardware IPsec, and the SD-Access edge, border, control plane and embedded
-  wireless roles; "ETA is currently not supported in C9400X-SUP-2/2XL" [18], [21]. The 9600
+  wireless roles; "ETA is currently not supported in C9400X-SUP-2/2XL" [18], [21]. AVC/NBAR2
+  runs on C9400X-SUP-2/2XL from IOS XE 17.7.1 [44]. The 9600
   has no PoE, and its SD-Access edge is "Not available" [19], [21].
 
 ## Distribution and core
@@ -163,7 +171,8 @@ models are distribution: more than half their downlinks are 25G.
 ### Feature gates
 
 The D series have the features of the access series in the same data sheet: see the feature
-gates under [Access](#access). The core rows list the features that differ, from Cisco Feature Navigator, all releases
+gates under [Access](#access). The core rows list the features that differ, and AVC/NBAR2,
+which the access series have, from Cisco Feature Navigator, all releases
 [23]; SD-Access rows come from the Catalyst Center compatibility matrix [21] and the Layer 2
 border row from the 9500 data sheet [3]. An empty cell means the source lists no support;
 † = Feature Navigator lists it but the data sheet says no or "not available"; ‡ = the data
@@ -184,12 +193,17 @@ sheet lists it but Feature Navigator does not.
 | SD-Access edge [21] | ✓ |  |  |
 | SD-Access Layer 2 border | ✓ |  |  |
 | SD-Access embedded wireless [21] | ✓ |  | ✓ |
+| AVC/NBAR2 |  |  |  |
 
 - **Open conflicts**: the 9500 data sheet marks EVPN centralized gateway and ESI
   multihoming "No" for 9500X and does not list PTP for it, while Feature Navigator lists
   "Asymmetric IRB (Centralized Gateway)", "ESI Multihome" and PTP features [3], [23]. The
   C9550 data sheet says MPLS VPN is "not available at FHS"; Feature Navigator lists L3VPN and
   MPLS VPNv4/v6 interworking [16], [23]. Feature Navigator lists no AVB for any core switch [23].
+  The 9500 System Management Configuration Guide for IOS XE 26.x has the AVC chapter, but its
+  feature history gives AVC "only on the C9500-12Q, C9500-16X, C9500-24Q, C9500-40X models";
+  for 9500 high performance Feature Navigator lists "SDAVC Support on 9500H" and no NBAR or
+  AVC feature [45], [23]. The Cisco C9000 AVC guide lists the C9350 only, not the C9550 [43].
 - C9550 adds StackWise Virtual on all front ports and ISSU; BGP EVPN and SD-Access need IOS XE
   26.2.1 [16], [26]. Its "MKA high availability" ("HA/SSO support for MKA") is listed;
   9500X lists it as "not available at FCS, but it is hardware capable" [23], [3].
@@ -455,8 +469,100 @@ in their data sheets or support pages [1].
 - The IE3105, IE3505 and IE3505H models carry advanced features over the IE3100,
   IE3500 and IE3500H in the same chassis [13]–[15].
 
-## References
+## Application experience
 
+### Application recognition
+
+Catalyst 9300, IOS XE 26.x. Which series carry AVC/NBAR2 and the licence it needs are in the
+feature gates of [Access](#access), [Distribution and core](#distribution-and-core) and the
+[Chassis ladder](#chassis-ladder).
+
+- **Engine**: Application Visibility and Control (AVC) recognises applications by deep packet
+  inspection with the NBAR2 engine, on wired access ports of a standalone switch or a stack.
+  NBAR2 starts when protocol discovery is enabled on the interface, or when a QoS policy with a
+  `match protocol` classifier is attached [40].
+- **Protocol packs**: a protocol pack holds the application signatures and attributes; each
+  release bundles one, and a newer or older pack loads without a reload. In a stack every
+  member needs the same pack file in flash; a member without it reloads when the pack is
+  loaded [40].
+- **Custom applications**: by HTTP fields, TLS server name (SNI) or certificate common name,
+  DNS domain name, a server name in any of these three, Layer 3/4 tuple (addresses, DSCP,
+  ports, direction) or payload byte offset; custom applications take precedence over built-in
+  ones and carry a selector ID for reporting [40].
+- **Flow export**: wired AVC Flexible NetFlow exports client, server and application statistics
+  per interface, with a fixed set of fields; four AVC flow monitors per direction, interface and
+  IP version [40].
+- **Limits** (Catalyst 9300, IOS XE 26.x) [40]:
+  - IPv4 unicast TCP and UDP only; no IPv6 classification.
+  - About 200 flows per access port: 20,000 bidirectional flows per 48 access ports, 10,000
+    per 24; 2,000 new connections per second per stack member at under 50% CPU.
+  - Not on the management port; not with transmit SPAN on the same interface; not with ACL
+    logging on the same switch; with Encrypted Traffic Analytics on the same port, IPv4
+    unicast only.
+- **Open conflict**: the same guide says NBAR-based QoS is supported on Layer 2 access and
+  trunk ports, and that attachment to trunk ports is not supported [40].
+
+### Classification and marking
+
+Catalyst 9300, IOS XE 26.x.
+
+- **Default**: a port trusts DSCP; a pure Layer 2 packet falls back to CoS, rewritten to 0
+  unless a policy keeps it [39] (other vendors in [qos.md](../../techniques/qos.md#trust-models)).
+- **Classifiers**: ACLs, DSCP, precedence, CoS, VLAN, TTL, packet length and Layer 2 source or
+  destination miss [39]. Source and destination groups (SGT, DGT) classify on ingress only, not
+  on tunnel interfaces; up to 4,096 DGTs, an ID pool shared with SGACLs, which take it
+  first at startup [39].
+- **By application**: a class matches an NBAR2 protocol, or the NBAR attributes
+  business-relevance and traffic-class (from IOS XE 16.8.1a); a port takes one of the two kinds
+  [40]. Limits (Catalyst 9300, IOS XE 26.x) [40]:
+  - Marking and policing only; `match protocol` is refused in a policy that queues.
+  - Up to 255 protocols matched at once across all policies.
+  - Physical Layer 2 and Layer 3 ports only: not SVIs, sub-interfaces or port-channel members.
+  - The first packets of a flow are forwarded before the application is recognised, so they
+    miss the application's marking.
+- **Policing and marking**: single-rate two-colour and dual-rate three-colour policers; table
+  maps translate one marking to another, with up to eight for exceed and eight for violate
+  markdown [39].
+- **EtherChannel**: QoS is not supported on the EtherChannel interface; policies go on the
+  member ports, and members with different policies act independently [39].
+- **Fabric edge** (SD-Access): the edge node's downlinks classify and mark with NBAR2 and
+  honour CoS and DSCP at the trust boundary; the marking is copied to the outer IP header of
+  the VXLAN packet [41].
+
+### Queuing and scheduling
+
+Catalyst 9300, IOS XE 26.x [39].
+
+- **Queues**: eight egress queues per port, two of them priority queues (levels 1 and 2), with
+  a single-rate two-colour policer on each. With a priority queue configured, a port carries
+  99.6% of line rate, for a latency under 20 µs.
+- **Default**: without a policy a port has two queues, control packets in queue 0 and the rest
+  in queue 1, and no priority queue.
+- **Scheduling**: minimum bandwidth by rate, percentage or remaining percentage, one kind per
+  policy; unallocated bandwidth is shared equally between the bandwidth queues.
+- **Drops**: weighted tail drop with three thresholds per queue (defaults 80%, 90% and 400% of
+  the queue); WRED by DSCP, CoS or precedence.
+- **Buffers**: hard buffers reserved per queue and soft buffers shared through Dynamic
+  Threshold and Scaling; the egress pool holds 5,705 hard and 27,024 soft buffers, 10.1 MB in
+  all. C9300-24UB and -48UB get large buffers when booted in non-stacking mode
+  (`qos stack-buffer disable`); C9300-24UXB does not take the command and always boots in
+  stacking mode.
+- **Shaping**: hierarchical policies give port shapers, aggregate policers and per-VLAN
+  policies; hierarchical shaping is a port shaper only (parent class-default with shaping).
+
+### Application policy
+
+Catalyst 9300, IOS XE 26.x.
+
+- **Modular QoS CLI**: class maps and policy maps, attached per interface and direction [39].
+- **Auto-QoS**: one interface command (trust, VoIP, video and the like) generates the class
+  maps, the input policy, the trust setting and one eight-queue egress policy shared by every
+  Auto-QoS port. The generated commands can override existing configuration without warning;
+  Auto-QoS compact hides them from the running configuration [39].
+- **Attribute-based QoS** (EasyQoS, IOS XE 16.8.1a): classes written against the NBAR
+  attributes business-relevance and traffic-class instead of protocol names [40].
+
+## References
 [1] "Switches: Support and Downloads," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/support/switches/index.html (accessed 2026-12-01). Verification: the End-of-Sale and End-of-Support icons next to each series under "Catalyst Series Campus LAN Switches" and "Industrial Ethernet, Embedded, Heavy Duty, and Rugged"; each series page shows "Status".
 
 
@@ -669,3 +775,16 @@ in their data sheets or support pages [1].
 
 [38] "Cisco Catalyst IE9300 Rugged Series Data Sheet," Cisco, updated Nov. 10, 2026. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie9300-rugged-series/catalyst-ie9300-rugged-series-ds.html (accessed 2026-12-01). Verification: Table 3 models, OS statement; series release date on the support page.
 
+[39] "Quality of Service Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9300 Switches)," Cisco, PDF modified Nov. 3, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/qos/b_26x_qos_9300_cg.html (accessed 2026-12-11). Verification: Configuring QoS > Restrictions for QoS on Wired Targets (table maps for markdown, hierarchical policies, EtherChannel); > Hierarchical QoS; > Classification and Security Group Classification (SGT based QoS, Sharing DGID with SGACL, Restrictions for SGT Based QoS); > Queuing and Scheduling (Bandwidth, Weighted Tail Drop and Table 5, Priority Queues, Priority Queue Policer, Queue Buffer and Table 6, Queue Buffer Management on C9300-24UB, C9300-24UXB and C9300-48UB, Dynamic Threshold and Scaling); > Trust Behavior for Wired Ports; Examples: Single-Rate Two-Color and Dual-Rate Three-Color Policing; Configuring Auto-QoS > Auto-QoS Overview, Auto-QoS Compact Overview, Auto-QoS Global Configuration Templates, Effects of Auto-QoS on Running Configuration; Configuring Weighted Random Early Detection.
+
+[40] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9300 Switches)," Cisco, PDF modified Nov. 25, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9300_cg.html (accessed 2026-12-11). Verification: Configuring Application Visibility and Control in a Wired Network > Information About Application Visibility and Control in a Wired Network; Supported AVC Class Map and Policy Map Formats; Restrictions for Wired Application Visibility and Control (ports, trunk-port statements, attributes, 255 protocols, IPv4 unicast, 2000 CPS, flow scale, ETA, four monitors); NBAR2 Custom Applications; NBAR2 Dynamic Hitless Protocol Pack Upgrade (stack warning); Feature History (attribute-based QoS, 16.8.1a).
+
+[41] "Software-Defined Access Solution Design Guide," Cisco Validated Design, Cisco, updated Jul. 30, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html (accessed 2026-12-11). Verification: "Quality of service in Cisco SD-Access" (NBAR2 classification and CoS/DSCP trust on edge-node downlinks, markings copied to the VXLAN IP header, queuing on uplinks from edge to border).
+
+[42] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9600 Switches)," Cisco, last modified Sep. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9600_cg.pdf (accessed 2026-12-11). Verification: Contents (no "Configuring Application Visibility and Control in a Wired Network" chapter).
+
+[43] "Application Visibility and Control Configuration Guide," Cisco, updated Jul. 17, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/avc/application-visibility-and-control-configuration-guide.html (accessed 2026-12-11). Verification: Feature History tables, "Supported platform" column (Cisco C9350 Series Smart Switches, IOS XE 17.18.2 and 26.1.1); the page lists the C9350 as the only product it applies to.
+
+[44] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9400 Switches)," Cisco, last modified Sep. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9400_cg.pdf (accessed 2026-12-11). Verification: Configuring Application Visibility and Control in a Wired Network > Feature History (Cisco IOS XE Cupertino 17.7.1, C9400X-SUP-2 and C9400X-SUP-2XL).
+
+[45] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9500 Switches)," Cisco, last modified Sep. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9500_cg.pdf (accessed 2026-12-11). Verification: Configuring Application Visibility and Control in a Wired Network > Feature History (Cisco IOS XE Everest 16.5.1a, models named).

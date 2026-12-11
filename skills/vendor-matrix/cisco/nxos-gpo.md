@@ -156,6 +156,14 @@ N9300-FX2/GX2A and Nexus 9408 [1].
   reachable by all; also supports user-group-based access restriction to
   specific application SGs [1].
 
+## ISE and campus integration
+
+- **No ISE integration is validated.** The Common Policy validation (ISE 3.4 Patch 1)
+  connects ISE to no NX-OS VXLAN EVPN fabric and to none of its security groups: ISE learns
+  data center groups only through its ACI connector [2]. GPO security groups are therefore
+  not exchanged with Cisco SD-Access SGTs; see
+  [campus-solution.md](campus-solution.md#data-center-handoff).
+
 ## References
 
 [1] "Securing Data Centers with Microsegmentation using VXLAN GPO," Cisco
@@ -165,3 +173,5 @@ https://www.cisco.com/c/en/us/td/docs/dcn/whitepapers/securing-datacenters-with-
 2026. Its unicast-reply glean/ARP-suppression requirement is explicitly
 scoped through 10.5(3); this page alone does not validate later-release
 GPO behavior. Other sections were not re-audited in this gleaning review.
+
+[2] "Cisco Common Policy Integration Guide," Cisco, updated Jan. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/cisco-validated-solution-profiles/common-policy-integration-guide.html (accessed 2026-12-10). Verification: "Document purpose and use" (Catalyst Center, SD-WAN Manager, APIC, Secure Firewall Management Center); "Common policy overview" (ISE ACI Connector for EPGs and ESGs, ISE Cloud Connector for vCenter, AWS, Azure and GCP); "Hardware and software specifications" (ISE 3.4 Patch 1).

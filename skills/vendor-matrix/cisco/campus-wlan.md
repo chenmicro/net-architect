@@ -5,7 +5,10 @@ file covers the Catalyst 9800 and CW9800 controllers, the Cisco Wireless 9171-91
 and Catalyst 9100 (Wi-Fi 6 and 6E) access points, and the Catalyst IW industrial APs. It lists
 the controllers and groups the access points as set out in
 [campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
-each place and the switch port that feeds it. See the [Cisco hub](cisco.md) for other product
+each place and the switch port that feeds it. After the hardware come the controller's parts of
+the campus solution: wireless policy enforcement and the Application experience sections
+(application recognition, classification and marking, queuing and scheduling, application
+policy) for the Catalyst 9800 on IOS XE 26.x. See the [Cisco hub](cisco.md) for other product
 lines; the switches are in [campus-switch.md](campus-switch.md).
 
 A series is listed when the Cisco wireless support index shows it without an End-of-Sale or
@@ -220,6 +223,162 @@ rugged IW9165E IP30 [8], [30].
 
 The IW9165 data sheet gives no maximum rate [30]; see [Open items](#open-items).
 
+## Wireless policy enforcement
+
+The Catalyst 9800 classifies wireless clients with the SGT that ISE returns at authentication.
+Where the SGACL is enforced depends on the AP mode [31]. The policy model itself (matrix,
+SGACLs, default policy) comes from ISE; see [ise.md](ise.md). The tag formats (inline CMD,
+SXP) are in [techniques/nac.md](../../techniques/nac.md#sgt-transport). In an SD-Access fabric,
+the edge node enforces instead; see
+[campus-solution.md](campus-solution.md#fabric-wireless).
+
+**Where the SGACL is enforced** (IOS XE 26.x) [31]:
+
+| AP mode | Enforcement point |
+|---|---|
+| Local mode (central switching) | The controller |
+| FlexConnect, local switching | The AP; for wireless-to-wireless traffic, the egress AP |
+| FlexConnect, central switching | The egress AP, with IP-SGT bindings exported by the controller over SXP |
+
+- **Wired to wireless** (DC to enterprise): enforced when the packet reaches the destination
+  AP [31].
+- **Wireless to wired:** enforced on the uplink switch where the packet enters the wired
+  network, or on the border gateway in a branch-to-DC design [31].
+- **Turning it on:** SGACL enforcement and inline tagging are set per policy profile (local
+  mode) and per Flex profile (FlexConnect) [31].
+- **Inline tagging on the AP:** needs manual CTS on the switch uplink port, so the switch
+  accepts and sends tagged frames [31].
+- **Controller failover:** from IOS XE 17.18.2, FlexConnect APs keep enforcing SGACLs through a
+  stateful switchover between controllers [31].
+
+**Restrictions** (IOS XE 26.x) [31]:
+- No enforcement for non-IP traffic, IP broadcast or multicast, or CAPWAP control traffic
+  between AP and controller.
+- No per-WLAN SGT assignment. No static SGACL on an AP: only dynamic SGACLs from ISE.
+- FlexConnect APs may not apply some custom ICMP ACEs that the switch and controller accept,
+  because those ACEs fail to parse.
+- In an allow-list matrix, DHCP must be permitted explicitly. Otherwise a client gets no
+  address and cannot request its SGACLs.
+- Which AP models support SGACL is listed in the 9800 release notes.
+
+**How an AP gets its policy.** The AP does not download from ISE. The controller pushes the
+SGACLs to the AP over CAPWAP, and only for the SGTs of clients on that AP [32]:
+- With no clients, the AP holds only the default policy.
+- When the first client of a group joins, the controller pushes every cell whose destination
+  is that group, for example 0 → 4, 4 → 4 and 5 → 4 for a client in SGT 4.
+- `show cts ap sgt-info <AP>` on the controller lists the SGTs each AP refers to, and whether
+  their policy has been pushed.
+- The controller itself adds a group's cells when a client of that group connects [32].
+
+These steps are from Cisco's lab: C9800-CL 17.12.4, ISE 3.2, a 9136I AP in FlexConnect local
+switching [32].
+
+**Scale** (Group Based Policy capability matrix, Nov. 2026) [33]:
+
+| Platform | SGTs | Unique SGACLs | ACEs | IP-SGT bindings | SXP connections |
+|---|---|---|---|---|---|
+| Catalyst 9100 APs ("91xx") | Validated for 50 per AP; 200 max | Validated for 200 per AP | — | 5,000 | 5 |
+| Wave 1 and Wave 2 APs, 1540/1560/1570 | 50 | 400 | 256 per SGACL | 3,000 | 5 |
+| Catalyst 9800-40 | 512 | 128 | 32,000; 256 per SGACL | 750,000 | — |
+| Catalyst 9800-80 | 512 | 128 | 96,000; 256 per SGACL | 750,000 | — |
+| Catalyst 9800-CL (large) | — | — | — | 750,000 | — |
+| Catalyst 9800-L | — | — | — | 150,000 | — |
+
+An AP holds only the cells for the groups of its own clients. So what matters is how many
+distinct client SGTs appear on one AP at a time, and how many SGACLs their cells use, not the
+size of the ISE matrix [32], [33]. The controller's limit of 128 unique SGACLs covers every
+policy it passes to its APs [33].
+
+## Application experience
+
+### Application recognition
+
+Catalyst 9800, IOS XE 26.x [34].
+
+- **Where NBAR2 runs**: AVC recognises applications with the NBAR2 engine and reports them in
+  Flexible NetFlow. In local mode NBAR2 runs on the controller, which sees the client traffic
+  in the CAPWAP tunnels. In FlexConnect and fabric mode it runs on the AP, which sends NetFlow
+  v9 reports to the controller.
+- **Roaming**: in local mode Layer 3 roaming keeps working, because traffic stays on the anchor
+  controller; in FlexConnect and fabric mode the AVC context moves with the client. Layer 2
+  roaming across controllers is not supported.
+- **Access points**: the AP list for AVC names Catalyst 9100 APs and Aironet 1800, 2700, 2800,
+  3700, 3800, 4800 and IW3702; local mode does not need an AVC-capable AP.
+- **SD-AVC**: the controller and its APs can join a Software-Defined AVC service per WLAN, for
+  locally switched WLANs; the service aggregates application data from many devices and
+  distributes protocol packs. IPv4 from IOS XE 17.7.1; IPv6 controller and endpoint addresses
+  from 17.18.1, on Wave 2, Wi-Fi 6/6E and Wi-Fi 7 APs, not on Wave 1 APs or the embedded
+  controller on Catalyst APs.
+- **Limits** (Catalyst 9800, IOS XE 26.x):
+  - IPv6 classification only in local mode, not in FlexConnect or fabric mode; no multicast.
+  - At most 23 AVC rules per policy profile, the default DSCP rule included; with more, the
+    AVC policy is not sent to the AP.
+  - Encrypted traffic such as QUIC or DNS over HTTPS without a server name is not classified
+    correctly.
+  - A WLAN profile maps to either an AVC-enabled or an AVC-disabled policy profile, not both.
+- **AVC-based selective reanchoring**: a roaming client that is running an application listed
+  in the AVC rules (voice, video) keeps its anchor; the others are reanchored. Local mode only,
+  not for guest or export-anchor clients.
+
+### Classification and marking
+
+Catalyst 9800, IOS XE 26.x [34].
+
+- **Targets**: QoS policies attach to the SSID (per AP and SSID) and to the client, in each
+  direction; one policy per target and direction, with marking and policing only. A client
+  policy can come from AAA override.
+- **Actions**: `set dscp` in local and FlexConnect mode; `set qos-group` in local mode only;
+  `set wlan user-priority` downstream on the BSSID only. One set action per class and one
+  marking action (`set dscp`) per policy; no access-group matching and no hierarchical
+  policies.
+- **Metal policies**: Platinum (voice), Gold (video), Silver (best effort) and Bronze
+  (background) are fixed system policies that set the 802.11e (WMM) and DSCP marking. In
+  FlexConnect local switching they are not pushed to the AP: the AP enforces no upstream
+  ceiling and does not change the DSCP, so a custom policy is needed there.
+- **Upstream trust**: from IOS XE 17.4.1 the AP profile trusts the client's upstream DSCP by
+  default (`qos-map trust-dscp-upstream`), so the client DSCP is kept end to end, and the
+  802.11 user priority is set from the DSCP. This follows the RFC 8325 rule
+  ([qos.md](../../techniques/qos.md#mapping-between-layers)).
+- **Custom DSCP-to-UP map**: the controller's custom QoS map (DSCP ranges to user priorities,
+  with one-to-one exceptions) applies to Hotspot 2.0 WLANs only.
+- **Unclassified traffic**: an AVC policy should end with a default DSCP marking, so that
+  traffic its filters do not match still gets a set class.
+
+### Queuing and scheduling
+
+Catalyst 9800, IOS XE 26.x [34].
+
+- **Rate limits**: a QoS profile (Platinum, Gold, Silver, Bronze) carries upstream and
+  downstream rate limits for every client of the WLAN; a limit set on the WLAN overrides the
+  profile and the global setting. The 9800 enforces them by policing. In anchor and foreign
+  setups both controllers need the same limits.
+- **Per client or per flow**: a client policy with only the default class gives a per-client
+  rate limit on the AP; a policy with more classes turns it into a per-flow limit. Per-client
+  limits from AAA override need IOS XE 17.5 or later. AVC per-application limits for a WLAN
+  coexist with per-client downstream limits, which take precedence.
+- **AP-side enforcement**: in FlexConnect local switching, SD-Access fabric and the embedded
+  controller, the AP enforces policies per flow (5-tuple), not per client; per-SSID policing is
+  not supported for FlexConnect locally switched traffic.
+- **Air access**: EDCA profiles give voice, video and other QoS traffic preferential channel
+  access, set per band with the radio network disabled.
+- **Fastlane+**: per WLAN, the AP collects buffer status reports from clients and schedules
+  their uplink transmissions; it needs Protected Management Frames optional or required.
+
+### Application policy
+
+Catalyst 9800, IOS XE 26.x [34].
+
+- **Configuration model**: class maps and policy maps go into the policy profile (SSID and
+  client policies, per direction), the policy profile into a policy tag with its WLAN, and the
+  tag onto the APs.
+- **Wireless Auto-QoS**: per policy profile, in four modes: voice (Platinum policies on the
+  BSSID, admission control mandatory on the radio), guest, Fastlane, and enterprise-AVC (AVC input policy on
+  the SSID); every mode adds a port output policy. Disabling it leaves the radio settings
+  (call admission, EDCA) in place.
+- **AAA override**: ISE can push a client's metal policy and rate limits; on a local-mode SSID
+  that uses AAA rate limiting, rate limits or overrides from ISE make the AP drop the client's
+  TCP packets, so Cisco says to use MQC policies only there.
+
 ## Open items
 
 Cisco's documents do not state these; they stay blank or marked until a document or a test
@@ -238,6 +397,19 @@ settles them.
 - **Wi-Fi 7 APs on the 9800-L.** Its data sheet lists Aironet 802.11ac and Catalyst 9100 AX
   APs [13]; the Wi-Fi 7 sheets list "Catalyst 9800 Series Wireless Controllers (physical
   or virtual)" [18], [3].
+- **SGACL scale of the Wi-Fi 7 APs.** The Group Based Policy capability matrix (Nov. 2026)
+  gives limits for "91xx" APs and older series, and lists no CW9171–CW9179 row [33]. See
+  [Wireless policy enforcement](#wireless-policy-enforcement).
+- **Removing an AP's cells when the last client of a group leaves.** Cisco's lab shows cells
+  added on join, not removed on leave [32].
+- **AVC on the Wi-Fi 7 APs.** The AVC restrictions list Catalyst 9100 and Aironet APs and no
+  CW9171–CW9179; the SD-AVC feature history names Wi-Fi 7 APs [34]. See
+  [Application recognition](#application-recognition).
+- **CAPWAP outer DSCP in local mode.** The configuration guide does not state how the AP and
+  controller mark the outer header of CAPWAP data packets [34]. POC check: send EF and AF41
+  from a client on a local-mode SSID and capture the CAPWAP data packets on the AP's switch
+  port; expected, if the tunnel follows the uniform model, an outer DSCP equal to the inner.
+  See [Classification and marking](#classification-and-marking).
 - **Native AC capacity on the Catalyst 9300X, C9350 and C9550.** The guide gives 200 APs for
   the 9300, 9400, 9500 and 9500H only [16]. See [Access controllers](#access-controllers).
 ## References
@@ -301,3 +473,11 @@ settles them.
 [29] "Cisco Catalyst 9124AX Series Access Points Data Sheet," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/nb-06-cat9124-ser-ap-ds-cte-en.html (accessed 2026-12-05). Verification: Product specifications: Part numbers, 802.11ax radios and PHY data rates, Integrated antenna, Interfaces, Input power requirements (PoE table), Environmental (IP66/IP67), Compliance standards; Bluetooth 5.
 
 [30] "Cisco Catalyst IW9165 Series Data Sheet," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/networking/industrial-wireless/catalyst-iw9165-series-ds.html (accessed 2026-12-05). Verification: Features (URWB, dual-radio architecture, Bluetooth 5); Product specifications: Interfaces, Input power requirements, Power draw, Environmental, Environmental ratings (IW9165E IP30, IW9165D IP66 and IP67).
+
+[31] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," chapter "Cisco TrustSec," Cisco, updated Oct. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: feature history (Trustsec policy HA support for FlexConnect mode APs, 17.18.2); "Security Group Access Control List (SGACL)", "Supported SGACL" (wireless-to-wireless, wired-to-wireless, wireless-to-wired) and "Guidelines and restrictions of SGACL" (controller for local mode, AP for FlexConnect local switching, upstream switch or border gateway, no non-IP, broadcast or multicast, no AP–controller control traffic, no per-WLAN SGT, no static SGACL on an AP, ICMP ACE parsing, DHCP in an allow-list model, supported APs in the release notes); "Enable SGACL on the AP" (FlexConnect only, `cts manual` on the uplink port); chapter "New Configuration Model" (CTS policy: inline tagging and SGACL enforcement in the policy profile). PDF of Dec. 8, 2026 at the same path ending in .pdf.
+
+[32] "Configure and Verify SGACL on Catalyst 9800 WLC and ISE Server," Cisco, Doc ID 224722. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/224722-configure-and-verify-sgacl-on-catalyst.html (accessed 2026-12-11). Verification: "Components Used" (C9800-CL 17.12.4, ISE 3.2, 9136I); "Verify" (controller permissions added when a client of the group connects) and "FlexConnect Local Switching" (`show cts ap sgt-info`, PolicyPushedToAP; AP permissions with only the default policy before clients, then the cells with the client's SGT as destination; RBACL add and delete in a CAPWAP Configuration Update Request).
+
+[33] "Cisco Group Based Policy – Platform and Capability Matrix," Cisco, PDF modified Nov. 24, 2026. [Online]. Available: https://www.cisco.com/c/dam/en/us/solutions/collateral/enterprise-networks/trustsec/policy-platform-capability-matrix.pdf (accessed 2026-12-11). Verification: Table 6 "Platform Scalability of Switch, Wireless, and Security Products" (91xx AP: 5 SXP connections, 5,000 IP-SGT bindings, 200 SGTs max; 1540/1560/1570, Wave 1 and Wave 2 APs: 5 and 3,000; 9800-CL large, -40, -80: 750,000; 9800-L: 150,000); Table 9 "Platform Scalability of SGACLs" (91xx AP validated for 50 SGTs and 200 unique SGACLs; older APs 256 ACEs per SGACL, 400 unique SGACLs, 50 SGTs; 9800-40 and -80: 32,000 and 96,000 ACEs, 512 SGTs, 256 ACEs per SGACL, 128 unique SGACLs).
+
+[34] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: Application Visibility and Control (guidelines: local, FlexConnect and fabric modes; restrictions: IPv6, roaming, multicast, AP list, encrypted traffic, 23 rules; default DSCP marking guideline; AVC-based selective reanchoring and its restrictions); Software-Defined Application Visibility and Control (Table 86 feature history: 17.7.1, 17.17.1, 17.18.1; supported platforms; enable on a WLAN with local switching); EDCA Parameters; Quality of Service (Wireless QoS targets, Tables 153–155; Precious metal policies; Restrictions for QoS on wireless targets, general and AP side; restriction on AAA rate limiting with TCP drops; Bidirectional rate limiting; Per-client bidirectional rate limiting, use cases and restrictions; Configure custom QoS mapping, Hotspot 2.0 only; Configure trust upstream DSCP value, default from 17.4.1); Wireless Auto-QoS (Table 158 and the note on disabling); Fastlane+ (PMF requirement).

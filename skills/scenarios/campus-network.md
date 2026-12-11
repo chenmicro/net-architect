@@ -3,15 +3,15 @@
 **Scope: an overall design guide for a campus network built from Huawei, Cisco, HPE Aruba,
 HPE Juniper or Extreme products, alone or mixed.** It covers so far:
 
-1. [Network design](#network-design): choosing the campus solution, then the switch level
+1. [Campus solutions](#campus-solutions): the layout of a vendor's solution file, which
+   compares across vendors, and how its product files, software and hardware, follow it.
+2. [Network design](#network-design): choosing the campus solution, then the switch level
    for each place in the architecture, then the access points.
-2. [Architecture](#architecture): the tiers, the L2/L3 boundary and redundancy.
-3. [Switch levels](#switch-levels): one level scale for the fixed campus switch series of
+3. [Architecture](#architecture): the tiers, the L2/L3 boundary and redundancy.
+4. [Switch levels](#switch-levels): one level scale for the fixed campus switch series of
    all vendors, so that a design can compare series by what they do.
-4. [Wi-Fi](#wi-fi): the groups that order each vendor's access points, and how an access
+5. [Wi-Fi](#wi-fi): the groups that order each vendor's access points, and how an access
    point sets the switch port it needs.
-5. [Campus solutions](#campus-solutions): what a vendor's solution file and its product
-   files record, so that solutions compare across vendors.
 
 Other parts are to follow. Industrial switches are out of scope. Product facts stay in each
 vendor's campus files, which apply the levels and groups to their own products; this file
@@ -38,8 +38,8 @@ holds the design rules.
    [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
    access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
    uplink and PoE.
-5. [wireless.md](../techniques/wireless.md): controller architecture, AP density and RF
-   planning behind the Wi-Fi choices.
+5. [capwap.md](../techniques/capwap.md): how access points and controllers talk, and the
+   tunnel and local forwarding modes behind WLAN control.
 6. [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md), with
    [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md),
    [cisco/ise.md](../vendor-matrix/cisco/ise.md),
@@ -49,6 +49,149 @@ holds the design rules.
    solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
    [nac.md](../techniques/nac.md) technique holds the mechanisms.
+
+## Campus solutions
+
+A vendor's campus solution is a set of products that the vendor sells, versions and licenses
+apart: the controller that builds the fabric, the NAC server, and services such as location and
+IoT, experience monitoring and the endpoint agent. Vendors split these products differently
+(one controller or separate management and analytics products, an on-premises or a cloud
+controller), so the files are compared through the solution, not product by product. Each
+vendor has one solution file, laid out the same for every vendor, and one file per product
+that is sold and run on its own; where the vendor builds a product into another (the NAC into
+the fabric controller, for example), that product's file covers both.
+
+### Solution file
+
+`<vendor>/campus-solution.md` has the sections below, in this order, under these headings. A
+section holds what spans several products itself; what belongs to one product is in that
+product's file, and the section gives the vendor's answer in a few lines and links to it. How a
+protocol works stays in the technique file, which the section links to. *Fabric* marks a section
+that only a fabric (an overlay) has; *both* marks one that a fabric and a traditional campus
+share; the rest apply to every campus. A section the vendor's documents do not cover yet is
+left out until it is studied, and a parent heading with nothing under it too; a section the
+vendor needs beyond these (an integration with its data center fabric, for example) goes just
+before Open items. The IDs are not part of the headings, and every heading is unique in the
+file, so that a link to it never depends on a numbered duplicate.
+
+- **Scope**: the release or documentation date covered, its availability (general or
+  controlled), the date checked, what is left out, and links to the vendor hub and this guide.
+- **A.1 Business model**: first, since it decides the tier of every switch and access point.
+  Each licensing model the vendor sells, the tier that unlocks the fabric on switches, access
+  points and controllers, and a table of the services the subscription includes (NAC,
+  location and IoT, experience monitoring, endpoint agent) per model, each linked to its
+  product file's licensing.
+- **A.2 Components**: one row per product (role in the solution, current release or models,
+  file), including the switches and the wireless.
+- **LAN**: wired, within a campus.
+  - **B.1 Overlay** (fabric): the control, data and policy planes, linked to their technique
+    files ([lisp.md](../techniques/lisp.md), [vxlan.md](../techniques/vxlan.md),
+    [nac.md](../techniques/nac.md)).
+  - **B.2 Fabric roles by level** (fabric): one table (Role, Level, What it does, Design
+    rules); the series that carry each role stay in the switch file's gate tables, linked,
+    not copied.
+  - **B.3 Virtual networks** (both): macro segmentation; how many virtual networks or VRFs,
+    how endpoints map to them, and a campus that segments by virtual network only.
+  - **B.4 Wired policy enforcement** (both): micro segmentation on switches; how endpoints get a
+    group, how the group travels, where policy is enforced (including the extended nodes that
+    enforce), and what it needs from the NAC.
+  - **B.5 Data center handoff** (both): how virtual networks and groups pass into the data
+    center fabric, with the releases each way needs.
+- **WLAN**: kept apart from the LAN, since one vendor's access points can run on another's
+  switches.
+  - **C.1 Control model**: on-premises, embedded, AP-hosted or cloud controllers, and which
+    the solution uses; the controller models, scale, latency to the access points and high
+    availability are in the WLAN file.
+  - **C.2 Forwarding**: the protocol between access points and controller and the forwarding
+    modes (tunnel to the controller, local at the access point), linked to
+    [capwap.md](../techniques/capwap.md).
+  - **C.3 Fabric wireless** (fabric): how access points and controllers join the LAN fabric;
+    the control and data paths, roaming and where policy is enforced.
+  - **C.4 Roaming**: roaming between access points and controllers, and the tunnels between
+    controllers.
+  - **C.5 Wireless policy enforcement**: where wireless policy is enforced in each forwarding mode,
+    how access points get it, and its scale.
+- **NAC**: kept apart from the LAN and WLAN, since one vendor's NAC can serve another's
+  switches.
+  - **D.1 Deployment**: node roles, deployment sizes with their node counts and concurrent
+    sessions, platforms, scale and placement, in the NAC file.
+  - **D.2 How policy reaches the network devices**: the protocols that carry groups and
+    policy to switches, controllers and firewalls.
+  - **D.3 Policy model**: how policy is written (the matrix, the default rule, the unknown
+    group, the rule syntax) and how it is rolled out.
+- **WAN**: between campuses, to be scoped.
+  - **E.1 Transits** (fabric): the ways to join fabric sites, and what each carries (virtual
+    networks, groups); here until a WAN file exists.
+- **Application experience**: end to end across LAN, WLAN and WAN; recognizing applications
+  and giving each the treatment it needs. Each device holds its own part of every section in
+  its own file; the solution file holds what spans devices.
+  - **F.1 Application recognition**: where along the path traffic is recognized as an
+    application, and how recognition stays the same across devices (shared protocol packs or
+    a central recognition service); the engine, protocol pack, releases, licence and limits
+    of each device are in its file.
+  - **F.2 Classification and marking**: the end-to-end class model, where the trust boundary
+    sits and which device marks; how the marking crosses segment boundaries (DSCP to Wi-Fi
+    user priority, DSCP to the VXLAN outer header, DSCP across WAN tunnels) is in the file of
+    the device that maps it.
+  - **F.3 Queuing and scheduling**: the queue structure, priority queue, buffers, congestion
+    avoidance, policing and shaping, in each device's file; a few lines and links here.
+  - **F.4 Application policy**: how one intent (applications, their business relevance,
+    the classes) becomes the policy on each device, and what each device runs.
+  - **F.5 Application-aware path selection** (WAN): choosing the WAN path per application
+    and measured service level; to be scoped with the WAN.
+- **O&M**
+  - **G.1 Management platform**: the product or products that manage the campus
+    (on-premises, virtual or cloud), with their platforms, scale, latency and high
+    availability in their own files.
+  - **G.2 Zero-touch onboarding**: how a new switch or access point finds the controller
+    (DHCP, DNS, cloud redirect) and is claimed and configured.
+  - **G.3 Monitoring and troubleshooting**, in this order:
+    - *Features*: device, client, application, network service and fabric health, packet and
+      RF capture, sensor tests, issues and analytics, management across several controllers;
+      each with the data it uses, the devices and minimum releases, and its limits.
+    - *Data collection*: each method (protocol), where it is set and what it feeds.
+    - *Device support*: the support levels only, since the supported device list changes
+      with each release.
+- **Sizing**
+  - **H.1 Site models** (fabric): the vendor's reference sites by endpoints, access points,
+    fabric nodes, control-plane and border nodes, and controller size.
+  - **H.2 Fabric scale** (fabric): each fabric role per series, the fabric wireless
+    controllers, and the latency inside a site.
+  - **H.3 Design limits** (both): the hard limits that change a design, each with its source.
+- **Open items** and **References**.
+
+### Product files
+
+A file for a product, software or hardware, writes its own sections first and then the
+solution sections it holds. Software products are those sold and run on their own (the
+controller, the NAC, a service such as `cisco/spaces.md`); hardware products are the switches
+and the WLAN (access points and their controllers).
+
+- **Scope**: the release covered, its availability, what the product does in the solution
+  and what is left out.
+- **The product's own sections**:
+  - Software, those it has, in this order:
+    - **How it attaches to the network** (services): connectors, agents hosted on switches or
+      access points, or modules on the endpoint, with the platforms and releases they need.
+    - **Deployment models** (NAC): node roles, sizes with their node counts and sessions.
+    - **Platforms**: the appliances on sale, and the virtual and cloud platforms.
+    - **Scale**: per appliance or deployment size, and the limits that decide a design.
+    - **Latency** or **Placement**: where it goes and the latency it needs to the other
+      products and the network devices.
+    - **High availability**: clustering and recovery.
+    - **Licensing**: the tiers and what each unlocks, what consumes them, the other licences,
+      the ways to buy (including licences bundled with switches), and what comes with each
+      networking licensing model versus bought on its own.
+  - Hardware: the layouts in
+    [Applying the levels in a vendor file](#applying-the-levels-in-a-vendor-file) (switches)
+    and [Applying the groups in a vendor file](#applying-the-groups-in-a-vendor-file) (WLAN).
+- **The solution sections it holds**, under the same headings and in the solution file's
+  order; each holds the product's own part of the section. Application experience keeps its
+  parent heading, since its sections sit in every device file beside the file's own
+  (`## Application experience`, then `### Application recognition`). The sections of the
+  other parts go one heading level up, without the parent (`## Policy model` in the NAC
+  file, for example).
+- **Open items** and **References**.
 
 ## Network design
 
@@ -302,7 +445,8 @@ counted in both directions:
 
 **Layout.** A vendor campus file has these sections, in this order: Series on sale,
 Generations, Reading a model name, Chassis ladder, Distribution and core, Access, Industrial
-ladder, References. Skip a ladder the vendor lacks and say so; industrial switches never
+ladder, then the solution sections it holds (see [Product files](#product-files)), Open items
+where there are any, and References. Skip a ladder the vendor lacks and say so; industrial switches never
 join the other ladders.
 
 - **Chassis ladder**: the chassis series, with a "Feature gates" subsection under it.
@@ -412,78 +556,10 @@ A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, 
   state what a lower PoE class cuts.
 - **Zero-roaming systems**, where the vendor has them: parts, rate, coverage, uplink and
   power, apart from the access points (see [Solution selection](#solution-selection)).
+- **The solution sections it holds**, as in [Product files](#product-files).
 - **Open items**, where the vendor's documents leave a value unstated: what is missing,
   where it shows in the tables, and how to settle it.
 - **References**.
-
-## Campus solutions
-
-A vendor's campus solution is a set of products that the vendor sells, versions and licenses
-apart: the controller that builds the fabric, the NAC server, and services such as location and
-IoT, experience monitoring and the endpoint agent. Each vendor therefore has one solution file,
-which holds what ties the products together, and one file per product that is sold and run on
-its own. Where the vendor builds a product into another (the NAC into the fabric controller, for
-example), that product's file covers both. The solution file follows the switch levels and the
-Wi-Fi groups: the roles it lists point to the gate tables of the vendor's switch file and to the
-controllers of its WLAN file.
-
-### Applying the solution in a vendor file
-
-**Solution file** (`<vendor>/campus-solution.md`), in this order:
-
-- **Scope**: the controller release covered, its availability (general or controlled), and what
-  is left out.
-- **Business model**: first, since it decides the tier of every switch and access point. Each
-  licensing model the vendor sells, the tier that unlocks the fabric on switches, access points
-  and controllers, and a table of the services the subscription includes (NAC, location and
-  IoT, experience monitoring, endpoint agent) per model, each linked to its product file.
-- **Components**: one row per product (role in the solution, current release or models, file),
-  including the switches and the wireless.
-- **Fabric roles by level**: one table (Role, Level, What it does, Design rules); the series
-  that carry each role stay in the switch file's gate tables, linked, not copied. Then the
-  transits between sites, the wireless integration, and the fabric without the NAC.
-- **Site models**: the vendor's reference sites by endpoints, access points, fabric nodes,
-  control-plane and border nodes, and controller size.
-- **Fabric scale**: each fabric role per series, the fabric wireless controllers, and the
-  latency inside a site.
-- **Design limits**: the hard limits that change a design, each with its source.
-- **Open items** and **References**.
-
-**Controller file** (such as `cisco/catalyst-center.md`), in this order:
-
-- **Scope**: the release covered, its availability, and what is left out.
-- **Platforms**: the appliances and virtual appliance with their hardware.
-- **Assurance**: monitoring and analytics, checks of the fabric, management across several
-  controllers.
-- **Scale**: per appliance size (devices, endpoints, fabric sites, devices per site, virtual
-  networks), and the limits that split a site.
-- **Latency**: to the NAC and to the managed devices.
-- **Licensing**: the tier that unlocks each controller and assurance feature.
-- **Open items** and **References**.
-
-**NAC file** (such as `cisco/ise.md`), in this order:
-
-- **Scope**: the release covered and what is left out.
-- **Deployment models**: node roles, and the deployment sizes with their node counts and
-  concurrent sessions.
-- **Platforms**: the appliances on sale and the virtual and cloud platforms.
-- **Scale**: sessions per deployment and per node model, and the limits that decide a design.
-- **Licensing**: the tiers and what each unlocks, what consumes each tier, the other licences
-  (virtual appliance, device administration), and the ways to buy, including licences bundled
-  with switches.
-- **Placement**: where the nodes go and the latency they need.
-- **Open items** and **References**.
-
-**Service file** (location and IoT, experience monitoring, endpoint agent, such as
-`cisco/spaces.md`), in this order:
-
-- **Scope**: the release or documentation date covered, what the service does in a campus, and
-  what is left out.
-- **How it attaches to the network**: connectors, agents hosted on switches or access points,
-  or modules on the endpoint, with the platforms and releases they need.
-- **Licensing**: the tiers, how the service is counted, and what comes with each networking
-  licensing model versus bought on its own.
-- **Open items** and **References**.
 
 ## References
 

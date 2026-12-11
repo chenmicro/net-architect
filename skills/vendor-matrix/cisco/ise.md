@@ -3,9 +3,9 @@
 **Scope: Cisco Identity Services Engine (ISE), the network access control (NAC) server for
 Cisco campus networks, as documented for ISE 3.5, checked Dec. 6, 2026.** ISE 3.5 is the
 latest release [1]. The file covers the deployment models, the platforms ISE runs on, the scale
-that sizes a deployment, licensing, placement, how policy reaches the network devices, and the
-integration with Cisco ACI. It applies the NAC layout in
-[campus-network.md](../../scenarios/campus-network.md#applying-the-solution-in-a-vendor-file).
+that sizes a deployment, placement, licensing, how policy reaches the network devices, the
+policy model, and the integration with Cisco ACI. It follows the product file layout in
+[campus-network.md](../../scenarios/campus-network.md#product-files).
 ISE is bought and run apart from the campus fabric: the SD-Access fabric of the
 [Cisco campus solution](campus-solution.md) uses it for group-based policy, and a network
 without a fabric uses it for 802.1X, MAB and guest access. The endpoint agent for its posture
@@ -77,6 +77,16 @@ Limits that decide a design (Table 11 and others) [2]:
   drops to 25% of its RADIUS rate [2].
 - Network latency from the primary PAN to any other node: at most 300 ms [2].
 
+## Placement
+
+- Distribute PSNs across sites to meet survivability needs [4], close to the identity sources:
+  ISE to Active Directory or LDAP within 5 ms, since each 5 ms more cuts throughput by up to half
+  [2].
+- ISE to network devices within 100 ms RTT, since RADIUS sets the limit; Catalyst Center to ISE
+  within 300 ms [5].
+- Group PSNs by workload (802.1X, guest, BYOD, TACACS+) behind load balancers with stickiness on
+  the client MAC address, with N+1 or N+2 PSNs per group [2].
+
 ## Licensing
 
 ISE is sold on its own and does not need Cisco switches or a fabric [3]. A deployment needs three
@@ -87,14 +97,14 @@ tier includes the one below [3]:
 
 | Tier | Unlocks |
 |---|---|
-| Essentials | RADIUS AAA with 802.1X, MAB and web authentication; guest and sponsor portals; Easy Connect (PassiveID); MACsec; REST APIs [3], [4] |
-| Advantage | Profiling, BYOD with the built-in CA, pxGrid, TrustSec (group-based policy, SGTs), Endpoint Analytics, Rapid Threat Containment, User Defined Network [3], [4] |
-| Premier | Posture, MDM compliance, Threat-Centric NAC [3], [4]; the posture agent needs its own Secure Client Premier licence ([secure-client.md](secure-client.md#licensing)) |
+| Essentials | RADIUS AAA with 802.1X, MAB and web authentication; guest and sponsor portals; Easy Connect (PassiveID); MACsec; REST APIs [3], [6] |
+| Advantage | Profiling, BYOD with the built-in CA, pxGrid, TrustSec (group-based policy, SGTs), Endpoint Analytics, Rapid Threat Containment, User Defined Network [3], [6] |
+| Premier | Posture, MDM compliance, Threat-Centric NAC [3], [6]; the posture agent needs its own Secure Client Premier licence ([secure-client.md](secure-client.md#licensing)) |
 
 - **What consumes Advantage.** From ISE 3.5 an endpoint takes an Advantage licence when it is
   assigned an SGT, shares session data over pxGrid, or matches an authorization rule that uses
   dynamically profiled attributes (from 3.5 patch 4); each endpoint takes one licence however many
-  Advantage features it uses [3], [4]. An SD-Access fabric with group-based policy therefore needs
+  Advantage features it uses [3], [6]. An SD-Access fabric with group-based policy therefore needs
   an Advantage licence for every endpoint that gets an SGT. In ISE 3.5 the new counting raises
   alerts only, without enforcement [3].
 - **Other licences:** a perpetual Device Admin licence per PSN that runs TACACS+
@@ -106,21 +116,11 @@ tier includes the one below [3]:
   - a Cisco Enterprise Agreement;
   - included in a Catalyst Advantage subscription for switching: 10 ISE Advantage endpoint
     licences per switch licence on the Catalyst 9300 and 9500, 40 on the 9400 and 9600; a Cisco
-    DNA subscription includes none [5]. Eligible first-time customers who receive ISE licences
+    DNA subscription includes none [7]. Eligible first-time customers who receive ISE licences
     this way may get one free VM licence (R-ISE-VMF-K9=) [3].
 - **Compliance:** a deployment out of compliance for 30 days within 60 loses administrative
   control until licences are added; authentication keeps working [3]. The 90-day evaluation
   licence covers 100 endpoints with every feature [3].
-
-## Placement
-
-- Distribute PSNs across sites to meet survivability needs [6], close to the identity sources:
-  ISE to Active Directory or LDAP within 5 ms, since each 5 ms more cuts throughput by up to half
-  [2].
-- ISE to network devices within 100 ms RTT, since RADIUS sets the limit; Catalyst Center to ISE
-  within 300 ms [7].
-- Group PSNs by workload (802.1X, guest, BYOD, TACACS+) behind load balancers with stickiness on
-  the client MAC address, with N+1 or N+2 PSNs per group [2].
 
 ## How policy reaches the network devices
 
@@ -146,6 +146,61 @@ device without CoA support, ISE opens an SSH session and sends a command that tr
 refresh; this works on CoA-capable devices too [9]. Each device entry names the ISE node, PAN or
 PSN, that sends its notifications; the PAN takes over when the PSN is down [10]. In an SD-Access
 network the policy matrix is edited in Catalyst Center and is read-only in ISE [8].
+
+## Policy model
+
+ISE defines the group-based policy that TrustSec devices enforce (ISE 3.5) [9]. The limits on
+SGTs and SGACLs are in [Scale](#scale).
+
+**The matrix (Egress Policy).** Each pair of source SGT and destination SGT is a cell [9]:
+- **What a cell holds:** a status (Enabled, Monitored or Disabled), an ordered list of SGACLs,
+  and a final catch-all rule [9].
+- **Who enforces:** when the source group reaches the destination group, the TrustSec device
+  enforces the cell's SGACLs [9].
+- **One mapping per pair:** ISE refuses a second cell with the same source and destination [9].
+
+**Default policy.** The ⟨ANY, ANY⟩ cell [9]:
+- The device appends it to the end of every cell's policy, so an empty cell means the default
+  policy alone.
+- The device gets the cell policy and the default policy in two separate queries.
+- Its status is Enabled or Monitored only, and its SGACLs are optional.
+- Its catch-all must be Permit IP, Deny IP, Permit IP log or Deny IP log, never None, because
+  nothing follows it.
+
+**Unknown group.** The Unknown security group is tag 0 and cannot be changed. A device that has
+no SGT for the source or the destination uses the ⟨unknown, destination⟩, ⟨source, unknown⟩
+or ⟨unknown, unknown⟩ cell [9].
+
+**Monitor mode** [9]:
+- A cell set to Monitored is evaluated but not enforced: the device counts and logs its drops
+  without dropping.
+- "Monitor All" puts every enabled cell in monitor mode at once, and unchecking it restores
+  each cell's own status.
+- Reports show which cells are monitored or enforced and which drops monitor mode let through.
+
+**An SGACL** has a name, an IP version (IPv4, IPv6 or agnostic) and its content: permit and
+deny rules on protocol and port, with no IP addresses, since the cell's SGTs take their
+place [9]:
+- **Syntax ISE checks:**
+  ```
+  [permit|deny] [ip|ipv6|icmp] [log]
+  [permit|deny] [tcp|udp] [src|dst] [eq|neq|lt|gt|range] <port|named_port> [log]
+  ```
+- **Other syntax can be saved** despite a failed check, for devices whose syntax ISE does not
+  recognize [9].
+- **Port ranges differ by platform.** Some Cisco switches reject hyphenated ranges and need
+  `range 32767 65535` [9].
+- **Predefined SGACLs:** Permit IP, Permit IP Log, Deny IP and Deny IP Log. The GUI's SGACL
+  list does not show them; the ERS API does [9].
+- **End with a catch-all.** Cisco's examples end each SGACL with one, for example
+  `permit tcp dst eq 80`, `permit tcp dst eq 443`, `deny ip` [9].
+
+**What a device downloads.** Devices hold only part of the matrix. A Catalyst 9800 and its
+FlexConnect APs add a group's cells when a client of that group connects, and an AP receives
+its SGACLs from the controller, not from ISE; see
+[campus-wlan.md](campus-wlan.md#wireless-policy-enforcement). The tag formats that carry the
+source SGT to the enforcing device are in
+[techniques/nac.md](../../techniques/nac.md#sgt-transport).
 
 ## ACI integration (Common Policy)
 
@@ -245,7 +300,7 @@ same network devices [9].
 ## Open items
 
 - **Latency inside a distributed deployment.** The Catalyst Center latency figure shows "10 msec
-  RTT" and "300 msec RTT" for the ISE personas without naming the node pairs [7]; the scale guide
+  RTT" and "300 msec RTT" for the ISE personas without naming the node pairs [5]; the scale guide
   gives 300 ms from the primary PAN to any node [2] and tested its session limits with under 5 ms
   between nodes [2].
 - **Older SNS appliances.** The scale tables still list the SNS 3600 and 3700 series [2]; their
@@ -259,17 +314,17 @@ same network devices [9].
 
 [3] "Cisco ISE Licensing Guide," Cisco, updated Jul. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/security/identity-services-engine/ise-licensing-guide-og.html (accessed 2026-12-06). Verification: 3 "Prerequisites for Cisco ISE deployment" and Table 1 (SNS-3815-K9, -3855-K9, -3895-K9); 4 Evaluation; 4.1.1 and Table 3 (tiers and features); 4.1.2 and Table 4 (license consumption); Table 5 (Device Admin, VM and free VM licences); 4.1.4 (compliance); 5 "Order Cisco ISE licenses" (three ordering methods) and 5.1 (à la carte from 50, 1, 3 or 5 years); 5.2 (AWS and Azure); 8 "Cisco ISE 3.5 licensing alignment".
 
-[4] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Licensing," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_licensing.html (accessed 2026-12-06). Verification: "Cisco ISE Licenses" (tier, Device Administration, Virtual Appliance and Evaluation licences); Table 1 Cisco ISE Tier Licenses (Essentials, Advantage, Premier, and the ISE 3.5 consumption notes for TrustSec, profiling and pxGrid).
+[4] "Software-Defined Access Solution Design Guide," Cisco Validated Design, Cisco, updated Jul. 30, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html (accessed 2026-12-06). Verification: "SD-Access site reference models", "Fabric site reference models" ("ISE Policy Service nodes are also distributed across the sites to meet survivability requirements").
 
-[5] "Cisco Catalyst 9600 Series Switches Ordering Guide," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9600-series-switches/nb-06-cat9600-swit-ser-cte-en.html (accessed 2026-12-06). Verification: "Hardware and software order overview" and Table 1, "Cisco ISE licenses included with Advantage term licenses" (9600 and 9400: 40, 9500 and 9300: 10 endpoint sessions); the Cisco DNA subscription "does not include ISE licenses".
+[5] "Cisco Catalyst Center 3.3.1 Data Sheet," Cisco, updated Sep. 22, 2026. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/networking/catalyst-center-3-3-1-ds.html (accessed 2026-12-06). Verification: "Technical specifications", "Latency requirements", Figure 1 "Maximum latency supported, roundtrip time".
 
-[6] "Software-Defined Access Solution Design Guide," Cisco Validated Design, Cisco, updated Jul. 30, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.html (accessed 2026-12-06). Verification: "SD-Access site reference models", "Fabric site reference models" ("ISE Policy Service nodes are also distributed across the sites to meet survivability requirements").
+[6] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Licensing," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_licensing.html (accessed 2026-12-06). Verification: "Cisco ISE Licenses" (tier, Device Administration, Virtual Appliance and Evaluation licences); Table 1 Cisco ISE Tier Licenses (Essentials, Advantage, Premier, and the ISE 3.5 consumption notes for TrustSec, profiling and pxGrid).
 
-[7] "Cisco Catalyst Center 3.3.1 Data Sheet," Cisco, updated Sep. 22, 2026. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/networking/catalyst-center-3-3-1-ds.html (accessed 2026-12-06). Verification: "Technical specifications", "Latency requirements", Figure 1 "Maximum latency supported, roundtrip time".
+[7] "Cisco Catalyst 9600 Series Switches Ordering Guide," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9600-series-switches/nb-06-cat9600-swit-ser-cte-en.html (accessed 2026-12-06). Verification: "Hardware and software order overview" and Table 1, "Cisco ISE licenses included with Advantage term licenses" (9600 and 9400: 40, 9500 and 9300: 10 endpoint sessions); the Cisco DNA subscription "does not include ISE licenses".
 
 [8] "Cisco Common Policy Integration Guide," Cisco, updated Jan. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/cisco-validated-solution-profiles/common-policy-integration-guide.html (accessed 2026-12-08). Verification: "Scale", Table 1; "Cisco ISE and ACI integration"; "ISE integration with Cisco Catalyst Center" (Catalyst Center as policy administration point, ISE read-only); "Policy enforcement in SD-Access Border Nodes" (SXP listener per VN from a loopback in the VN, Figure 3).
 
-[9] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Segmentation," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_segmentation.html (accessed 2026-12-08). Verification: "Workload connectors"; "Connect Cisco Application Centric Infrastructure with Cisco ISE" (terminology, "Data synchronization between Cisco ISE and Cisco ACI", the note on two endpoints with the same IP address); "Add a Cisco ACI connection" (prerequisites and licence, naming convention and the 32-character note, SGT numbering range, the notes on PSN restart and multiple ACI connections); "Add inbound SGT domain rules"; "Add outbound SGT domain rules" (destinations, contracts, the note on SGTs that originate from the destination ACI); "Add workload classification rules" (binding scale note); "SGT bindings" (PSN reload note); "Compatibility matrix for Cisco ACI integration"; "Alarms generated for workload connectors"; "TrustSec Components" (Environment Data Download, Security Exchange Protocol); "Push Button"; "Push Configuration Changes to Non-CoA Supporting Devices"; "Deploy IP and hostname SGT static mappings"; Table 160 "TrustSec CoA Summary".
+[9] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Segmentation," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_segmentation.html (accessed 2026-12-08). Verification: "Workload connectors"; "Connect Cisco Application Centric Infrastructure with Cisco ISE" (terminology, "Data synchronization between Cisco ISE and Cisco ACI", the note on two endpoints with the same IP address); "Add a Cisco ACI connection" (prerequisites and licence, naming convention and the 32-character note, SGT numbering range, the notes on PSN restart and multiple ACI connections); "Add inbound SGT domain rules"; "Add outbound SGT domain rules" (destinations, contracts, the note on SGTs that originate from the destination ACI); "Add workload classification rules" (binding scale note); "SGT bindings" (PSN reload note); "Compatibility matrix for Cisco ACI integration"; "Alarms generated for workload connectors"; "TrustSec Components" (Environment Data Download, Security Exchange Protocol); "Push Button"; "Push Configuration Changes to Non-CoA Supporting Devices"; "Deploy IP and hostname SGT static mappings"; Table 160 "TrustSec CoA Summary"; "Add Security Group Access Control Lists" (name, IP version, content, supported syntax, saving despite failed validation, examples with a catch-all, platform syntax table and port-range note, predefined SGACLs listed only by ERS); "Egress Policy" (cells, enforcement by the TrustSec device); "Egress Policy Table Cells Configuration" (no duplicate cell; status, SGACLs, final catch-all); "Monitor Mode" and "Features of Monitor Mode"; "The Unknown Security Group" (tag 0, unknown cells); "Default Policy" (⟨ANY, ANY⟩, appended to every cell, separate query, Enabled or Monitored, catch-all options). Policy sections read in the PDF of the guide, last modified Oct. 28, 2026, on 2026-12-11.
 
 [10] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Secure Access," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_secure_wired_access.html (accessed 2026-12-09). Verification: "Network Device Definition Settings", Advanced TrustSec Settings: "Download Environment Data Every", "Download SGACL Lists Every" (default one day), "Send Configuration Changes to Device" (CoA or CLI (SSH)), "Send From" (PAN or PSN; PAN when the PSN is down).
 

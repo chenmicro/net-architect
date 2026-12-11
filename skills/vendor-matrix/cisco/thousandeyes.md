@@ -3,14 +3,16 @@
 **Scope: Cisco ThousandEyes Enterprise Agents hosted on Cisco campus switches, as documented by
 ThousandEyes and Cisco, checked Dec. 6, 2026.** ThousandEyes is a cloud service that runs
 synthetic network and application tests from agents; in a campus the agent runs in a container
-on a Catalyst switch, so every closet becomes a test point without extra hardware. The file
-covers the switches that host the agent, how it is installed, and its licensing. ThousandEyes is
-part of the [Cisco campus solution](campus-solution.md), and Catalyst Center Assurance uses its
-agents for the fabric checks ([catalyst-center.md](catalyst-center.md#catalyst-assurance)); see
-the [Cisco hub](cisco.md) for other product lines.
+on a Catalyst switch, so every closet becomes a test point without extra hardware. ThousandEyes
+only measures and takes no part in forwarding, so it is an O&M tool. The file covers the
+switches that host the agent, how it is installed, its licensing, and the network test types
+used to monitor and troubleshoot the network. ThousandEyes is part of the
+[Cisco campus solution](campus-solution.md), and Catalyst Center Assurance uses its agents for
+the fabric checks ([catalyst-center.md](catalyst-center.md#monitoring-and-troubleshooting));
+see the [Cisco hub](cisco.md) for other product lines.
 
-Left out: Cloud Agents, Endpoint Agents, the agents on routers and Meraki MX, the test types
-and the ThousandEyes government instance.
+Left out: Cloud Agents, Endpoint Agents, the agents on routers and Meraki MX, the web and voice
+tests, and the ThousandEyes government instance.
 
 ## Switches that host the agent
 
@@ -49,6 +51,74 @@ ThousandEyes is consumed in units a month [1].
 The business model of the whole solution is in
 [campus-solution.md](campus-solution.md#business-model).
 
+## Monitoring and troubleshooting
+
+ThousandEyes only measures: agents send their own test traffic and report the results to the
+ThousandEyes cloud, and nothing in the forwarding path depends on them. This section covers the
+network test types, as documented by ThousandEyes and checked Dec. 11, 2026; the web and voice
+tests are left out.
+
+### Network tests
+
+Agents send short bursts of TCP or ICMP probes to a target and measure loss, latency and
+jitter; the path visualization shows each hop from agent to target with its IP, MPLS and
+routing details, and marks the nodes that drop packets [4].
+
+- **Agent-to-server**: from Cloud or Enterprise Agents to an IP address or host name, for
+  reachability, path changes, degradation along the path and DSCP, MTU and ISP load
+  checks. Metrics are round trip: loss, latency, jitter, path MTU and the path trace, plus
+  available bandwidth and capacity from Enterprise Agents when bandwidth measurement is on.
+  Tests run every 1 to 60 minutes; the probes can carry a chosen DSCP value, and an
+  in-session path trace runs inside an established TCP session for paths through stateful
+  firewalls [4].
+- **Agent-to-agent**: between two agents, for the network between sites (branch to data
+  center or cloud, site to site over VPN), in one direction or both. The receiving agent
+  measures, so loss, latency and jitter are one-way; one-way latency and jitter need the two
+  agents' clocks in sync. Throughput can be measured over 5 to 30 seconds [4], [5].
+- **DSCP changes**: the path visualization of both test types shows the links where the
+  DSCP value of the probes was changed, which shows where the network re-marks traffic [6].
+- **ECMP**: the end-to-end metrics and the path trace use different probes, so under ECMP
+  the path visualization shows sampled candidate paths and cannot tie a loss or latency
+  spike to one path [5].
+
+### DNS tests
+
+- **DNS server**: queries chosen authoritative or recursive servers on port 53 for a domain
+  and record type, and reports availability, resolution time, the records returned and the
+  error with its response code. A result counts only when the response holds a record of
+  the requested type. Uses: server responsiveness, wrong records, GSLB checks, forged
+  records from a resolver [7].
+- **DNS trace**: follows the delegation from the root to the authoritative server and
+  reports availability, the final query time and the failed and total queries [7].
+- **DNSSEC**: adds signature validation to a trace and reports the record as valid,
+  invalid (bogus) or insecure [7].
+
+### BGP monitoring
+
+BGP monitoring reads route advertisements instead of sending traffic: how prefixes are
+announced, the AS paths to them and routing changes over time, with alerts and RPKI status
+[8]. Public BGP monitors give the view from across the internet. Private BGP monitors give
+the view from the customer's own routers, either over an eBGP session from a router with a
+public address to a ThousandEyes-hosted route collector, or locally to the BGP Route Collector
+module of an Enterprise Agent, which also sees private AS numbers and prefixes [9]. The
+switch-hosted agent lists BrowserBot as its only supported module [1].
+
+### Agents on campus switches
+
+- **Load on the switch.** ThousandEyes recommends against throughput and bandwidth tests on
+  agents installed on routing or switching devices, because of the device's load and
+  resources [4].
+- **Test traffic.** One round of an agent-to-server test with default settings is about
+  27 KB over TCP (245 packets) or 28 KB over ICMP; with bandwidth measurement, about
+  485 KB; a DNS server test against four servers, about 1.6 KB [10].
+- **Catalyst Center, optional.** The agent can be installed with Application Hosting alone
+  [1]. Connected to a ThousandEyes account, Catalyst Center installs and upgrades the agent on
+  Catalyst 9300, 9400, IE3500 and IE9300 switches, shows the agents, tests and alerts on the
+  Assurance application health dashboard for agent-to-server, agent-to-agent, HTTP server and
+  voice RTP tests, and adds the test results and a hop-by-hop segment view to application
+  health degradation issues [11]; see
+  [catalyst-center.md](catalyst-center.md#monitoring-and-troubleshooting).
+
 ## Open items
 
 - **Entitlement on C9350 and C9550.** The agent runs on both [1], but the included units are
@@ -63,3 +133,19 @@ The business model of the whole solution is in
 [2] "Cisco Catalyst and Cisco DNA Software Subscription Matrix for Switching," Cisco, Sep. 16, 2024. [Online]. Available: https://www.cisco.com/c/m/en_us/products/software/dna-subscription-switching/en-sw-sub-matrix-switching.html (accessed 2026-12-06). Verification: the tier columns (ticks are images; read them in the linked PDF, modified Sep. 17, 2024): "Cisco ThousandEyes Network and Application Synthetics**", with the note "Available for Cisco Catalyst 9300 and 9400 Series Switches".
 
 [3] "Cisco Networking Subscription Data Sheet," Cisco, updated Sep. 1, 2026. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/networking/software/networking-subscription-ds.html (accessed 2026-12-06). Verification: "Licensing", the entitlements of the subscription, including ThousandEyes "where applicable".
+
+[4] "Network Tests," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/network-tests (accessed 2026-12-11). Verification: the opening paragraphs (TCP or ICMP bursts, loss, latency, jitter, path visualization); "Agent-to-Server Tests" (use cases, metrics, views, basic settings: interval, protocol, path trace mode; network settings: DSCP); "Agent-to-Agent Tests" (use cases, metrics; the note against throughput tests on agents installed on routing or switching devices).
+
+[5] "Agent-to-Agent Test Overview," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/network-tests/agent-to-agent-test-overview (accessed 2026-12-11). Verification: "How ThousandEyes Agent-to-Agent Tests Work" (one-way metrics, clock synchronization, throughput duration 5 to 30 seconds); "Interpreting Metrics and Paths Under ECMP".
+
+[6] "DSCP Options in Network Tests," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/network-tests/dscp-options-in-network-tests (accessed 2026-12-11). Verification: the opening list (agent-to-server, agent-to-agent, RTP stream) and the path visualization of DSCP changes.
+
+[7] "DNS Tests," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/dns-tests (accessed 2026-12-11). Verification: "DNS Server Test" ("How DNS Server Queries Work", use cases, metrics); "DNS Trace Test" (use cases, metrics); "DNSSEC Test" (validity values).
+
+[8] "BGP Monitoring," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/bgp-tests (accessed 2026-12-11). Verification: the opening paragraphs (route advertisements, no test traffic); "BGP Monitoring Workflow" (alerts, route visualization, RPKI).
+
+[9] "Private BGP Monitoring," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/bgp-tests/private-bgp-monitoring (accessed 2026-12-11). Verification: the opening paragraphs (public and private monitors); "Choosing a Collection Method" (hosted route collector with a public router address, or the Enterprise Agent BGP Route Collector module).
+
+[10] "Network Utilization from Enterprise Agent Test Traffic," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/network-utilization-from-enterprise-agent-test-traffic (accessed 2026-12-11). Verification: "Sample Measurements" (packets and bytes per test round).
+
+[11] "Cisco Catalyst Assurance User Guide, Release 3.3.x," Cisco, updated Oct. 27, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x.pdf (accessed 2026-12-11). Verification: "Monitor the health of all applications" ("ThousandEyes Tests" row: supported test types); "Install ThousandEyes Enterprise Agents" (Catalyst 9300, 9400, IE3500, IE9300; architecture variants; account connected first); "Issue Instance Details for Application health degradation issue" (Troubleshooting tab).
