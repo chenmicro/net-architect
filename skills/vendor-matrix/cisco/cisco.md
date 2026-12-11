@@ -88,7 +88,7 @@ accessed, and a verification path naming the table or section that holds the fac
   optimized for port density, PoE, wireless integration (Catalyst 9800 controllers, embedded wireless),
   and NAC/802.1X feature depth. Default choice for
   [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture),
-  [wireless.md](../../techniques/wireless.md), [nac.md](../../techniques/nac.md), and
+  [campus-wlan.md](campus-wlan.md), [nac.md](../../techniques/nac.md), and
   [poe.md](../../techniques/poe.md). Series on sale and their generations (chassis,
   enterprise fixed, industrial) are in [campus-switch.md](campus-switch.md); wireless
   controllers and access points (Catalyst 9800 and CW9800, Cisco Wireless and Catalyst 9100

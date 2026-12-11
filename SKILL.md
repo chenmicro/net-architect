@@ -60,13 +60,14 @@ apply. Each file is a single atomic technique.
 | Multipath Load Balancing | [multipath-load-balancing.md](skills/techniques/multipath-load-balancing.md) | Why per-flow ECMP fails for few large flows; flowlet, per-packet spraying, UET endpoint spraying, pinning, central path computation; Cisco DLB, Huawei Rail Group/NPLB-ER/NSLB |
 | VXLAN | [vxlan.md](skills/techniques/vxlan.md) | Encapsulation, VTEPs, VNI, RFC 7348, VXLAN-GBP, VXLAN-GPE, ACI iVXLAN |
 | EVPN | [evpn.md](skills/techniques/evpn.md) | BGP control plane, route types 1-5, anycast gateway, EVPN-MH |
+| LISP | [lisp.md](skills/techniques/lisp.md) | EID/RLOC, Map-Server/Map-Resolver, Map-Register/Request/Notify, Instance ID, SMR and Pub/Sub (RFC 9437); Cisco SD-Access control plane node, borders, LISP/BGP vs. Pub/Sub, extranet |
 | Multi-Tenancy (DC) | [multi-tenancy.md](skills/techniques/multi-tenancy.md) | VRF-lite, route-target import/export, VNI numbering |
 | RoCE | [roce.md](skills/techniques/roce.md) | RDMA over Ethernet, RoCEv2, PFC/ECN/DCQCN, iWARP vs. InfiniBand, Verbs |
 | UnifiedBus (UB) / UBoE | [unifiedbus.md](skills/techniques/unifiedbus.md) | Huawei UB (灵衢) stack, UBoE encapsulation (UDP 4792, ICRC), UB2E conversion (RT/CCI/NPI), UBoE vs. RoCEv2 |
 | Fibre Channel (FC) | [fibre-channel.md](skills/techniques/fibre-channel.md) | FC stack and frame format, FLOGI/PLOGI, name server, zoning, RSCN, buffer-to-buffer credits, 64G/128G FC |
 | NVMe over Fabrics (NoF) | [nvme-of.md](skills/techniques/nvme-of.md) | NVMe transports (FC, RoCEv2, TCP), FC SAN vs. lossless-Ethernet SAN, dual-plane multipathing |
-| Wireless | [wireless.md](skills/techniques/wireless.md) | WLC architecture, AP density, RF planning, Wi-Fi 6E/7 |
-| NAC | [nac.md](skills/techniques/nac.md) | 802.1X, MAB, dynamic VLAN/RADIUS, SGT/TrustSec; Cisco ISE product facts in [cisco/ise.md](skills/vendor-matrix/cisco/ise.md) |
+| CAPWAP | [capwap.md](skills/techniques/capwap.md) | AC/WTP, split and local MAC, UDP 5246/5247, discovery (DHCP 43/138/52, DNS), DTLS, fragmentation and PMTU, tunnel vs. local forwarding; Cisco, Huawei; Aruba PAPI/GRE/IPsec, Mist L2TPv3, Extreme CAPWAP/WASSP |
+| NAC | [nac.md](skills/techniques/nac.md) | 802.1X, MAB, dynamic VLAN/RADIUS, SGT/TrustSec; SGT transport (inline CMD 0x8909, VXLAN-GBP, SXP) and its draft-only status; Cisco ISE product facts in [cisco/ise.md](skills/vendor-matrix/cisco/ise.md) |
 | PoE | [poe.md](skills/techniques/poe.md) | Power budgeting, 802.3af/at/bt, cable-length derating |
 | SD-WAN Overlay Architecture | [overlay-architecture.md](skills/techniques/overlay-architecture.md) | Controller/orchestrator model, IPsec overlay, topology choice |
 | DIA / Local Breakout | [dia-local-breakout.md](skills/techniques/dia-local-breakout.md) | Local internet egress, security tradeoff, traffic steering |

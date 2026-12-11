@@ -261,7 +261,7 @@ rate class) are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
   connect, throughput, roaming, coverage) is Mist's most mature area given its
   origin as a wireless company — a strong fit when a campus wireless design
   explicitly prioritizes measurable, AI-driven assurance over traditional
-  WLC dashboards (see [techniques/wireless.md](../../techniques/wireless.md)).
+  WLC dashboards (see [juniper-campus-wlan.md](juniper-campus-wlan.md)).
 
 ### MX vs. PTX
 

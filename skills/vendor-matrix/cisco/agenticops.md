@@ -542,8 +542,7 @@ mentioned are still in development… timeline subject to change" disclaimer
   [npm-apm.md](../../techniques/npm-apm.md) — Experience Metrics and ThousandEyes
   are NPM-style evidence, and the identity, clock, and topology correlation
   problem applies one layer up.
-- [wireless.md](../../techniques/wireless.md),
-  [campus-network.md](../../scenarios/campus-network.md#architecture) — campus and branch
+- [campus-network.md](../../scenarios/campus-network.md#architecture) — campus and branch
   are the most mature AgenticOps scope (RF tuning, Time to Connect, roaming).
 - [aci.md](aci.md), [nxos-vxlan.md](nxos-vxlan.md),
   [aci-vs-nxos-vxlan.md](aci-vs-nxos-vxlan.md) — data-center AgenticOps is stated
