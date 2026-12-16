@@ -50,8 +50,76 @@ device role; shape and color are secondary cues.
 Card detail is **minimal** (role), **identified** (role plus hostname or model), or
 **detailed** (only the interfaces, ASNs, addresses, or platform facts the figure needs).
 Put a model on a second line in a smaller font (see Sizes and spacing). Put interface
-names beside their link endpoints, not in the card. Where tenants and VRFs go depends on
-the layout; see Layout. Never paste configuration.
+names beside their link endpoints, not in the card, unless the device is drawn as an
+interface card (below). Where tenants and VRFs go depends on the layout; see Layout. Never
+paste configuration.
+
+### Interface cards
+
+Draw a device as an **interface card** when the figure must show its interfaces with
+their addresses and routing tables, typically in an implementation-specific figure or a
+POC record. It keeps the device's class colour; only the layout of its content changes.
+
+```text
+  ┌───────────────── Branch A ─────────────────┐
+  ● Fa0/0 · user LAN                     Fa0/1 │   name and role
+  │ 10.1.1.1/24                    10.0.0.2/30 │   IP address with prefix length
+  │ global                             VRF WAN ●── link to the peer
+  ● Lo0                                        │
+  │ 10.255.0.1/32                              │   (single-ended port: dot only)
+  │ global                                     │   VRF or routing table
+  └────────────────────────────────────────────┘
+```
+
+- **One port per interface.** A port is a small dot on the card edge, stored as a child of
+  the card so the source records which device owns it. A drawn link leaves the edge at its
+  port. An interface with no link drawn (LAN, loopback, tunnel, service subnet) is a
+  single-ended port: the dot alone.
+- **Everything about the interface sits inside the card, next to its port**, one line each:
+  the interface name and role, then the IP address, then the VRF or routing table. Drop the
+  name line only when the source gives no interface name (for example an aggregation
+  switch's carrier ports).
+- **Colour the VRF line by routing table** and define each colour in the legend. When the
+  figure separates underlay and overlay tables, use the same two colours on every card.
+- **Bind each tunnel to its underlay interface.** A tunnel interface gets a fourth line,
+  `binds to <interface> <address>`, naming the tunnel source: the underlay interface and
+  address its encapsulated packets leave from (for example `Tu100 172.16.0.1/24` binds to
+  `Lo100 192.168.255.1/32`). Colour that line by the table that resolves the tunnel's outer
+  destination (the tunnel's front-door VRF), which can differ from the tunnel's own VRF line.
+- **One layer per routing table.** When the figure shows more than one VRF, give each its own
+  layer and keep the cards, links and port dots on a base layer. Each interface's text and
+  each route list goes on the layer of its VRF; a tunnel interface goes with its own VRF line,
+  not with the table its "binds to" line names. Tunnels belong to the overlay: their bands go
+  on the overlay table's layer, not a layer of their own. Hiding a layer then shows one table
+  at a time.
+- **Tie a tunnel band to its interfaces.** When tunnels are drawn as bands, give each
+  tunnel one colour and use it for the band and for that tunnel's port dot and name line on
+  every card, so the band reads as the tunnel interface it carries.
+- **Keep a link's port text just above the line where it lands**, so neither the line nor a
+  tunnel band drawn over it covers the text. Space the ports on one edge far enough apart
+  for three lines: 40 units at 9 pt.
+- **Don't repeat the port on the link.** A link label carries only what the ports don't,
+  such as speed or bundle.
+- **Name the peer by its own card.** When the far end of a link is drawn (a carrier PE, for
+  example), don't add the carrier's name to this card's port.
+- **Routes are not interfaces.** List each routing table in its own block next to the card:
+  a header naming the route type and table, then one route per line as prefix → next hop,
+  in the table's colour. Add the outgoing interface in brackets when the next hop alone
+  doesn't identify it, and mark an inferred table in its header.
+
+  ```text
+  Static routes · VRF WAN
+  192.168.255.2/32 → 10.0.0.1
+  192.168.255.4/32 → 10.0.0.1
+
+  Routes · global table
+  0.0.0.0/0 → 172.16.0.1 (Tu100)
+  ```
+- **Inferred peer addresses.** On a /30 or /31 point-to-point link whose far end is outside
+  the scope, the far-end port's address may be inferred as the other host. Say so in the
+  caption.
+- **Size the card to its content.** The presets in Sizes and spacing don't apply. Put the
+  title on whichever edge has no port (top or bottom), or above the card.
 
 ### Classification and color
 
@@ -142,7 +210,8 @@ Classification notes:
 ### Sizes and spacing
 
 Card size is a house convention, not a tool requirement. Two presets cover the figures
-in this library; sizes are in draw.io units.
+in this library; sizes are in draw.io units. An interface card is sized to its content
+instead (see Interface cards).
 
 | Preset | W × H | Label | Applies to |
 |---|---|---|---|
