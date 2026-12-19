@@ -60,6 +60,28 @@ packet/service, and multi-point capabilities. QFlow should not be credited with
 nGeniusONE's packet/session or service-assurance functions unless the relevant
 IBM product documentation proves them; see [ibm.md](ibm.md).
 
+## Arbor DDoS protection
+
+NETSCOUT's DDoS line is separate from nGeniusONE and splits into an operator-scale,
+controller-driven family and an enterprise inline appliance.
+
+- **Arbor Sightline**: collects flow and other network telemetry and detects DDoS attack
+  traffic among other uses; mitigation uses BGP Flowspec, blackholing and ATLAS filter lists.
+  Sightline with Sentinel adds operationalized Flowspec and orchestrated mitigation. Runs as the
+  SP 7500 appliance or as a VMware/KVM virtual machine [3].
+- **Arbor Threat Mitigation System (TMS)**: the scrubbing element. Deployment modes are inline,
+  SPAN port, and diversion and reinjection; mitigation is managed centrally through Sightline.
+  Countermeasures include surgical mitigation, Adaptive DDoS Protection (threat intelligence plus
+  machine learning) and protection against reflection amplification, TCP stack, application and
+  SSL/TLS attacks. D-TMS in Arbor Cloud is on-demand mitigation with BGP-based diversion [4].
+- **Arbor Edge Defense (AED)**: an inline, always-on appliance between the Internet router and the
+  firewall, using stateless packet processing and threat intelligence; Arbor Enterprise Manager
+  (AEM) manages several AEDs and integrates with Arbor Cloud for hybrid protection. Licensed by
+  clean traffic throughput [5].
+
+Protocol behaviour and how NETSCOUT relates to the RFCs are in
+[ddos-mitigation.md](../techniques/ddos-mitigation.md#cross-vendor--variants).
+
 ## Design considerations
 
 - Map every required service path to an actual capture point before claiming
@@ -107,3 +129,19 @@ IBM product documentation proves them; see [ibm.md](ibm.md).
     multi-segment and hop-by-hop analysis, retention, and licensing before
     using it as a current implementation requirement. Last confirmed:
     August 28, 2026.
+
+[3] NETSCOUT, "Arbor Sightline," data sheet page. [Online]. Available:
+    https://www.netscout.com/resources/data-sheets/arbor-sightline
+    — Changeable vendor source; verify telemetry inputs, Sentinel features and platforms.
+    Last confirmed: December 19, 2026.
+
+[4] NETSCOUT, "Arbor Threat Mitigation System (TMS)," data sheet page. [Online]. Available:
+    https://www.netscout.com/resources/data-sheets/arbor-threat-mitigation-system-tms
+    — Changeable vendor source; verify deployment modes, countermeasures, platforms and
+    D-TMS tiers. Last confirmed: December 19, 2026.
+
+[5] NETSCOUT, "NETSCOUT's Arbor Edge Defense (AED) and Arbor Enterprise Manager (AEM),"
+    data sheet page. [Online]. Available:
+    https://www.netscout.com/resources/data-sheets/netscout-aed-and-aem
+    — Changeable vendor source; verify placement, processing model, management and
+    licensing. Last confirmed: December 19, 2026.
