@@ -449,6 +449,8 @@ unicast Neighbor Solicitations [7].
 - [fhrp.md](fhrp.md): VRRP answers IPv4 gateway ARP with the virtual router
   MAC [24]. An EVPN anycast gateway also answers ARP for its gateway IP;
   using an anycast gateway does not eliminate host ARP resolution [1], [2].
+- [first-hop-security.md](first-hop-security.md): dynamic ARP inspection checks ARP
+  against DHCP snooping bindings at the access port; SAVI binds source addresses there.
 
 ## References
 

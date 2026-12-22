@@ -1,24 +1,96 @@
 # NAC (Network Access Control)
 
-- **802.1X** is the standard for authenticated, encrypted-key wired/wireless port
-  access — supplicant (endpoint) ↔ authenticator (switch/AP) ↔ authentication server
-  (RADIUS, e.g. Cisco ISE ([cisco/ise.md](../vendor-matrix/cisco/ise.md)), Aruba
-  ClearPass). Use it wherever the endpoint can run a
-  supplicant (managed laptops, corporate devices).
-- **MAB** (MAC Authentication Bypass) is the fallback for devices that can't do
-  802.1X (printers, older IoT, badge readers) — authenticates by MAC address against
-  a known-device list. Weaker assurance than 802.1X (MACs are spoofable), so MAB
-  ports/VLANs should get the same segmentation/least-privilege treatment, not a pass.
-- **Dynamic VLAN assignment via RADIUS**: the authentication server returns a VLAN
-  (or, more granularly, a security group tag) as part of the RADIUS Access-Accept,
-  so a single physical port can serve different roles per authenticated identity
-  instead of static per-port VLAN configuration. This is what makes hoteling/BYOD
-  campus designs tractable.
-- **SGT/TrustSec-style tagging** (Cisco's implementation; other vendors have
-  equivalents) decouples policy from IP addressing and VLAN topology — endpoints get
-  tagged at authentication and policy enforcement (firewall/switch ACL) is expressed
-  in terms of tags, not subnets. This matters for designs where segmentation needs
-  to survive IP renumbering or span L3 boundaries without a matching VLAN everywhere.
+Network access control admits an endpoint to a wired port or a WLAN only after it is
+authenticated, and gives it an authorization (a VLAN, a filter, a group tag) that follows
+its identity rather than the port. The standard path is 802.1X with an EAP method, carried
+from the switch or access point to the authentication server over RADIUS; endpoints that
+cannot run a supplicant fall back to MAC authentication or a web portal, which no standard
+defines. The server can change or end a session later with RADIUS Change of Authorization.
+A group tag (SGT in Cisco's implementation) takes policy away from IP addresses and VLANs;
+its transport is below. NAC products: Cisco ISE in
+[cisco/ise.md](../vendor-matrix/cisco/ise.md).
+
+## 802.1X and EAP
+
+EAP (RFC 3748) is an authentication framework, not a single method [4]:
+- **Roles.** The *peer* (the endpoint's supplicant) authenticates to the *backend
+  authentication server*. The *authenticator* (switch or access point) starts the
+  exchange and, in pass-through mode, relays the method between peer and server without
+  having to implement it [4]. In 802.1X the peer and authenticator run EAP over the LAN
+  (EAPOL), and the authenticator carries it to the server in RADIUS [5].
+- **Lock-step.** EAP allows one packet in flight and has no fragmentation of its own; a
+  method that sends large messages (certificates, for example) fragments them itself [4].
+- **Methods.** The method decides which credentials the endpoint needs and what the server
+  proves to it:
+
+| Method | Standard | Endpoint credential | Notes |
+|---|---|---|---|
+| EAP-TLS | RFC 5216; TLS 1.3 in RFC 9190 (Standards Track) | Client certificate | Mutual certificate authentication; peer authentication SHOULD be required but is not mandatory [6]. With TLS 1.3 it always provides forward secrecy, never discloses the peer identity, and mandates revocation checking [7] |
+| TEAP v1 | RFC 9930 (Standards Track, Feb. 2026), obsoleting RFC 7170 | Any inner method, user and machine | A TLS tunnel, mutually authenticated, carries inner methods as TLVs [8]. Implementations that support user and machine inner methods MUST accept them in any order or combination; EAP-MSCHAPv2 and EAP-TLS are the inner methods known to interoperate, alone or chained [8] |
+| PEAP | No RFC: the IETF draft (version 2) expired in 2004; Microsoft's [MS-PEAP] specification describes the version in use [9] | Usually a password (EAP-MSCHAPv2 inside the tunnel) | Server certificate only; EAP type 0x19; its TLS 1.3 use is defined in RFC 9427 [9] |
+| EAP-FAST | RFC 4851 (Informational) | Password or certificate inside the tunnel | A Cisco-authored tunnel method that can resume the tunnel with a Protected Access Credential (PAC) [10]; TLS 1.3 use in RFC 9427 [9] |
+
+## RADIUS
+
+RADIUS (RFC 2865) carries authentication and authorization between the network device
+(the NAS) and the server, on UDP port 1812. The two share a static secret, which hides the
+User-Password attribute and authenticates responses with MD5 [11].
+- **EAP in RADIUS.** The method travels in EAP-Message attributes, and every
+  Access-Request, Access-Challenge, Access-Accept and Access-Reject that carries one MUST
+  carry a Message-Authenticator [12].
+- **VLAN assignment.** The server returns the VLAN in the Access-Accept with
+  Tunnel-Type = VLAN (13), Tunnel-Medium-Type = 802 and Tunnel-Private-Group-ID = the VLAN
+  ID (1–4094), encoded as a string; the authenticator may suggest a VLAN in the
+  Access-Request [5].
+- **Reauthentication.** Session-Timeout with Termination-Action = RADIUS-Request sets the
+  802.1X reauthentication period; without it, Session-Timeout ends the session [5].
+- **Change of Authorization (RFC 5176).** The server (the Dynamic Authorization Client)
+  sends a CoA-Request to change a live session's authorization (a filter, for example),
+  or a Disconnect-Request to end it, to the NAS on UDP port 3799; the NAS answers ACK or
+  NAK. CoA is what lets a server move an endpoint after profiling, posture or a portal
+  login without waiting for reauthentication [13].
+
+### RadSec
+
+RadSec is RADIUS carried over TLS (TCP) or DTLS (UDP), which replaces the shared secret's
+MD5 protection with an encrypted, mutually authenticated channel. It matters where RADIUS
+crosses a network the operator does not trust, such as a cloud NAC or a branch on the
+internet.
+- **Status.** RFC 6614 (RADIUS over TLS, TCP port 2083) [14] and RFC 7360 (RADIUS over DTLS,
+  UDP port 2083) [15] are Experimental. draft-ietf-radext-radiusdtls-bis, titled "RadSec",
+  is meant for Standards Track and obsoletes both; at revision 18 (Sept. 30, 2026) it is
+  not yet an RFC [16].
+- **Rules in the draft** [16]:
+  - TCP 2083 and UDP 2083 stay the default ports; the RADIUS shared secret is fixed to
+    "radsec" (TLS) or "radius/dtls" (DTLS), since the (D)TLS layer gives the protection.
+  - The connection MUST be mutually authenticated during the initial handshake, with X.509
+    certificates (every server MUST implement this) or TLS-PSK; a client implements at
+    least one.
+  - There is no capability signalling: both ends must be configured for RadSec in advance.
+- **RADIUS/1.1 (RFC 9765, Experimental).** An ALPN extension for RADIUS over (D)TLS that
+  drops the shared secret and every MD5-based packet authentication and attribute
+  obfuscation; RADIUS over UDP or TCP is unchanged [17].
+
+## MAC authentication and web authentication
+
+Neither is defined by an IETF or IEEE standard; each vendor implements its own, and the
+behaviour is in the product files.
+- **MAC authentication (MAB in Cisco's term).** The authenticator sends the endpoint's MAC
+  address to the server as its identity, for endpoints with no supplicant (printers,
+  cameras, building systems). A MAC address can be copied, so the authorization a MAC
+  address earns should be no wider than the device needs, and profiling should confirm
+  the device type.
+- **Web authentication.** The endpoint is first given limited access, its web traffic is
+  redirected to a portal, and the login result reaches the network device either locally
+  (the device hosts the portal) or from the server with a CoA (the server hosts the
+  portal).
+
+## SGT tagging
+
+Group tags (SGTs in Cisco TrustSec; other vendors have equivalents) take policy away from IP
+addresses and VLAN topology: an endpoint gets its tag at authentication, and enforcement on
+a switch or firewall is written in tags, not subnets. This lets segmentation survive IP
+renumbering and span Layer 3 boundaries without a matching VLAN everywhere.
 
 ## SGT transport
 
@@ -90,6 +162,27 @@ part in group policy [1]:
 - **Rollout.** NAC deployed without a tested fail-open/fail-closed and monitor-mode rollout
   plan tends to lock out legitimate devices on cutover. Recommend a monitor (audit-only) phase
   before enforcement in any brownfield rollout.
+- **Method choice.** EAP-TLS needs a certificate on every endpoint, and so a PKI and a way to
+  enrol devices, but proves both sides with no password to steal [6]. PEAP needs only a
+  server certificate and the user's password; its usual inner method is EAP-MSCHAPv2, which
+  the IETF RADIUS working group's draft treats as no stronger than a clear-text password
+  when sent outside a TLS tunnel, and forbids outside one [18]. TEAP is the standard method
+  for authenticating both the machine and the user in one session [8].
+- **Validate the server certificate.** A tunnel method protects the inner credentials only
+  if the endpoint checks whom it is talking to: EAP-FAST, for example, requires the peer to
+  verify the server's certificate and advises checking the server name in it, or that the
+  certificate is signed by a CA of the intended domain [10]. Supplicant profiles should pin
+  the trusted CA and server names rather than leave the choice to the user.
+- **Message-Authenticator on every Access-Request.** After the BlastRADIUS attack on
+  RADIUS's MD5 response authentication, the RADIUS working group's draft has clients include
+  Message-Authenticator in every Access-Request and gives clients and servers a "require
+  Message-Authenticator" setting that drops packets without it [18]. This matters for MAC
+  authentication most, since its requests carry no EAP-Message and RFC 3579 does not require
+  the attribute there [12].
+- **RadSec across untrusted networks.** Where RADIUS leaves the campus (a cloud NAC, a
+  branch over the internet), RadSec gives it encryption and mutual authentication; check
+  that both the network device and the server support it, since it must be configured on
+  both ends [16].
 - **Every hop must handle CMD, or CMD must be removed first.** CMD is a vendor header on a
   Cisco EtherType. Every device a tagged frame reaches has to understand it, or the tag has to
   be removed before that device. The draft scopes CMD to one administrative domain [1].
@@ -104,6 +197,14 @@ part in group policy [1]:
   SGT and the edge node enforces.
 - [cisco/ise.md](../vendor-matrix/cisco/ise.md): ISE as the source of SGTs, SGACLs and SXP
   bindings.
+- [first-hop-security.md](first-hop-security.md): after 802.1X or MAB admits a host, the
+  access port checks which addresses it may use (SAVI, RA-Guard, DHCPv6-Shield).
+- [wlan-security.md](wlan-security.md): WPA3-Enterprise uses 802.1X and RADIUS as above;
+  WPA3-Personal, Enhanced Open and the band constraints.
+- [macsec.md](macsec.md): the MSK from an 802.1X EAP exchange becomes the MKA root key (CAK)
+  that keys MACsec on the link.
+- [management-plane.md](management-plane.md): RADIUS and TACACS+ for administering the
+  network devices themselves, as opposed to admitting endpoints.
 
 ## References
 
@@ -112,3 +213,33 @@ part in group policy [1]:
 [2] M. Smith and L. Kreeger, "VXLAN Group Policy Option," IETF Internet-Draft draft-smith-vxlan-group-policy-05, October 22, 2018; expired April 25, 2019. [Online]. Available: https://datatracker.ietf.org/doc/draft-smith-vxlan-group-policy/ — §2.1 Figure 1 and bit definitions (G 0, D 9, A 12), the 16-bit Group Policy ID, and the port-4789 backward-compatibility argument.
 
 [3] Wireshark, source repository, commit 07bfc30e0095ed567ff387a53f4f21aa8ff7f51f. [Online]. Available: https://github.com/wireshark/wireshark — epan/dissectors/packet-cisco-metadata.c (protocol "Cisco MetaData", filter `cmd`, field `cmd.sgt`, registered on the CMD EtherType and as a GRE protocol); epan/dissectors/packet-vxlan.c (field `vxlan.gbp`, Group Policy ID). Read 2026-12-11.
+
+[4] B. Aboba, L. Blunk, J. Vollbrecht, J. Carlson, and H. Levkowetz, Ed., "Extensible Authentication Protocol (EAP)," RFC 3748, June 2004; Standards Track. [Online]. Available: https://www.rfc-editor.org/rfc/rfc3748 — §1.2 (peer, authenticator, backend authentication server); §1.3 (lock-step, one packet in flight, no fragmentation); §2.3 (pass-through behaviour).
+
+[5] P. Congdon, B. Aboba, A. Smith, G. Zorn, and J. Roese, "IEEE 802.1X Remote Authentication Dial In User Service (RADIUS) Usage Guidelines," RFC 3580, September 2003; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc3580 — §3.17 (Session-Timeout with and without Termination-Action RADIUS-Request); §3.31 (VLAN assignment: Tunnel-Type VLAN (13), Tunnel-Medium-Type 802, Tunnel-Private-Group-ID as a string, VLAN 1 to 4094, hint in the Access-Request).
+
+[6] D. Simon, B. Aboba, and R. Hurst, "The EAP-TLS Authentication Protocol," RFC 5216, March 2008; Standards Track. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5216 — Abstract (certificate-based mutual authentication); §2.1.1 (the server SHOULD require peer authentication, not mandatory).
+
+[7] J. Preuß Mattsson and M. Sethi, "EAP-TLS 1.3: Using the Extensible Authentication Protocol with TLS 1.3," RFC 9190, February 2022; Standards Track, updates RFC 5216. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9190 — Abstract (forward secrecy, peer identity never disclosed, mandatory revocation checking).
+
+[8] A. DeKok, Ed., "Tunnel Extensible Authentication Protocol (TEAP) Version 1," RFC 9930, February 2026; Standards Track, obsoletes RFC 7170, updates RFC 9427. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9930 — Abstract (mutually authenticated TLS tunnel, TLVs); §3.6.1 (user and machine inner methods in any order or combination); §5.1 (interoperable inner methods EAP-MSCHAPv2 and EAP-TLS and their combinations).
+
+[9] A. DeKok, "TLS-Based Extensible Authentication Protocol (EAP) Types for Use with TLS 1.3," RFC 9427, June 2023; Standards Track, updates RFCs 4851, 5281, 7170. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9427 — §2 (EAP type of PEAP is 0x19); §2.5 (PEAP); references [PEAP] (draft-josefsson-pppext-eap-tls-eap-10, PEAP version 2, Work in Progress, expired April 2005 per Datatracker, checked 2026-12-12) and [MSPEAP] (Microsoft "[MS-PEAP]: Protected Extensible Authentication Protocol (PEAP)").
+
+[10] N. Cam-Winget, D. McGrew, J. Salowey, and H. Zhou, "The Flexible Authentication via Secure Tunneling Extensible Authentication Protocol Method (EAP-FAST)," RFC 4851, May 2007; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc4851 — Abstract (mutually authenticated TLS tunnel, TLVs); §3.2.2 (tunnel resumption with a PAC); §7.6 (the peer MUST verify the server certificate and SHOULD examine the server name or CA domain).
+
+[11] C. Rigney, S. Willens, A. Rubens, and W. Simpson, "Remote Authentication Dial In User Service (RADIUS)," RFC 2865, June 2000; Standards Track. [Online]. Available: https://www.rfc-editor.org/rfc/rfc2865 — §3 (UDP port 1812, shared secret, Response Authenticator with MD5); §5.2 (User-Password hiding).
+
+[12] B. Aboba and P. Calhoun, "RADIUS (Remote Authentication Dial In User Service) Support For Extensible Authentication Protocol (EAP)," RFC 3579, September 2003; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc3579 — §3.1 (EAP-Message; Message-Authenticator MUST protect every Access-Request, Access-Challenge, Access-Accept and Access-Reject that carries an EAP-Message); §3.2 (Message-Authenticator).
+
+[13] M. Chiba, G. Dommety, M. Eklund, D. Mitton, and B. Aboba, "Dynamic Authorization Extensions to Remote Authentication Dial In User Service (RADIUS)," RFC 5176, January 2008; Informational, obsoletes RFC 3576. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5176 — §1.3 (Dynamic Authorization Client); §2.1 (Disconnect-Request to UDP port 3799, ACK and NAK); §2.2 (CoA-Request, same port and format, Filter-ID and NAS-Filter-Rule).
+
+[14] S. Winter, M. McCauley, S. Venaas, and K. Wierenga, "Transport Layer Security (TLS) Encryption for RADIUS," RFC 6614, May 2012; Experimental. [Online]. Available: https://www.rfc-editor.org/rfc/rfc6614 — status of this memo; §2.1 (default port TCP/2083).
+
+[15] A. DeKok, "Datagram Transport Layer Security (DTLS) as a Transport Layer for RADIUS," RFC 7360, September 2014; Experimental. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7360 — default port UDP/2083.
+
+[16] J.-F. Rieckers, M. Cullen, Ed., and S. Winter, "RadSec: RADIUS over Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)," IETF Internet-Draft draft-ietf-radext-radiusdtls-bis-18, September 30, 2026; intended Standards Track; obsoletes RFCs 6614 and 7360 if approved. [Online]. Available: https://datatracker.ietf.org/doc/draft-ietf-radext-radiusdtls-bis/ — §3.1 Table 1 (TCP and UDP 2083, shared secrets "radsec" and "radius/dtls"); §3.1 (preconfiguration, no capability signalling, mutual authentication required); §3.3 (mutual authentication in the initial handshake, TLS-X.509-PKIX mandatory for servers, TLS-PSK). Datatracker checked 2026-12-12: no RFC number.
+
+[17] A. DeKok, "RADIUS/1.1: Leveraging Application-Layer Protocol Negotiation (ALPN) to Remove MD5," RFC 9765, April 2025; Experimental, updates RFCs 2865, 2866, 5176, 6613, 6614, 7360. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9765 — Abstract (ALPN for RADIUS over (D)TLS; no shared secret, no MD5 packet authentication or attribute obfuscation; RADIUS/UDP and RADIUS/TCP unchanged).
+
+[18] A. DeKok, "Deprecating Insecure Practices in RADIUS," IETF Internet-Draft draft-ietf-radext-deprecating-radius-10, July 3, 2026; intended Standards Track. [Online]. Available: https://datatracker.ietf.org/doc/draft-ietf-radext-deprecating-radius/ — Abstract (BlastRADIUS, MD5 no longer acceptable); §3.3 (MS-CHAP and EAP-MSCHAPv2 equivalent to clear-text passwords, not to be used outside RadSec or a TLS tunnel such as PEAP or TTLS); Appendix B.1 (Message-Authenticator in all Access-Request packets, "require Message-Authenticator" flag). Datatracker checked 2026-12-12: no RFC number.

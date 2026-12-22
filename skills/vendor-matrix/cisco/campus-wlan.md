@@ -6,7 +6,9 @@ and Catalyst 9100 (Wi-Fi 6 and 6E) access points, and the Catalyst IW industrial
 the controllers and groups the access points as set out in
 [campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
 each place and the switch port that feeds it. After the hardware come the controller's parts of
-the campus solution: wireless policy enforcement and the Application experience sections
+the campus solution: wireless policy enforcement, the Security sections (endpoint
+authentication and identification, infrastructure device authentication, WLAN security) and
+the Application experience sections
 (application recognition, classification and marking, queuing and scheduling, application
 policy) for the Catalyst 9800 on IOS XE 26.x. See the [Cisco hub](cisco.md) for other product
 lines; the switches are in [campus-switch.md](campus-switch.md).
@@ -289,6 +291,93 @@ distinct client SGTs appear on one AP at a time, and how many SGACLs their cells
 size of the ISE matrix [32], [33]. The controller's limit of 128 unique SGACLs covers every
 policy it passes to its APs [33].
 
+## Security
+
+The WLAN's part of the campus Security sections, for the Catalyst 9800 on IOS XE 26.x [35].
+The NAC side is in [ise.md](ise.md#security), the mechanisms in
+[nac.md](../../techniques/nac.md).
+
+### Endpoint authentication
+
+**Methods per WLAN** [35]:
+- **802.1X.** WPA2 or WPA3-Enterprise, with the 9800 as authenticator toward ISE (or local
+  EAP on the controller).
+- **MAC filtering (MAB).** The controller sends the client's MAC address to the RADIUS
+  server, alone or before web authentication.
+- **Identity PSK.** The controller authenticates the client's MAC address against RADIUS
+  (MAB). The Access-Accept carries the client's own passphrase as an AV pair, with optional
+  VLAN and QoS, and the controller derives the PMK from it. One SSID thus carries a
+  different key per device or group, and revoking one does not touch the others. From IOS
+  XE 17.9.2 this works with WPA3 SAE (Hash-to-Element) in local mode.
+- **Web authentication.** Local web authentication on the controller, external web
+  authentication, or central web authentication (CWA).
+
+**Central web authentication** [35]:
+- **Flow.** The first authorization (after MAB or 802.1X) returns a redirect URL and redirect
+  ACL. ISE hosts the portal, and changes the session with a CoA after login; the controller
+  needs CoA configured toward ISE.
+- **Dual stack.** ISE returns one ACL AV pair per authorization profile, IPv4 or IPv6, not
+  both. Cisco advises a default IPv6 ACL that denies all, so dual-stack clients do not get
+  stuck.
+
+**RADIUS over DTLS** [35]:
+- **Only DTLS.** The 9800 supports RADIUS over DTLS (UDP 2083 by default) and not RADIUS over
+  TLS. Unlike the Catalyst 9300 ([campus-switch.md](campus-switch.md#endpoint-authentication)),
+  it matches what ISE 3.5 documents ([ise.md](ise.md#endpoint-authentication)).
+- **Details.** The shared secret becomes "radius/dtls", and several DTLS servers can be load
+  balanced.
+- **Message-Authenticator.** The controller can add it to non-EAP requests, such as MAB.
+
+### Endpoint identification
+
+The 9800 profiles clients natively from DHCP and HTTP, and applies local policies (ACL, QoS,
+session timeout) by device type, user role, SSID, location, time of day and EAP type [35].
+For ISE, it sends RADIUS profiling attributes and, with 802.11ac Wave 2 and Wi-Fi 6 APs,
+Wi-Fi device analytics from Apple, Intel and Samsung clients
+([ise.md](ise.md#endpoint-identification)).
+
+### Infrastructure device authentication
+
+**APs authenticating to the switch port** [35]:
+- **Methods.** Wave 2 and Wi-Fi 6 APs authenticate to their switch port with EAP-FAST, EAP-TLS
+  or PEAP; the controller provisions the credentials and configuration.
+- **Limits.**
+  - Not on dynamic or EtherChannel ports, not on mesh APs.
+  - No recovery from the controller after a credential mismatch or an expired certificate:
+    802.1X must be disabled on the switch port to fix the AP.
+  - No revocation checks on the AP's certificate.
+  - One locally significant certificate (LSC) per AP, shared by CAPWAP DTLS and 802.1X.
+- **Migration.** An AP moving from AireOS loses its 802.1X configuration, so it must be
+  staged through the switch port (802.1X off or MAB) and then reauthenticated.
+
+**Rogue detection** [35]:
+- **Rogue devices.** APs detect unauthorized APs and clients. A wireless client in the RUN
+  state whose MAC address matches a rogue client marks that rogue client as a threat.
+- **Containment.** Rogues can be contained, but not on DFS channels.
+
+### WLAN security
+
+The WPA3 modes and band constraints are in
+[wlan-security.md](../../techniques/wlan-security.md).
+
+**On the Catalyst 9800** [35]:
+- **WPA3.**
+  - SAE (with Hash-to-Element from IOS XE 17.7.1) for personal networks; OWE for encrypted
+    open networks without credentials.
+  - Transition Disable tells capable clients not to fall back to the weaker mode of a
+    transition network.
+  - Suite-B-192 with GCMP-256 for enterprise networks; SAE-EXT-KEY, including with fast
+    transition.
+  - IOS APs do not support WPA3.
+- **Protected management frames (802.11w).** They need WPA2 or WPA3 with AES, and are not
+  available on open, WEP or TKIP WLANs. With PMF the controller deletes a client at once on
+  a protected disassociation; without it, it ignores the client's disassociation and
+  deauthentication frames.
+- **WLANs sharing an SSID** must have different Layer 2 security policies.
+- **Advanced WIPS (aWIPS).** APs (the guide names Aironet Wave 2) detect wireless attacks by signature and
+  raise alarms only (no prevention action). Catalyst Center sets the policy, pushes
+  signatures and thresholds, and reports.
+
 ## Application experience
 
 ### Application recognition
@@ -481,3 +570,5 @@ settles them.
 [33] "Cisco Group Based Policy – Platform and Capability Matrix," Cisco, PDF modified Nov. 24, 2026. [Online]. Available: https://www.cisco.com/c/dam/en/us/solutions/collateral/enterprise-networks/trustsec/policy-platform-capability-matrix.pdf (accessed 2026-12-11). Verification: Table 6 "Platform Scalability of Switch, Wireless, and Security Products" (91xx AP: 5 SXP connections, 5,000 IP-SGT bindings, 200 SGTs max; 1540/1560/1570, Wave 1 and Wave 2 APs: 5 and 3,000; 9800-CL large, -40, -80: 750,000; 9800-L: 150,000); Table 9 "Platform Scalability of SGACLs" (91xx AP validated for 50 SGTs and 200 unique SGACLs; older APs 256 ACEs per SGACL, 400 unique SGACLs, 50 SGTs; 9800-40 and -80: 32,000 and 96,000 ACEs, 512 SGTs, 256 ACEs per SGACL, 128 unique SGACLs).
 
 [34] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: Application Visibility and Control (guidelines: local, FlexConnect and fabric modes; restrictions: IPv6, roaming, multicast, AP list, encrypted traffic, 23 rules; default DSCP marking guideline; AVC-based selective reanchoring and its restrictions); Software-Defined Application Visibility and Control (Table 86 feature history: 17.7.1, 17.17.1, 17.18.1; supported platforms; enable on a WLAN with local switching); EDCA Parameters; Quality of Service (Wireless QoS targets, Tables 153–155; Precious metal policies; Restrictions for QoS on wireless targets, general and AP side; restriction on AAA rate limiting with TCP drops; Bidirectional rate limiting; Per-client bidirectional rate limiting, use cases and restrictions; Configure custom QoS mapping, Hotspot 2.0 only; Configure trust upstream DSCP value, default from 17.4.1); Wireless Auto-QoS (Table 158 and the note on disabling); Fastlane+ (PMF requirement).
+
+[35] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, PDF modified Dec. 8, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-12). Verification: "802.1X authentication" and "802.1X authentication limitations" (AP to switch port: EAP-FAST, EAP-TLS, PEAP; no dynamic or EtherChannel ports, no mesh, no recovery, no revocation checks, one LSC, AireOS migration); "Private preshared keys" and "How identity PSK authentication works"; "Wi-Fi Protected Access 3" (SAE, H2E from 17.7.1, SAE H2E with iPSK from 17.9.2 in local mode, OWE, Transition Disable, WPA3 SAE iPSK, Suite-B-192 and GCMP-256, SAE-EXT-KEY); "Restrictions for WPA2 and WPA3" (IOS APs do not support WPA3); "Prerequisites for Layer 2 Security" (unique Layer 2 policy per SSID); "Central web authentication" (redirect, CoA, one ACL AV pair, default IPv6 deny ACL); "RADIUS DTLS" (port 2083, shared secret, RADIUS over DTLS only, not over TLS); "RADIUS Message-Authenticator support for non-EAP requests"; "802.11w" (prerequisites and restrictions); "Rogue devices and detection" (rogue client status, no containment on DFS channels); "Advanced WIPS" and "Advanced WIPS solution components and capabilities" (Wave 2 APs, Catalyst Center, alarms only); "Native profiling" (DHCP and HTTP, policy attributes).

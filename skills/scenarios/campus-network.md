@@ -44,11 +44,17 @@ holds the design rules.
    [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md),
    [cisco/ise.md](../vendor-matrix/cisco/ise.md),
    [cisco/spaces.md](../vendor-matrix/cisco/spaces.md),
-   [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md) and
-   [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md): the vendors' campus
+   [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md),
+   [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md) and
+   [cisco/secure-network-analytics.md](../vendor-matrix/cisco/secure-network-analytics.md):
+   the vendors' campus
    solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
-   [nac.md](../techniques/nac.md) technique holds the mechanisms.
+   [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,
+   RADIUS, RadSec), [macsec.md](../techniques/macsec.md) the 802.1AE and MKA standards,
+   [wlan-security.md](../techniques/wlan-security.md) the WPA3 modes and
+   [first-hop-security.md](../techniques/first-hop-security.md) the SAVI, RA-Guard and
+   DHCPv6-Shield standards.
 
 ## Campus solutions
 
@@ -71,81 +77,119 @@ that only a fabric (an overlay) has; *both* marks one that a fabric and a tradit
 share; the rest apply to every campus. A section the vendor's documents do not cover yet is
 left out until it is studied, and a parent heading with nothing under it too; a section the
 vendor needs beyond these (an integration with its data center fabric, for example) goes just
-before Open items. The IDs are not part of the headings, and every heading is unique in the
+before Open items. A section's ID is its part's name and its place in the part (WLAN.2, for
+example); the IDs are not part of the headings, and every heading is unique in the
 file, so that a link to it never depends on a numbered duplicate.
 
 - **Scope**: the release or documentation date covered, its availability (general or
   controlled), the date checked, what is left out, and links to the vendor hub and this guide.
-- **A.1 Business model**: first, since it decides the tier of every switch and access point.
+- **Business model**: first, since it decides the tier of every switch and access point.
   Each licensing model the vendor sells, the tier that unlocks the fabric on switches, access
   points and controllers, and a table of the services the subscription includes (NAC,
   location and IoT, experience monitoring, endpoint agent) per model, each linked to its
   product file's licensing.
-- **A.2 Components**: one row per product (role in the solution, current release or models,
+- **Components**: one row per product (role in the solution, current release or models,
   file), including the switches and the wireless.
 - **LAN**: wired, within a campus.
-  - **B.1 Overlay** (fabric): the control, data and policy planes, linked to their technique
+  - **LAN.1 Overlay** (fabric): the control, data and policy planes, linked to their technique
     files ([lisp.md](../techniques/lisp.md), [vxlan.md](../techniques/vxlan.md),
     [nac.md](../techniques/nac.md)).
-  - **B.2 Fabric roles by level** (fabric): one table (Role, Level, What it does, Design
+  - **LAN.2 Fabric roles by level** (fabric): one table (Role, Level, What it does, Design
     rules); the series that carry each role stay in the switch file's gate tables, linked,
     not copied.
-  - **B.3 Virtual networks** (both): macro segmentation; how many virtual networks or VRFs,
+  - **LAN.3 Virtual networks** (both): macro segmentation; how many virtual networks or VRFs,
     how endpoints map to them, and a campus that segments by virtual network only.
-  - **B.4 Wired policy enforcement** (both): micro segmentation on switches; how endpoints get a
+  - **LAN.4 Wired policy enforcement** (both): micro segmentation on switches; how endpoints get a
     group, how the group travels, where policy is enforced (including the extended nodes that
     enforce), and what it needs from the NAC.
-  - **B.5 Data center handoff** (both): how virtual networks and groups pass into the data
+  - **LAN.5 Data center handoff** (both): how virtual networks and groups pass into the data
     center fabric, with the releases each way needs.
 - **WLAN**: kept apart from the LAN, since one vendor's access points can run on another's
   switches.
-  - **C.1 Control model**: on-premises, embedded, AP-hosted or cloud controllers, and which
+  - **WLAN.1 Control model**: on-premises, embedded, AP-hosted or cloud controllers, and which
     the solution uses; the controller models, scale, latency to the access points and high
     availability are in the WLAN file.
-  - **C.2 Forwarding**: the protocol between access points and controller and the forwarding
+  - **WLAN.2 Forwarding**: the protocol between access points and controller and the forwarding
     modes (tunnel to the controller, local at the access point), linked to
     [capwap.md](../techniques/capwap.md).
-  - **C.3 Fabric wireless** (fabric): how access points and controllers join the LAN fabric;
+  - **WLAN.3 Fabric wireless** (fabric): how access points and controllers join the LAN fabric;
     the control and data paths, roaming and where policy is enforced.
-  - **C.4 Roaming**: roaming between access points and controllers, and the tunnels between
+  - **WLAN.4 Roaming**: roaming between access points and controllers, and the tunnels between
     controllers.
-  - **C.5 Wireless policy enforcement**: where wireless policy is enforced in each forwarding mode,
+  - **WLAN.5 Wireless policy enforcement**: where wireless policy is enforced in each forwarding mode,
     how access points get it, and its scale.
 - **NAC**: kept apart from the LAN and WLAN, since one vendor's NAC can serve another's
   switches.
-  - **D.1 Deployment**: node roles, deployment sizes with their node counts and concurrent
+  - **NAC.1 Deployment**: node roles, deployment sizes with their node counts and concurrent
     sessions, platforms, scale and placement, in the NAC file.
-  - **D.2 How policy reaches the network devices**: the protocols that carry groups and
+  - **NAC.2 How policy reaches the network devices**: the protocols that carry groups and
     policy to switches, controllers and firewalls.
-  - **D.3 Policy model**: how policy is written (the matrix, the default rule, the unknown
+  - **NAC.3 Policy model**: how policy is written (the matrix, the default rule, the unknown
     group, the rule syntax) and how it is rolled out.
+- **Security**: protecting endpoints, links and the network devices themselves. NAC
+  describes the NAC server as a platform; Security covers the work that the NAC, the
+  switches, the WLAN and the endpoint agent do together, plus the protections each device
+  provides on its own. Like Application experience, each device holds its own part of every
+  section in its own file, and the solution file holds what spans devices. The first four
+  sections run mostly between products; the last five are mostly device features, with a few
+  lines and links in the solution file.
+  - **Security.1 Endpoint authentication** (both): the methods for each kind of endpoint (802.1X
+    with its EAP methods, MAB, web authentication), how the port or SSID handles sessions
+    (host modes, order and priority), the access modes (monitor, low-impact, closed) and
+    their rollout, what happens when the NAC cannot be reached, the RADIUS transport
+    (RadSec), endpoints on other access networks (private 5G), and what works with another
+    vendor's network devices or NAC server; the mechanisms are in
+    [nac.md](../techniques/nac.md).
+  - **Security.2 Endpoint identification**: how endpoints are classified (profiling probes, device
+    sensors on switches and controllers, analytics-based classification), and how an
+    endpoint admitted by its MAC address is protected against spoofing.
+  - **Security.3 Posture**: compliance checks on the endpoint (agent, agentless, temporary agent),
+    the flows, remediation, and compliance taken from a mobile device manager.
+  - **Security.4 Guest and BYOD onboarding**: guest portals (hotspot, self-registered, sponsored),
+    the redirect and Change of Authorization flow, and the provisioning of supplicants and
+    certificates on personal devices.
+  - **Security.5 Infrastructure device authentication** (both): how switches and access points
+    authenticate at the port they connect to (802.1X as a supplicant, extended nodes), and
+    how unauthorized switches and access points are detected or kept out.
+  - **Security.6 Link encryption**: MACsec between host and switch and between switches; how keys
+    are distributed, and which hardware supports it, in the switch file; the standards are in
+    [macsec.md](../techniques/macsec.md).
+  - **Security.7 First-hop security**: protection against address spoofing at the access port
+    (DHCP snooping, dynamic ARP inspection, IP source guard, IPv6 RA guard) in each switch
+    file, and what a fabric provides built in; the standards are in
+    [first-hop-security.md](../techniques/first-hop-security.md).
+  - **Security.8 WLAN security**: authentication and key management on the WLAN (WPA3, OWE,
+    identity PSK, protected management frames) and the detection of rogue access points
+    and wireless intrusion, in the WLAN file.
+  - **Security.9 Threat containment**: how a detection by another product (firewall, flow
+    analytics, endpoint agent) quarantines an endpoint through the NAC.
 - **WAN**: between campuses, to be scoped.
-  - **E.1 Transits** (fabric): the ways to join fabric sites, and what each carries (virtual
+  - **WAN.1 Transits** (fabric): the ways to join fabric sites, and what each carries (virtual
     networks, groups); here until a WAN file exists.
 - **Application experience**: end to end across LAN, WLAN and WAN; recognizing applications
   and giving each the treatment it needs. Each device holds its own part of every section in
   its own file; the solution file holds what spans devices.
-  - **F.1 Application recognition**: where along the path traffic is recognized as an
+  - **Application.1 Application recognition**: where along the path traffic is recognized as an
     application, and how recognition stays the same across devices (shared protocol packs or
     a central recognition service); the engine, protocol pack, releases, licence and limits
     of each device are in its file.
-  - **F.2 Classification and marking**: the end-to-end class model, where the trust boundary
+  - **Application.2 Classification and marking**: the end-to-end class model, where the trust boundary
     sits and which device marks; how the marking crosses segment boundaries (DSCP to Wi-Fi
     user priority, DSCP to the VXLAN outer header, DSCP across WAN tunnels) is in the file of
     the device that maps it.
-  - **F.3 Queuing and scheduling**: the queue structure, priority queue, buffers, congestion
+  - **Application.3 Queuing and scheduling**: the queue structure, priority queue, buffers, congestion
     avoidance, policing and shaping, in each device's file; a few lines and links here.
-  - **F.4 Application policy**: how one intent (applications, their business relevance,
+  - **Application.4 Application policy**: how one intent (applications, their business relevance,
     the classes) becomes the policy on each device, and what each device runs.
-  - **F.5 Application-aware path selection** (WAN): choosing the WAN path per application
+  - **Application.5 Application-aware path selection** (WAN): choosing the WAN path per application
     and measured service level; to be scoped with the WAN.
 - **O&M**
-  - **G.1 Management platform**: the product or products that manage the campus
+  - **O&M.1 Management platform**: the product or products that manage the campus
     (on-premises, virtual or cloud), with their platforms, scale, latency and high
     availability in their own files.
-  - **G.2 Zero-touch onboarding**: how a new switch or access point finds the controller
+  - **O&M.2 Zero-touch onboarding**: how a new switch or access point finds the controller
     (DHCP, DNS, cloud redirect) and is claimed and configured.
-  - **G.3 Monitoring and troubleshooting**, in this order:
+  - **O&M.3 Monitoring and troubleshooting**, in this order:
     - *Features*: device, client, application, network service and fabric health, packet and
       RF capture, sensor tests, issues and analytics, management across several controllers;
       each with the data it uses, the devices and minimum releases, and its limits.
@@ -153,11 +197,11 @@ file, so that a link to it never depends on a numbered duplicate.
     - *Device support*: the support levels only, since the supported device list changes
       with each release.
 - **Sizing**
-  - **H.1 Site models** (fabric): the vendor's reference sites by endpoints, access points,
+  - **Sizing.1 Site models** (fabric): the vendor's reference sites by endpoints, access points,
     fabric nodes, control-plane and border nodes, and controller size.
-  - **H.2 Fabric scale** (fabric): each fabric role per series, the fabric wireless
+  - **Sizing.2 Fabric scale** (fabric): each fabric role per series, the fabric wireless
     controllers, and the latency inside a site.
-  - **H.3 Design limits** (both): the hard limits that change a design, each with its source.
+  - **Sizing.3 Design limits** (both): the hard limits that change a design, each with its source.
 - **Open items** and **References**.
 
 ### Product files
@@ -186,9 +230,10 @@ and the WLAN (access points and their controllers).
     [Applying the levels in a vendor file](#applying-the-levels-in-a-vendor-file) (switches)
     and [Applying the groups in a vendor file](#applying-the-groups-in-a-vendor-file) (WLAN).
 - **The solution sections it holds**, under the same headings and in the solution file's
-  order; each holds the product's own part of the section. Application experience keeps its
-  parent heading, since its sections sit in every device file beside the file's own
-  (`## Application experience`, then `### Application recognition`). The sections of the
+  order; each holds the product's own part of the section. Application experience and
+  Security keep their parent heading, since their sections sit in several device files
+  beside the file's own (`## Application experience`, then `### Application recognition`;
+  `## Security`, then `### Endpoint authentication`). The sections of the
   other parts go one heading level up, without the parent (`## Policy model` in the NAC
   file, for example).
 - **Open items** and **References**.

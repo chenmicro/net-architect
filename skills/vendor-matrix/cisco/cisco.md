@@ -66,8 +66,9 @@ accessed, and a verification path naming the table or section that holds the fac
   segmentation, managed by Catalyst Center. Its CVD is the design guide. The campus solution's
   business model, components and fabric are in [campus-solution.md](campus-solution.md), with
   one file per product sold on its own: [catalyst-center.md](catalyst-center.md),
-  [ise.md](ise.md), [spaces.md](spaces.md), [thousandeyes.md](thousandeyes.md) and
-  [secure-client.md](secure-client.md). See
+  [ise.md](ise.md), [spaces.md](spaces.md), [thousandeyes.md](thousandeyes.md),
+  [secure-client.md](secure-client.md) and
+  [secure-network-analytics.md](secure-network-analytics.md). See
   [scenarios/campus-network.md](../../scenarios/campus-network.md#solution-selection).
 
 ## Silicon One

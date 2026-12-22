@@ -4,7 +4,9 @@
 Catalyst 1200/1300, Catalyst 9000, C9000 Smart Switches and Industrial Ethernet. It
 groups the series by generation so a design can tell an older platform from its
 successor. It has a chassis ladder, fixed switches by level (distribution and core, then access),
-and an industrial ladder, then the switch's part of the campus Application experience sections
+and an industrial ladder, then the switch's part of the campus Security sections (endpoint
+authentication and identification, infrastructure device authentication, link encryption,
+first-hop security) and Application experience sections
 (application recognition, classification and marking, queuing and scheduling, application
 policy) as the [campus guide](../../scenarios/campus-network.md#product-files) lays them out,
 for the Catalyst 9300 on IOS XE 26.x. Meraki MS switches and embedded switches (ESS) are
@@ -469,6 +471,152 @@ in their data sheets or support pages [1].
 - The IE3105, IE3505 and IE3505H models carry advanced features over the IE3100,
   IE3500 and IE3500H in the same chassis [13]–[15].
 
+## Security
+
+The switch's part of the campus Security sections, for the Catalyst 9300 on IOS XE 26.x
+[46]. Which series support MACsec and MACsec-256 is in the feature gates under
+[Access](#access). The NAC side is in [ise.md](ise.md#security), the
+mechanisms in [nac.md](../../techniques/nac.md).
+
+### Endpoint authentication
+
+**Identity-Based Networking Services (IBNS)** [46]:
+- **Concurrent methods.** IBNS 2.0 runs 802.1X, MAB and web authentication at the same time
+  on one session, so the method the endpoint supports completes first. The default priority
+  is 802.1X, then MAB, then web authentication. Policies are written as identity control
+  policies (class maps and policy maps), with service templates that are local or downloaded
+  from the RADIUS server.
+- **Conversion.** `authentication convert-to new-style` turns a legacy configuration into
+  IBNS 2.0 policies, and cannot be undone.
+- **Open or closed.** IBNS 1.0 defaults to `access-session closed` (no traffic before
+  authentication). IBNS 2.0 defaults to open, where the port passes traffic according to its
+  ACL before authentication; `access-session closed` per port closes it. With open
+  authentication configured, the port grants access whatever its port-control setting.
+- **Flexible ordering.** On multi-auth and multi-domain ports, the order of 802.1X, MAB and
+  web authentication can be set, web authentication usually being the last fallback.
+
+**Host modes** [46]:
+
+| Mode | Endpoints on the port |
+|---|---|
+| Single host | One |
+| Multiple hosts | Many; the first to authenticate opens the port for all |
+| Multi-domain (MDA) | One in the data domain and one in the voice domain |
+| Multiple authentication | Each endpoint authenticated on its own, any number on the data and voice VLANs; a RADIUS-assigned VLAN must match the port's operational VLAN, unless per-user VLAN assignment is on |
+
+An access session limit profile, when set, overrides the host mode with a count of data and
+voice sessions per port [46].
+
+**Authorization results** on 802.1X and MAB sessions: VLAN, per-user ACL, Filter-ID,
+downloadable ACL and redirect URL; standalone web authentication applies proxy ACLs, Filter-ID
+and downloadable ACLs [46].
+
+**When things fail** [46]:
+- **No EAPOL answer.** With MAB on, the switch falls back to the endpoint's MAC address. If
+  that fails too, the endpoint goes to the guest VLAN if one is set.
+- **Bad 802.1X credentials** send the endpoint to the restricted VLAN, on access ports only.
+- **ISE unreachable (critical authentication).** When every RADIUS server is dead, a new
+  endpoint gets access in the critical VLAN, or the current VLAN on reauthentication. On a
+  multi-auth port, `authentication event server dead action reinitialize vlan` moves every
+  host on the port to the critical VLAN. The switch can reauthenticate critical ports when
+  a server returns. Critical voice VLAN keeps phones working in the same case. The critical
+  VLAN must be active on the switch, or the session retries forever and holds memory.
+- **Dead-server detection.** A RADIUS server is marked dead only when both the time since the
+  last valid packet and the number of consecutive timeouts pass their thresholds.
+
+**RadSec** [46]:
+- **Both transports.** IOS XE runs RADIUS over TLS and over DTLS, as a client for
+  authentication and as a server for CoA, with per-server trustpoints and idle timeouts.
+- **CoA over TLS only.** CoA requests received on the same channel as authentication work
+  only over TLS (with the TLS watchdog), not over DTLS or plain RADIUS.
+- **Limits.** No high availability; no DTLS ports 1 to 1024; no FQDN for CoA. Cisco
+  recommends one transport type per server group.
+- **With ISE 3.5**, which documents RADIUS over DTLS only
+  ([ise.md](ise.md#endpoint-authentication)), the pair runs DTLS, so CoA cannot arrive on the
+  authentication channel.
+
+**Restrictions to design around** [46]:
+- Port security does not work together with 802.1X on a port.
+- Dynamic VLAN assignment is not supported on private VLAN ports.
+- The voice VLAN and the access VLAN must differ.
+- A downloadable ACL with duplicate entries fails the session's authorization.
+
+### Endpoint identification
+
+**Device sensor** [46]:
+- **What it collects.** CDP, LLDP, DHCP, DHCPv6 and mDNS attributes from directly attached
+  endpoints. It sends them to ISE in RADIUS accounting, by default only when a new TLV
+  appears in a session.
+- **Always on.** It is on by default and cannot be turned off.
+- **Limits.** Access ports only (no trunks); one hop only; 32 monitored sessions per port;
+  TLVs of at most 1,024 bytes each and 4,096 in total; idle sessions age out after 12 hours.
+
+ISE's use of these attributes is in [ise.md](ise.md#endpoint-identification).
+
+### Infrastructure device authentication
+
+**NEAT (Network Edge Access Topology)** [46]:
+- **What it does.** A compact switch outside the wiring closet authenticates as an 802.1X
+  supplicant to its upstream switch. On success the upstream port changes from access to
+  trunk, and its access VLAN becomes the trunk's native VLAN; the supplicant switch needs its
+  trunk configured by hand (CISP).
+- **BPDU guard.** If the upstream port has BPDU guard, `dot1x supplicant controlled
+  transient` on the supplicant switch blocks its port during authentication, so that a BPDU
+  does not error-disable the upstream port. This does not help when BPDU guard is enabled
+  globally.
+- **Exclusions.** MAB and NEAT are mutually exclusive on a port, and NEAT excludes TrustSec
+  NDAC and SAP.
+
+The SD-Access supplicant-based extended node uses the same idea with EAP-TLS; see
+[campus-solution.md](campus-solution.md#fabric-roles-by-level).
+
+### Link encryption
+
+The standards (802.1AE frame protection, 802.1X MKA, cipher suites, MKA versions) are in
+[macsec.md](../../techniques/macsec.md).
+
+**MACsec on the Catalyst 9300** [46]:
+- **Connection types.**
+  - Switch-to-host: MACsec with MKA, the switch acting as authenticator and key server.
+  - Switch-to-switch: MKA, which Cisco recommends, or TrustSec SAP. SAP is not for ports
+    above 10 Gbps and must not run together with uplink MKA on an interface.
+- **Keys.** They come from 802.1X EAP (certificate-based) or a pre-shared key. Certificate-based
+  MACsec needs `access-session closed` or multiple-host mode.
+- **Ciphers.** GCM-AES-256 and the XPN suites need Network Advantage. XPN is recommended at 40
+  Gbps and above, and is not supported switch-to-host.
+- **Interoperability.** IOS XE speaks MKA version 1 only, which breaks MACsec with
+  third-party devices that require version 2 or later.
+- **Not supported:**
+  - MACsec switch-to-host in SD-Access deployments or other overlays;
+  - should-secure mode switch-to-host (PSK switch-to-switch only);
+  - NBAR on MACsec switch-to-host ports;
+  - EtherChannel interfaces (configure the member ports instead);
+  - the last 32 downlinks of the C9300-48UXM and C9300-48UN.
+- **Post-quantum.** ML-KEM key exchange for MACsec with EAP-TLS is configurable.
+
+### First-hop security
+
+The standards behind these features (SAVI, RA-Guard, DHCPv6-Shield) are in
+[first-hop-security.md](../../techniques/first-hop-security.md).
+
+**On the Catalyst 9300** [46]:
+- **SISF (device tracking).** One binding table of the hosts on each port, which replaces IP
+  Device Tracking and IPv6 snooping. It feeds the IPv6 first-hop features and acts as a
+  source for 802.1X, web authentication, TrustSec, LISP and EVPN.
+- **IPv6 first-hop security.** RA guard, DHCPv6 guard, source guard, prefix guard,
+  destination guard and ND inspection, set as policies attached to a port, EtherChannel or
+  VLAN.
+- **Dynamic ARP inspection.**
+  - Checks ARP against the DHCP snooping bindings, or ARP ACLs where there is no DHCP. It
+    checks on ingress only, on access, trunk and EtherChannel ports.
+  - Hosts on switches without it stay unprotected, so the guide advises separating checked
+    and unchecked domains.
+  - Rate limits are per stack member, so a cross-stack EtherChannel can exceed its
+    configured rate.
+- **IP source guard.** On Layer 2 access and trunk ports, it allows only IP traffic from
+  addresses in the binding table (DHCP snooping or static), filtered by IP or by IP and MAC
+  address. A variant for static hosts learns from device tracking.
+
 ## Application experience
 
 ### Application recognition
@@ -788,3 +936,5 @@ Catalyst 9300, IOS XE 26.x.
 [44] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9400 Switches)," Cisco, last modified Sep. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9400_cg.pdf (accessed 2026-12-11). Verification: Configuring Application Visibility and Control in a Wired Network > Feature History (Cisco IOS XE Cupertino 17.7.1, C9400X-SUP-2 and C9400X-SUP-2XL).
 
 [45] "System Management Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9500 Switches)," Cisco, last modified Sep. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/26-x/configuration_guide/sys_mgmt/b_26x_sys_mgmt_9500_cg.pdf (accessed 2026-12-11). Verification: Configuring Application Visibility and Control in a Wired Network > Feature History (Cisco IOS XE Everest 16.5.1a, models named).
+
+[46] "Security Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9300 Switches)," Cisco, PDF modified Dec. 3, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/sec/b_26x_sec_9300_cg.html (accessed 2026-12-12). Verification: "Configuring RadSec" (restrictions; information: TLS and DTLS, client and CoA server, CoA on the same channel over TLS only with tls watchdoginterval); "Configuring AAA Dead-Server Detection" (time and tries criteria); "Configuring MACsec Encryption" (restrictions: C9300-48UXM and -48UN ports, EtherChannel, MKA version 1 only, Network Advantage ciphers, XPN not switch-to-host, certificate-based MACsec needs closed or multi-host, no switch-to-host in SD-Access or overlays, should-secure PSK switch-to-switch only, no NBAR; recommendations; Table 18; MKA; PQC ML-KEM); "Device Sensor" (restrictions; protocols, accounting to ISE, 32 sessions, 12-hour idle); "Configuring IP Source Guard"; "Configuring Dynamic ARP Inspection" (restrictions); "Configuring IPv6 First Hop Security"; "Configuring Switch Integrated Security Features" (SISF overview and clients); "Configuring IEEE 802.1x Port-Based Authentication" (restrictions; Table 30; 802.1x host mode; access session limit profile; multiple authentication mode and VLAN conditions; guest and restricted VLAN; inaccessible authentication bypass and its results; flexible authentication ordering; Open1x; NEAT and BPDU guard); "Identity Based Networking Services Overview" (IBNS 1.0 closed, IBNS 2.0 open; features); "Configuring Identity Control Policies" (convert-to new-style, concurrent methods and default priority); "Critical Voice VLAN Support".

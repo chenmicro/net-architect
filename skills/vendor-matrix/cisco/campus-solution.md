@@ -4,7 +4,8 @@
 as documented for Catalyst Center 3.3.x, checked Dec. 6, 2026.** The file covers the business
 model (how the solution is licensed and which services come with it), the components and
 their files, and the SD-Access fabric: overlay, roles by level, virtual networks, transits, the
-handoff to a Cisco ACI data center, fabric wireless, application recognition and QoS end to
+handoff to a Cisco ACI data center, fabric wireless, the Security sections across products,
+application recognition and QoS end to
 end, site models, per-role scale and design limits. It applies the solution layout in
 [campus-network.md](../../scenarios/campus-network.md#solution-file).
 Each component that Cisco sells and runs on its own has its own file, listed in
@@ -79,6 +80,7 @@ sold on their own; Secure Client is not bundled. The details are in each service
 | Cisco Spaces | Location services and IoT on the access points: BLE gateway, asset tracking, occupancy | Cloud service | [spaces.md](spaces.md) |
 | Cisco ThousandEyes | Synthetic tests from agents hosted on Catalyst switches; feeds Catalyst Center Assurance | Cloud service; Enterprise Agent on the switch | [thousandeyes.md](thousandeyes.md) |
 | Cisco Secure Client | Endpoint agent: 802.1X supplicant (Network Access Manager) and ISE posture | Secure Client 5.1 | [secure-client.md](secure-client.md) |
+| Cisco Secure Network Analytics | Flow analytics: identifies users and devices behind flows through ISE, and quarantines through ISE ANC | 7.6.1; hardware or Virtual Edition appliances | [secure-network-analytics.md](secure-network-analytics.md) |
 
 ## LAN
 
@@ -117,7 +119,8 @@ distribution that connects downstream to a Layer 2 switching domain [8].
 
 ### Wired policy enforcement
 
-Group-based policy (SGTs) needs ISE; see [ise.md](ise.md).
+Group-based policy (SGTs) needs ISE. An endpoint gets its group from the ISE authorization rule
+that matches its session; see [ise.md](ise.md#policy-model).
 
 ### Data center handoff
 
@@ -253,7 +256,109 @@ See [ise.md](ise.md#how-policy-reaches-the-network-devices).
 
 ### Policy model
 
-See [ise.md](ise.md#policy-model).
+In SD-Access the groups, contracts and matrix are written in Catalyst Center and served to the
+devices by ISE ([catalyst-center.md](catalyst-center.md#policy-model)); the authorization rules
+that assign the groups, and the matrix semantics, are in [ise.md](ise.md#policy-model).
+
+## Security
+
+Each product's part is in its own file under `## Security`; this part holds what spans
+products.
+
+### Endpoint authentication
+
+- **Methods and policy.** ISE runs the policy sets, methods (including TEAP chaining), failure
+  handling and RADIUS hardening ([ise.md](ise.md#endpoint-authentication)).
+- **Enforcement.**
+  - Catalyst 9300: IBNS 2.0 concurrent 802.1X, MAB and web authentication, host modes,
+    critical VLAN when ISE is unreachable
+    ([campus-switch.md](campus-switch.md#endpoint-authentication)).
+  - Catalyst 9800: 802.1X, MAB, identity PSK and central web authentication
+    ([campus-wlan.md](campus-wlan.md#endpoint-authentication)).
+  - Secure Client NAM: the supplicant, with EAP chaining over EAP-FAST
+    ([secure-client.md](secure-client.md#endpoint-authentication)).
+- **Access modes in a fabric.** Catalyst Center sets one authentication template per fabric
+  site (Closed, Low Impact, Open or None), and can change it hitlessly
+  ([catalyst-center.md](catalyst-center.md#endpoint-authentication)).
+- **RadSec across the solution.** The three products differ:
+  - ISE 3.5 documents RADIUS over DTLS only ([ise.md](ise.md#endpoint-authentication)).
+  - The Catalyst 9800 supports only DTLS ([campus-wlan.md](campus-wlan.md#endpoint-authentication)).
+  - The Catalyst 9300 supports TLS and DTLS, but receives CoA on the authentication channel
+    only over TLS ([campus-switch.md](campus-switch.md#endpoint-authentication)).
+
+  A Cisco-only RadSec design therefore runs DTLS end to end, with CoA on its own port.
+- **Other vendors' devices.** ISE serves them through network device profiles; guest, BYOD
+  and posture need RFC 5176 CoA and URL redirect, or the Auth VLAN on wired devices
+  ([ise.md](ise.md#endpoint-authentication)).
+- **Private 5G.** ISE authorizes Cisco Private 5G devices through the 5G core's SMF
+  ([ise.md](ise.md#endpoint-authentication)).
+
+### Endpoint identification
+
+Three products classify endpoints, with the same four multifactor labels:
+- **ISE profiling.** From probes and the switch and controller device sensors, with anomaly
+  detection against MAC spoofing ([ise.md](ise.md#endpoint-identification),
+  [campus-switch.md](campus-switch.md#endpoint-identification),
+  [campus-wlan.md](campus-wlan.md#endpoint-identification)).
+- **AI Endpoint Analytics.** In Catalyst Center: NBAR deep packet inspection on Catalyst 9000
+  switches, and a trust score that it publishes to ISE
+  ([catalyst-center.md](catalyst-center.md#endpoint-identification)).
+- **Secure Network Analytics.** It takes sessions and SGT bindings from ISE to name the users
+  and devices behind flows
+  ([secure-network-analytics.md](secure-network-analytics.md#endpoint-identification)).
+
+### Posture
+
+ISE Premier with the Secure Client posture module (agent or stealth), the temporal agent, or
+agentless posture, in which ISE logs on to the endpoint and runs a plug-in; plus MDM
+compliance; see [ise.md](ise.md#posture) and
+[secure-client.md](secure-client.md#posture).
+
+### Guest and BYOD onboarding
+
+ISE hosts the guest and BYOD portals and its own certificate authority; the network device
+redirects and applies the CoA ([ise.md](ise.md#guest-and-byod-onboarding),
+[campus-wlan.md](campus-wlan.md#endpoint-authentication)). The BYOD flow does not work through
+the Secure Client NAM ([secure-client.md](secure-client.md#endpoint-authentication)).
+
+### Infrastructure device authentication
+
+- **Switches.** A compact switch authenticates to its upstream switch with NEAT
+  ([campus-switch.md](campus-switch.md#infrastructure-device-authentication)); in a fabric,
+  the supplicant-based extended node does this with EAP-TLS
+  ([Fabric roles by level](#fabric-roles-by-level)).
+- **APs** authenticate to their switch port with EAP-FAST, EAP-TLS or PEAP
+  ([campus-wlan.md](campus-wlan.md#infrastructure-device-authentication)).
+- **Rogue APs** are detected by the APs and the controller (same file).
+
+### Link encryption
+
+MACsec on the Catalyst 9300, switch to host and switch to switch
+([campus-switch.md](campus-switch.md#link-encryption)). The switch-to-host case is not
+supported in SD-Access deployments, so in this solution MACsec applies to switch-to-switch
+links, or to a campus without the fabric. The standards and the interoperability checks (MKA
+version, cipher suite) are in [macsec.md](../../techniques/macsec.md).
+
+### First-hop security
+
+SISF device tracking, IPv6 first-hop security, dynamic ARP inspection and IP source guard on
+the Catalyst 9300; see [campus-switch.md](campus-switch.md#first-hop-security). The
+standards they map to are in [first-hop-security.md](../../techniques/first-hop-security.md).
+
+### WLAN security
+
+WPA3 (SAE, OWE, Suite-B-192), protected management frames and aWIPS on the Catalyst 9800;
+Catalyst Center sets the aWIPS policy; see
+[campus-wlan.md](campus-wlan.md#wlan-security).
+
+### Threat containment
+
+ISE's Adaptive Network Control quarantines, reauthenticates, bounces or shuts the port of an
+endpoint. An administrator triggers it, or another product over pxGrid: Secure Network
+Analytics, AI Endpoint Analytics, or the Threat-Centric NAC adapters
+([ise.md](ise.md#threat-containment),
+[secure-network-analytics.md](secure-network-analytics.md#threat-containment),
+[catalyst-center.md](catalyst-center.md#endpoint-identification)).
 
 ## WAN
 

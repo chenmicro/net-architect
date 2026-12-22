@@ -3,7 +3,9 @@
 **Scope: Cisco Catalyst Center, the on-premises controller of the Cisco campus solution, as
 documented for Catalyst Center 3.3.x, checked Dec. 6, 2026.** The file covers the release, the
 appliances and virtual appliance, the scale that sizes an appliance, the latency it needs, the
-licence tiers of its features, application recognition and application policy, Plug and Play
+licence tiers of its features, the group-based policy model (security groups, access contracts,
+the matrix and its synchronization with ISE), its part in the Security sections (fabric authentication
+templates, AI Endpoint Analytics), application recognition and application policy, Plug and Play
 onboarding, and monitoring and troubleshooting with Catalyst Assurance. It follows the product file layout in
 [campus-network.md](../../scenarios/campus-network.md#product-files).
 The fabric it builds, and the business model of the whole solution, are in
@@ -84,6 +86,117 @@ split as follows:
   Analytics, App, AP, WLC and Client 360, Site Analytics, Intelligent Capture and Spectrum
   Analyzer, the Wireless 3D Analyzer, the machine-reasoning engine, aWIPS and the Network
   Services Analytics dashboard [6].
+
+## Policy model
+
+In an SD-Access network, Catalyst Center 3.3 is where group-based policy is written, and ISE
+serves it to the network devices [12]. ISE's own policy model, and how a session gets its
+group, are in [ise.md](ise.md#policy-model). The scale limits (4,000 groups, 500 contracts,
+25,000 policies) are in [Scale](#scale).
+
+**Two levels of segmentation** [12]:
+- Virtual networks for macro segmentation, group-based policies for micro segmentation.
+- A security group applies across all virtual networks. With Catalyst Center 2.3.3 or later
+  and ISE 3.2 or later, groups are not tied to virtual networks.
+
+**Building blocks** [12]:
+- **Security group.** A name of letters, digits and underscores, starting with a letter. The
+  tag is generated and can be changed. `ANY` (tag 0xFFFF, 65535) is reserved for the default
+  policy. An option propagates the group to Cisco ACI.
+- **Access contract.** Ordered permit or deny rules by application, or by protocol and ports,
+  plus a default action that can log.
+  - A modeled contract generates the SGACL commands. Unchecking "Modeled" allows raw SGACL
+    text instead.
+  - The default contracts Permit IP, Deny IP, Permit_IP_Log and Deny_IP_Log cannot be
+    deleted.
+- **Policy.** A source group, a destination group and one contract, in one direction only. It
+  is created as one source to several destinations, or as one destination from several
+  sources. The matrix view shows every source and destination pair.
+- **Default policy.** Permit unless changed to Deny, Permit_IP_Log or Deny_IP_Log. Cisco
+  advises moving to Deny only after explicit policies permit the traffic of every network
+  infrastructure device, or connectivity is lost.
+
+**Deployment** [12]:
+- Changes to groups, contracts or policies take effect only when deployed (now or scheduled).
+  With the ServiceNow ITSM bundle, every change must be scheduled and approved first.
+- ISE is the runtime platform that downloads policy to the network devices. Its Security
+  Groups, SGACL and Egress Policy screens become read-only.
+
+**Synchronization with ISE** [12]:
+- Groups, contracts and policies present on one side only are created on the other.
+- **Conflicts go to ISE.**
+  - A group with the same name but a different tag: the ISE tag wins, and the Catalyst Center
+    group is renamed with the suffix `_DNAC`.
+  - A contract or policy that differs: ISE's content wins. The policy status (Enabled,
+    Disabled, Monitor) is imported.
+- **Content Catalyst Center cannot model.**
+  - Text SGACLs from ISE come over unparsed.
+  - Catalyst Center allows only one contract per policy. A policy with several SGACLs in ISE
+    falls back to the default policy until a contract is chosen.
+- Groups and contracts learned from ACI are read-only, but can be used in policies.
+
+**Group-Based Policy Analytics** [12]:
+- A separate package that shows the traffic between security groups, ISE profiles and Secure
+  Network Analytics host groups.
+- A policy can be updated from the flows seen for its group pair.
+- Its licence tier is in [Licensing](#licensing).
+
+## Security
+
+### Endpoint authentication
+
+**Fabric authentication templates** (Catalyst Center 3.3.x) [10]:
+- **One per fabric site.** The template applies to every edge port of the site:
+  - *Closed Authentication*: all traffic before authentication is dropped, including DHCP,
+    DNS and ARP.
+  - *Low Impact*: a pre-authentication ACL (IPv4 and IPv6, written as access contracts) gives
+    limited access before authentication, more after it.
+  - *Open Authentication*: the host gets access without having to pass 802.1X.
+  - *None*.
+- **Settings per site.**
+  - The first method, 802.1X or MAB, and the 802.1X timeout.
+  - Wake on LAN.
+  - Number of hosts: single, or unlimited data hosts plus one voice client.
+  - The default voice VLAN (VLAN 2046).
+  - BPDU guard on Closed Authentication ports.
+- **Changing it.** A hitless authentication change moves a site from one template to another
+  without removing devices from the fabric. Fabric devices whose APs were onboarded by macros
+  or autoconf need a resynchronization first.
+
+The switch behaviour behind each template (open or closed access sessions, host modes) is in
+[campus-switch.md](campus-switch.md#endpoint-authentication).
+
+### Endpoint identification
+
+**Cisco AI Endpoint Analytics** [11] (an Advantage feature on switches, [Licensing](#licensing)):
+- **What it does.** It labels endpoints with four attributes (endpoint type, hardware model,
+  manufacturer, operating system), the same multifactor classification ISE uses
+  ([ise.md](ise.md#endpoint-identification)).
+- **Sources.**
+  - Deep packet inspection by NBAR on Catalyst 9000 access switches, or the Catalyst Center
+    Traffic Telemetry Appliance.
+  - Context from ISE, self-registration and a CMDB (ServiceNow).
+  - Machine-learning rule proposals, from anonymized data sent to Cisco's cloud.
+- **To ISE.** With ISE 3.1 or later, it publishes the profiling labels, the trust score and
+  each anomaly's score to ISE's AI Endpoint Analytics dictionary for authorization rules. It
+  can also apply ISE ANC policies ([ise.md](ise.md#threat-containment)).
+- **Trust score** (1 to 10), from enabled sources:
+  - *AI spoofing detection*: NetFlow and ISE and SD-AVC probe data checked against
+    machine-learned behaviour models, for IP phones, printers, cameras, some building
+    automation devices and video endpoints.
+  - *Endpoint attribute conflict*: a profile that changes, for example Linux to macOS.
+  - *NAT mode detection*: an endpoint seen behind a NAT router.
+  - *Concurrent MAC addresses*: the same MAC address on several Catalyst 9000 ports or
+    VLANs at once. This needs CBAR on the switches and applies to wired and hybrid networks.
+  - *Security sensor scans*: open ports and weak credentials, probed from chosen Catalyst
+    9000 switches.
+  - ISE's authentication method and posture set the initial score.
+- **Limits.**
+  - Several endpoints behind one MAC address (NAT, virtual machines, containers) are not a
+    supported configuration.
+  - In FIPS mode, AI proposals, AI spoofing detection and Talos IP reputation are
+    unavailable.
+  - Randomized MAC addresses are handled through the GUID that ISE provides.
 
 ## Application experience
 
@@ -426,3 +539,9 @@ release; this file does not copy it.
 [8] "Understand AP Onboarding through Catalyst Center Plug and Play," Cisco, Doc ID 225719, updated Jul. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/catalyst-center/225719-understand-ap-onboarding-through.html (accessed 2026-12-11). Verification: "Prerequisites" (Catalyst Center 2.3.7.9 or later) and "Step 1" (option 43 with the enterprise IP; DHCPv6 vendor-specific 9, suboptions 16 and 17; DNS; out-of-box or factory-reset AP); "Step 2" (pre-added by serial number, PID and name, or by CSV; unclaimed APs); "AP onboarding with site assignment" (floor, RF profile, AP location setting, configuration push, SNMP trap, inventory, zero-touch provisioning of tags); "AP onboarding without site assignment" (day-0 template with primary and secondary controller and tags); "Best Practices" (no concurrent provisioning on the controller).
 
 [9] "Cisco Catalyst Assurance User Guide, Release 3.3.x," Cisco, updated Oct. 27, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x.pdf (accessed 2026-12-11). Verification: "Limitations and restrictions of Assurance" (NAT); "Monitor and troubleshoot the health of a client device" (MS Teams 360 and Webex 360 slide-ins, Network APM score note); "Monitor and troubleshoot health of a Webex application" (Meeting Analytics, Exporters health score note); "Monitor and troubleshoot the health of a Microsoft Teams application"; "Install ThousandEyes Enterprise Agents" (application templates); "Basic setup workflow" (management IP for wireless controllers); "Display information about your inventory" (Support Type: Supported, Limited, Third Party, Unsupported); "Configure syslog, SNMP traps, NetFlow Collector servers, and wired client data collection using telemetry" (SNMP traps, syslog, Application Visibility and Cisco Telemetry Broker, IPDT on access ports, Wireless Telemetry); "Configure Cisco AI Network Analytics" (Advantage licence, cloud hosts, data exported); "Enable SNMP Collector metrics for fabric devices"; "Understand network health score and KPI metrics" (network, category and device health, system health, data plane and control plane tables, switch and router scores); "Client Onboarding score" and "Client Connectivity score" (wired and wireless, RSSI −72 dBm, SNR 9, retries 50 percent); "About Application experience and application visibility" and "Supported platforms" (platforms, releases, licences); "Monitor the AAA network service", "Monitor the DHCP network service", "Monitor the DNS network service" (limitations and minimum releases); "Add a fabric site" (IPDT required); chapter "Monitor and Troubleshoot SD-Access Health"; "About sensors and sensor-driven tests" (Aironet 1800s); "Setup workflow for PoE telemetry" and "Configure NETCONF on your devices for PoE telemetry" (16.12.3s, port 830); "About Intelligent Capture" (TCP 443 and 32626, SD-Access from 3.3.1) and "Onboarding Packet Capture for a client device"; chapters 12 to 23 for the other views.
+
+[10] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Provision SD-Access LISP Fabric Network," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/b_cisco_catalyst_center_ug_3_1_x_chapter_01110.html (accessed 2026-12-12). Verification: "Configure an authentication template for the fabric site" (Open, Closed, Low Impact, None; first method, 802.1X timeout, Wake on LAN, number of hosts, voice VLAN 2046, BPDU guard, pre-authentication ACL; hitless authentication change; resynchronization of devices with APs onboarded by macros or autoconf).
+
+[11] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Cisco AI Endpoint Analytics," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/endpoint-analytics-1-0.html (accessed 2026-12-12). Verification: "Cisco AI Endpoint Analytics overview" (multifactor classification, NBAR, Traffic Telemetry Appliance, ISE, CMDB); "Key features" (trust scores, DUID for random MAC addresses); "FIPS compliance"; "Endpoint telemetry sources"; "Publish authorization attributes to Cisco ISE" (ISE 3.1 and later); "Trust Analytics" (1 to 10, sources); "Trust Scores for endpoints" (AI spoofing detection and device types, one MAC per endpoint, attribute conflict, NAT mode, concurrent MAC addresses, security sensor, initial score from ISE); "Endpoints with concurrent MAC addresses connected to Cisco Catalyst 9000 Series devices" (CBAR).
+
+[12] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Configure Group-Based Access Control Policies and Analytics," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/m_configure-group-based-access-control-policies-and-analytics.html (accessed 2026-12-22). Verification: "Group-based access control" (virtual networks and group-based policies); "Group-Based Access Control Policy dashboard"; "Group-based access control policies" (security group, contract, unidirectional policy, default Permit and the note before changing to Deny); "Matrix view"; "Create a security group" (name rules, generated tag, no virtual network with Catalyst Center 2.3.3 and ISE 3.2 or later, Propagate to ACI, ITSM scheduling, ANY/65535 reserved); "Synchronization of security groups between Catalyst Center and Cisco ISE" (_DNAC suffix, ACI-learned groups); "Create an access contract" (modeled contract, default action); "Edit an access contract" (deploy changes; ISE read-only screens); "Delete an access contract" (default contracts); "Synchronization of access contracts" and "Synchronization of policies between Catalyst Center and Cisco ISE" (text SGACLs, one contract per policy, policy mode imported); "About Cisco Group-Based Policy Analytics"; "Update a group-based access control policy based on traffic flows".

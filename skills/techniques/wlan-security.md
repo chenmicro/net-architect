@@ -1,0 +1,116 @@
+# WLAN Security
+
+How a WLAN authenticates clients and protects the air link: the WPA3 modes (Personal with
+SAE, Enterprise with 802.1X, the 192-bit mode), Wi-Fi Enhanced Open (OWE) for networks
+without credentials, protected management frames (PMF), and the constraints that the 6 GHz
+band and Wi-Fi 7 add. The rules are the Wi-Fi Alliance's WPA3 specification, which builds on
+IEEE 802.11. The 802.1X and RADIUS side, which WPA3-Enterprise shares with wired access, is
+in [nac.md](nac.md).
+
+## WPA3 modes
+
+The WPA3 specification v4.0 (Oct. 2026) names each mode by the AKM suites (authentication
+and key management) and the PMF setting a BSS enables [1].
+
+**WPA3-Personal** [1]:
+- **Only mode.** The BSS enables SAE (AKM 00-0F-AC:8) or SAE with a group-dependent hash (:24,
+  ideally with :8 for interoperability), and no PSK AKM. PMF is required.
+- **Transition mode.** The BSS enables PSK (:2) and SAE (:8), and should enable PSK-SHA-256
+  (:6) and SAE (:24). PMF is capable, not required, and an SAE association must negotiate
+  PMF. Not allowed in the 6 GHz band.
+- **Compatibility mode.** The BSS advertises PSK in the RSN element and SAE in the RSN
+  Override element on 2.4 and 5 GHz: a client without RSN overriding connects with WPA2,
+  one with it uses SAE. On 6 GHz the BSS advertises SAE only.
+- **For every Personal mode.**
+  - No WPA version 1, WEP or TKIP on the same BSS.
+  - Any PSK AKM requires an SAE AKM too, unless the administrator chooses WPA2-Personal only.
+  - SAE uses Diffie-Hellman groups 15 to 21 only.
+- **SAE** comes from the Dragonfly key exchange: password-authenticated, and resistant to
+  active, passive and offline dictionary attack [2]. With a shared password anyone who knows
+  it can impersonate the AP (an evil twin). SAE-PK, an extension, also authenticates the AP
+  by a static key pair, the password being a fingerprint of the AP's public key; it suits
+  networks whose password is public [1].
+
+**WPA3-Enterprise** [1]:
+- **Only mode.** The BSS enables 802.1X with SHA-256 (:5), not 802.1X with SHA-1 (:1). PMF
+  is required.
+- **Transition mode.** The BSS enables both :1 and :5, with PMF capable. Not allowed in the 6
+  GHz band.
+- **192-bit mode.** Suite B 192-bit (:12) is the only AKM, with GCMP-256 for data and
+  BIP-GMAC-256 for management frames, and PMF required. It does not interoperate with any
+  other security mode.
+- **Server certificate validation.** A WPA3 client must validate the server certificate for
+  EAP-TLS, EAP-TTLS and PEAP. It passes only if one of these holds:
+  - the configured certificate equals the server's;
+  - the configured root CA matches, and the domain name matches if one is configured;
+  - the configured domain name matches and the root is in the client's trust store.
+
+  When the check fails, the client does not enter phase 2 of a tunnel method [1].
+
+**Wi-Fi Enhanced Open (OWE)** [1], [3]:
+- **What it gives.** Encryption on an open network without credentials. Client and AP run a
+  Diffie-Hellman exchange, so each client gets its own pairwise keys.
+- **What it does not give.** Authentication: neither side has an authenticated identity. An
+  attacker who impersonates the AP can sit in the middle, and the traffic is protected only
+  over the air, not end to end [3].
+- **Transition mode.** An OWE BSS paired with a legacy open BSS for clients without OWE; not
+  allowed in the 6 GHz band or with Wi-Fi 7 [1].
+
+**Transition Disable** [1]. The AP tells clients to drop the transition modes from their
+network profile (for example to move from WPA3-Personal transition to WPA3-Personal only)
+once every BSS of the network supports the stronger mode, against later downgrade attacks.
+
+## Band and generation constraints
+
+From the WPA3 specification [1]:
+- **6 GHz band.**
+  - The AP: no TKIP, no WPA3-Personal or WPA3-Enterprise transition mode (no 802.1X SHA-1),
+    PMF required, no SAE hunting-and-pecking, no OWE transition mode.
+  - The client: no WEP, TKIP, PSK or 802.1X SHA-1, always PMF, never open without
+    encryption.
+
+  So WPA2 clients and open networks cannot use 6 GHz.
+- **Wi-Fi 7 (EHT or MLO).**
+  - An association that uses EHT or MLO may not use any PSK AKM or 802.1X SHA-1. The AP can
+    still advertise them for associations without EHT or MLO.
+  - A Personal BSS must enable SAE :24 and GCMP-256.
+  - Legacy open and OWE transition mode are not allowed; Enhanced Open is the unauthenticated
+    option.
+  - A client offered no AKM allowed with EHT or MLO falls back to Wi-Fi 6 operation.
+
+## Cross-vendor / variants
+
+- **Cisco Catalyst 9800.** WPA3 SAE (Hash-to-Element from IOS XE 17.7.1), OWE, Transition
+  Disable, Suite-B-192 with GCMP-256 and SAE-EXT-KEY; identity PSK per client from RADIUS, also
+  with SAE from 17.9.2; IOS APs do not support WPA3. See
+  [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#wlan-security).
+
+## Design considerations
+
+- **6 GHz and Wi-Fi 7 force WPA3.** A WLAN that should use 6 GHz or Wi-Fi 7 features needs
+  WPA3 (SAE or 802.1X SHA-256) with PMF, or Enhanced Open; clients limited to WPA2 stay on
+  2.4 and 5 GHz [1].
+- **Plan the transition.** Transition or compatibility mode keeps WPA2 clients working on 2.4
+  and 5 GHz. Transition Disable then locks capable clients to WPA3 once every AP supports it
+  [1].
+- **Validate the server certificate.** WPA3 requires the client to check the RADIUS server's
+  certificate against a configured certificate, CA or domain, and not to start phase 2 of a
+  tunnel method when the check fails [1]. Supplicant profiles therefore need the CA and the
+  server's domain name configured; the same point for wired 802.1X is in [nac.md](nac.md).
+- **OWE is not authentication.** It replaces a legacy open network, typically for guests,
+  but it does not stop an impersonating AP; any guest identity still comes from a portal or
+  another method [3].
+
+## Relationship to other techniques
+
+- [nac.md](nac.md): 802.1X, EAP methods and RADIUS behind WPA3-Enterprise; identity PSK from
+  RADIUS.
+- [capwap.md](capwap.md): how controllers and APs share the WLAN configuration.
+
+## References
+
+[1] Wi-Fi Alliance, "WPA3 Specification," Version 4.0, PDF created Oct. 20, 2026. [Online]. Available: https://www.wi-fi.org/file/wpa3-specification (accessed 2026-12-12) — §2.2 to §2.5 (WPA3-Personal Only, Transition and Compatibility modes; additional requirements: no WPA1, WEP or TKIP, SAE with any PSK AKM, DH groups 15 to 21); §3.2 to §3.5 (WPA3-Enterprise Only, Transition and 192-bit modes); §4 (Wi-Fi Enhanced Open); §6.1 (server certificate validation); §7.1 (SAE-PK background: evil twin with a known password, AP key pair, password as public-key fingerprint); §9.1 (Transition Disable); §12.2 and §12.3 (constraints in the 6 GHz band and for EHT or MLO).
+
+[2] D. Harkins, Ed., "Dragonfly Key Exchange," RFC 7664, November 2015; Informational (IRTF CFRG). [Online]. Available: https://www.rfc-editor.org/rfc/rfc7664 — Abstract (password-authenticated discrete-log key exchange resistant to active, passive and offline dictionary attack).
+
+[3] D. Harkins, Ed., and W. Kumari, Ed., "Opportunistic Wireless Encryption," RFC 8110, March 2017; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8110 — Abstract (unauthenticated encryption for IEEE 802.11); §7 (no authentication, air link only, active impersonation attack).
