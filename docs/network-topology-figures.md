@@ -25,7 +25,8 @@ Every figure needs:
 1. A short title.
 2. A label on every device or functional node.
 3. Boundaries for sites, fabrics, pods, zones, or failure domains when relevant.
-4. A legend when color, line style, or shape is not self-explanatory.
+4. A legend when color, line style, or shape is not self-explanatory, in one of the
+   figure's four corners (see Layout).
 5. A numbered caption in the consuming document stating the figure's purpose.
 
 Use layer labels such as `SPINE`, `LEAF`, `WAN`, or `SECURITY SERVICES` when
@@ -266,6 +267,10 @@ them, don't impose them.
   axis at the fabric edge that faces the remote data center, with any inter-site
   transport (DWDM) centred on the pair's horizontal midline. It must not sit beside the
   spine row, where it reads as another fabric switch.
+- **The legend sits in a corner.** Put the legend in one of the figure's four corners,
+  outside every boundary, never between or inside zones. Choose the corner the topology
+  leaves free, and make the legend wide and short, or narrow and tall, to fit it rather
+  than pushing the topology aside.
 - **Controllers have no device links.** A controller that manages a whole fabric or
   domain gets no link to any one device or container. Its only line is the dotted one to
   the controller above it. Centre shared management (for example a multi-site controller
