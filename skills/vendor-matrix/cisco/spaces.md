@@ -4,8 +4,8 @@
 switches) as sensors, as documented in the Cisco Spaces configuration guides, checked Dec. 6,
 2026.** In a campus it is the IoT feature of the access points: the AP becomes a Bluetooth Low
 Energy (BLE) gateway for tags, beacons and sensors, and the wireless network reports location
-and occupancy. The file covers how Spaces connects to an on-premises wireless network, IoT on
-the access points, and licensing. Spaces is part of the
+and occupancy. The file covers how Spaces connects to an on-premises wireless network, licensing,
+location, and IoT on the access points. Spaces is part of the
 [Cisco campus solution](campus-solution.md); the access points and their IoT radios are in
 [campus-wlan.md](campus-wlan.md); see the [Cisco hub](cisco.md) for other product lines.
 
@@ -27,30 +27,6 @@ the access points, and licensing. Spaces is part of the
 Spaces works with Catalyst 9800 controllers from IOS XE 16.10 and the Embedded Wireless
 Controller from 16.11.1s [1]. Port 443 must be open between the network and Spaces,
 through a public address or a VPN [1].
-
-## IoT on the access points
-
-Spaces IoT Service (Wireless) claims, manages and monitors IoT devices through the wireless
-network; BLE is the first technology it manages [2]. The AP acts as the gateway:
-
-- **Base BLE gateway:** an AP without the IOx app, in scan, transmit or dual mode [2].
-- **Advanced BLE gateway:** an AP running the Cisco IOx app, which adds configuration and
-  management of third-party floor beacons and BLE filtering on the AP [2].
-- **Path:** Spaces configures BLE through the Catalyst 9800 controller (NETCONF to the
-  controller, CAPWAP to the AP); the AP then streams over gRPC to the connector, one gRPC
-  session per AP [2].
-
-| Item | Supported [2] |
-|---|---|
-| Controllers | Catalyst 9800 on IOS XE 17.9.6 or 17.12.4; embedded 9800 on a Catalyst switch in SD-Access, only with the fix for CSCwk66790. Not AireOS, not the embedded controller on an AP |
-| Connector | Docker 2.0.455 or later, OVA 3.x or later; the connector is the only supported path (not direct connect or CMX tethering) |
-| APs, advanced BLE gateway | Catalyst 9105, 9115, 9117, 9120, 9130, 9136, 9162, 9164, 9166, IW9167, Aironet 4800 (Wi-Fi 6) |
-| APs, base BLE gateway | Aironet 1815; Aironet 2800 and 3800 with a USB dongle |
-| AP modes | Local, FlexConnect, fabric and mesh on 802.11ax APs |
-| Catalyst Center | 2.1.1 or later, for map import |
-
-IoT Service and Catalyst Assurance Intelligent Capture can run together on a 9800 controller
-from IOS XE 17.7; on 17.3 only one of the two works [2].
 
 ## Licensing
 
@@ -83,12 +59,59 @@ Premier; Essential and Extend have no IoT Service [1].
 The business model of the whole solution is in
 [campus-solution.md](campus-solution.md#business-model).
 
+## Location
+
+Cisco Spaces computes and shows where clients, tags and APs are; the controller and AP side is
+in [campus-wlan.md](campus-wlan.md#location), the methods in
+[indoor-location.md](../../techniques/indoor-location.md).
+
+- **RSSI.** Spaces computes location from the RSSI of data packets and probe frames. Cisco
+  names 10 m as a good accuracy test result for an RSSI deployment [4].
+- **FastLocate.** Does not improve accuracy itself, but with updates more often than once every
+  30 seconds for active devices the result improves below 10 m. Spaces receives packets every
+  10 seconds from each active, associated device, against 30 seconds to a minute for probes. It
+  works on centrally switched and FlexConnect WLANs, on the Catalyst 9120 and 9130 among the Wi-Fi
+  6 APs [4].
+- **AP auto location and UWB.** The controller reports AP-to-AP ranging completion and AP
+  movement alarms to Spaces, and APs stream GNSS data to Spaces over gRPC. UWB asset tracking
+  on the CW9176, CW9178 and CW9179 needs the AP on a Spaces floor map with IoT services enabled
+  and a gRPC connection to the connector [5].
+- **Licences.** Location analytics and detect and locate come with Essential; advanced detect and
+  locate with Smart Operations (see [Licensing](#licensing)) [1].
+
+## IoT
+
+Spaces IoT Service (Wireless) claims, manages and monitors IoT devices through the wireless
+network; BLE is the first technology it manages [2]. The AP acts as the gateway:
+
+- **Base BLE gateway:** an AP without the IOx app, in scan, transmit or dual mode [2].
+- **Advanced BLE gateway:** an AP running the Cisco IOx app, which adds configuration and
+  management of third-party floor beacons and BLE filtering on the AP [2].
+- **Path:** Spaces configures BLE through the Catalyst 9800 controller (NETCONF to the
+  controller, CAPWAP to the AP); the AP then streams over gRPC to the connector, one gRPC
+  session per AP [2].
+
+| Item | Supported [2] |
+|---|---|
+| Controllers | Catalyst 9800 on IOS XE 17.9.6 or 17.12.4; embedded 9800 on a Catalyst switch in SD-Access, only with the fix for CSCwk66790. Not AireOS, not the embedded controller on an AP |
+| Connector | Docker 2.0.455 or later, OVA 3.x or later; the connector is the only supported path (not direct connect or CMX tethering) |
+| APs, advanced BLE gateway | Catalyst 9105, 9115, 9117, 9120, 9130, 9136, 9162, 9164, 9166, IW9167, Aironet 4800 (Wi-Fi 6) |
+| APs, base BLE gateway | Aironet 1815; Aironet 2800 and 3800 with a USB dongle |
+| AP modes | Local, FlexConnect, fabric and mesh on 802.11ax APs |
+| Catalyst Center | 2.1.1 or later, for map import |
+
+IoT Service and Catalyst Assurance Intelligent Capture can run together on a 9800 controller
+from IOS XE 17.7; on 17.3 only one of the two works [2].
+
 ## Open items
 
-- **Wi-Fi 7 access points.** The IoT Service compatibility list names Wi-Fi 6 APs only [2];
-  whether the CW9170 series Wi-Fi 7 APs work as advanced BLE gateways is not stated there.
+- **Wi-Fi 7 access points.** The IoT Service compatibility list (rechecked Dec. 22, 2026) names
+  Wi-Fi 6 APs only [2]; whether the CW9170 series Wi-Fi 7 APs work as advanced BLE gateways is
+  not stated there. The controller guide for IOS XE 26.x does use Spaces IoT services for UWB
+  asset tracking on the CW9176, CW9178 and CW9179 [5]. See [IoT](#iot) and
+  [Location](#location).
 - **Controller releases.** The IoT Service list gives 9800 releases 17.9.6 and 17.12.4 [2];
-  later releases (17.15, 17.18, 26.x) are not listed.
+  later releases (17.15, 17.18, 26.x) are not listed (rechecked Dec. 22, 2026).
 - **Data sheet.** The Spaces data sheet page now redirects to the Spaces marketing site, and the
   PDF (modified Mar. 1, 2023) still uses the older See, Extend and Act licences; this file
   follows the configuration guide instead.
@@ -100,3 +123,7 @@ The business model of the whole solution is in
 [2] "Cisco Spaces: IoT Service Configuration Guide (Wireless)," chapter "Cisco Spaces: IoT Service (Wireless)," Cisco, updated Aug. 20, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/spaces/iot-services-wireless/b_iot_services/m_overview.html (accessed 2026-12-06). Verification: "Overview of Cisco Spaces: IoT Service (Wireless)"; "Access Points" (base and advanced BLE gateway); "Cisco Catalyst 9800 Series Wireless Controllers" (NETCONF, CAPWAP, gRPC, and the note on iCAP from 17.7); "Cisco Spaces: Connector"; "Compatibility Matrix for IoT Service (Wireless)" and Table 1 AP Modes and app support.
 
 [3] "Cisco Wireless Licensing Feature Matrix," Cisco, PDF modified Jun. 24, 2026. [Online]. Available: https://www.cisco.com/c/dam/m/en_us/products/software/wireless-licensing-feature-matrix.pdf (accessed 2026-12-06). Verification: page 2, "On-premises", Cisco Wireless Essentials and Advantage columns (ticks are images): the Cisco Spaces Essentials and Cisco Spaces Advantage rows.
+
+[4] "Cisco Spaces: Detect and Locate Configuration Guide," chapter "Configure Cisco FastLocate," Cisco, updated Jul. 14, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/spaces/detect-and-locate/b-cisco-cle/m_fastlocate.html (accessed 2026-12-22). Verification: "Configuring Cisco FastLocate" (RSSI from data packets and probes, 10 m good test result, below 10 m with updates more often than once in 30 seconds, central and FlexConnect WLANs, supported APs); "How to Configure Cisco FastLocate" (packets every 10 seconds, probes every 30 seconds to one minute).
+
+[5] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-22). Verification: "Access Point Location" (ranging completion notification and AP movement alarm to Spaces; GNSS raw data streaming through gRPC); "Smart Spaces - AnyLocate capabilities" (UWB on 9176, 9178, 9179; prerequisites for asset tracking: ranging, UWB radio, gRPC to the connector, AP on the Spaces floor map with IoT services).

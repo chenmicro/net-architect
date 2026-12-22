@@ -4,7 +4,7 @@
 as documented for Catalyst Center 3.3.x, checked Dec. 6, 2026.** The file covers the business
 model (how the solution is licensed and which services come with it), the components and
 their files, and the SD-Access fabric: overlay, roles by level, virtual networks, transits, the
-handoff to a Cisco ACI data center, fabric wireless, the Security sections across products,
+handoff to a Cisco ACI data center, wireless forwarding, fabric wireless and roaming, RF optimization, power saving, location and IoT, the Security sections across products,
 application recognition and QoS end to
 end, site models, per-role scale and design limits. It applies the solution layout in
 [campus-network.md](../../scenarios/campus-network.md#solution-file).
@@ -176,8 +176,26 @@ separately:
 ### Control model
 
 Fabric wireless uses a fabric WLC or embedded wireless on a fabric switch [7]: Catalyst 9800
-and CW9800 controllers [10]. The controller models, their scale and high availability are in
-[campus-wlan.md](campus-wlan.md#access-controllers).
+and CW9800 controllers [10]. The controller models and their scale are in
+[campus-wlan.md](campus-wlan.md#access-controllers), their latency to the access points in
+[Latency](campus-wlan.md#latency) and their SSO pairs and backup controllers in
+[High availability](campus-wlan.md#high-availability).
+
+### Forwarding
+
+Which forwarding mode each design uses; the modes are in
+[campus-wlan.md](campus-wlan.md#forwarding), CAPWAP in
+[techniques/capwap.md](../../techniques/capwap.md).
+
+- **Fabric site:** fabric wireless, with client data in VXLAN from the AP to its edge node and
+  CAPWAP for control only; see [Fabric wireless](#fabric-wireless). Cisco recommends it over an
+  over-the-top design [7].
+- **Over the top:** local-mode APs tunnel client data in CAPWAP across the fabric to a
+  controller outside it, for a migration [7].
+- **Remote and branch sites without a controller:** FlexConnect, with data switched at the AP,
+  managed over the WAN within 300 ms round trip [19]. Local authentication keeps clients
+  working when the WAN is down; see
+  [campus-wlan.md](campus-wlan.md#forwarding).
 
 ### Fabric wireless
 
@@ -192,10 +210,8 @@ the over-the-top and local forwarding modes, are in
   gateway and group policy that wired clients get. Traffic then takes the best path across
   the fabric to its destination. Fabric APs must connect directly to a fabric edge or
   extended node.
-- **Roaming.** The WLC registers each client's MAC address, SGT and Layer 2 VNI with the
-  control plane nodes. When a client roams to an AP behind another edge node, the control
-  plane updates the client's RLOC. Subnets stretch across the fabric site, and the client
-  keeps its segment and policy.
+- **Roaming.** The control plane tracks the client across edge nodes; see
+  [Roaming](#roaming).
 - **Over the top.** In an over-the-top design, CAPWAP tunnels cross the fabric as ordinary
   traffic to a WLC outside it. It gives up common wired and wireless segmentation and subnets
   and the distributed data plane, and suits a migration; Cisco recommends fabric wireless [7].
@@ -237,11 +253,65 @@ the over-the-top and local forwarding modes, are in
   header: 16 reserved bits become the group field, for up to 64,000 SGTs [7]. The layout is
   in [techniques/vxlan.md](../../techniques/vxlan.md).
 
+### Roaming
+
+Roaming between controllers outside a fabric (mobility groups, anchors, fast transition) is in
+[campus-wlan.md](campus-wlan.md#roaming). In a fabric site:
+
+- **How the fabric follows the client.** The WLC registers each client's MAC address, SGT and
+  Layer 2 VNI with the control plane nodes [7]. A roam between two APs on the same edge node
+  updates only that node's tables. A roam to an AP behind another edge node also updates the
+  control plane with the client's new RLOC [19].
+- **What the client keeps.** Subnets stretch across the fabric site, so the client keeps its
+  address, segment and policy [7].
+- **Layer 2 only.** Intersubnet (Layer 3) roaming is not supported in SD-Access; roaming
+  between controllers in a fabric is Layer 2 mobility, since the VLAN is stretched across the
+  fabric [19].
+- **Policy profiles.** Seamless roaming across different policy profiles of one WLAN is not
+  supported in a fabric [19].
+- **Fast roaming.** 802.11r, OKC and the other key-caching methods are set on the WLAN; see
+  [campus-wlan.md](campus-wlan.md#roaming).
+
 ### Wireless policy enforcement
 
 For a fabric SSID the edge node enforces; see [Fabric wireless](#fabric-wireless). Without the
 fabric, where the controller or the access point enforces, by AP mode, and the scale are in
 [campus-wlan.md](campus-wlan.md#wireless-policy-enforcement).
+
+### RF optimization
+
+- **On the controller.** RRM (channel, power, bandwidth, coverage holes, flexible radio
+  assignment) runs on the RF group leader among the Catalyst 9800 controllers, and client
+  steering (band select, load balancing, 802.11k and 802.11v, optimized roaming) on each WLAN
+  [19]; see [campus-wlan.md](campus-wlan.md#rf-optimization).
+- **Across products: AI-enhanced RRM.** Catalyst Center relays the controllers' RF telemetry to
+  Cisco's AI Analytics Cloud, where channel, power, bandwidth and FRA are computed; Catalyst
+  Center then acts as RF group leader and pushes the changes [19], [22]. It needs the AI Network
+  Analytics package (Advantage) and HTTPS from Catalyst Center to the Cisco cloud; the releases
+  and AP models are in [campus-wlan.md](campus-wlan.md#rf-optimization).
+
+### Power saving
+
+Device features only: client power save (U-APSD, TWT, BSS max idle period) and AP power save
+(calendar-driven low-power profiles, PoE policies) on the Catalyst 9800 and its APs; see
+[campus-wlan.md](campus-wlan.md#power-saving). Catalyst Center reports PoE and energy; see
+[catalyst-center.md](catalyst-center.md#other-views).
+
+### Location
+
+The APs measure (RSSI, FTM, UWB), the controller relays, and Cisco Spaces computes and shows
+the location: see [campus-wlan.md](campus-wlan.md#location) and
+[spaces.md](spaces.md#location). Spaces comes with the wireless licences under unified
+licensing (Spaces Essentials or Advantage) or is bought on its own; see
+[Business model](#business-model).
+
+### IoT
+
+The APs' BLE and 802.15.4 radios and hosted IOx applications act as gateways, configured by
+Cisco Spaces IoT Service through the controller and the Spaces connector: see
+[campus-wlan.md](campus-wlan.md#iot) and [spaces.md](spaces.md#iot). The IoT Service needs a
+Spaces licence that includes it (Smart Operations, Advantage, Unlimited or Premier); see
+[spaces.md](spaces.md#licensing).
 
 ## NAC
 
@@ -563,8 +633,10 @@ sale ([campus-wlan.md](campus-wlan.md#access-controllers)).
 
 [18] "Understand Access Tunnel Creation in SD-Access," Cisco, Doc ID 225165, updated Oct. 23, 2025. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/catalyst-center/225165-understand-access-tunnel-creation-in-sd.html (accessed 2026-12-11). Verification: "Overview"; "Access-tunnel Creation Process", steps 1 to 8; note "APs always use the INFRA_VN for Layer 3 … instance ID 4097". Lab: C9800-CL and C9300 on IOS XE 17.12.
 
-[19] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: Application Visibility and Control (guidelines: NBAR on the controller in local mode, on the AP in FlexConnect and fabric mode); Software-Defined Application Visibility and Control (per WLAN, local switching; protocol pack distribution); Quality of Service > Configure trust upstream DSCP value (default from 17.4.1).
+[19] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: Application Visibility and Control (guidelines: NBAR on the controller in local mode, on the AP in FlexConnect and fabric mode); Software-Defined Application Visibility and Control (per WLAN, local switching; protocol pack distribution); Quality of Service > Configure trust upstream DSCP value (default from 17.4.1); "Configure the controller for FlexConnect", guidelines (300 ms round trip); "Mobility", intercontroller roaming (intersubnet roaming not supported for SDA) and SDA roaming (intra-xTR and inter-xTR, map server updated with the RLOC); "Software-Defined Access Wireless", Table 179 (inter-WLC roam: only Layer 2 mobility, VLAN stretched across the fabric); "Client Roaming Across Policy Profile" (not supported on fabric); "Radio Resource Management" (RF group leader, algorithms, Cisco AI enhanced RRM: Catalyst Center coordinated, cloud algorithms, becomes RF group leader).
 
 [20] J. Babiarz, K. Chan, and F. Baker, "Configuration Guidelines for DiffServ Service Classes," RFC 4594, Aug. 2006; Informational, updated by RFC 5865 and 8622. [Online]. Available: https://www.rfc-editor.org/rfc/rfc4594 — Figure 3 (Broadcast Video CS3, Signaling CS5, Low-Priority Data CS1).
 
 [21] R. Bless, "A Lower-Effort Per-Hop Behavior (LE PHB) for Differentiated Services," RFC 8622, June 2019; Proposed Standard, updates RFC 4594 and 8325. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8622 — §6 (LE codepoint `000001` replaces CS1).
+
+[22] "Cisco Catalyst Center AI-Enhanced RRM Deployment Guide," Cisco, Apr. 8, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/ai-enhanced-rrm-dg.html (accessed 2026-12-22). Verification: "Cisco AI-Enhanced RRM Data Flows and Functional Components" (telemetry through Catalyst Center to the AI Analytics Cloud; DCA, TPC, FRA and DBS in the cloud; edge functions on the controller); "Day-0 configuration" (AI Network Analytics package).

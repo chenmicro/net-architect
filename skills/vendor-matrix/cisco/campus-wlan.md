@@ -5,8 +5,9 @@ file covers the Catalyst 9800 and CW9800 controllers, the Cisco Wireless 9171-91
 and Catalyst 9100 (Wi-Fi 6 and 6E) access points, and the Catalyst IW industrial APs. It lists
 the controllers and groups the access points as set out in
 [campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
-each place and the switch port that feeds it. After the hardware come the controller's parts of
-the campus solution: wireless policy enforcement, the Security sections (endpoint
+each place and the switch port that feeds it. After the hardware come the controller's latency and high availability, then its parts of
+the campus solution: forwarding, roaming, wireless policy enforcement, RF optimization, power
+saving, location, IoT, the Security sections (endpoint
 authentication and identification, infrastructure device authentication, WLAN security) and
 the Application experience sections
 (application recognition, classification and marking, queuing and scheduling, application
@@ -82,6 +83,93 @@ site uses a CW9800L, a 9800-CL in its ultra-low profile, or cloud management.
 **Cloud management.** The Meraki dashboard manages the Cisco Wireless APs, which are unified
 hardware for on-premises or cloud management under one licence type [3], [18], and
 the -MR parts of the Catalyst 9162, 9164, 9166 and 9163E [4], [5], [6], [7].
+
+### Latency
+
+Limits between the access points and the controller, and inside an HA pair (IOS XE 26.x) [36]:
+
+- **FlexConnect APs:**
+  - At most 300 ms round trip to the controller, with CAPWAP control traffic prioritized over
+    all other traffic.
+  - The WAN may carry an MTU as small as 576 bytes, or up to four fragments.
+  - Where a branch cannot keep at least 128 kbps, at most 100 ms round trip and an MTU of at
+    least 576 bytes, use FlexConnect local authentication, so that clients do not depend on
+    the controller (see [Forwarding](#forwarding)).
+- **Fabric APs:** the fabric WLC within 20 ms round trip; see
+  [campus-solution.md](campus-solution.md#design-limits).
+- **Local-mode APs:** the configuration guide states no limit; see [Open items](#open-items).
+- **HA pair:** the redundancy port (RP) link at most 80 ms round trip, at least 60 Mbps, MTU at
+  least 1500 bytes; see [High availability](#high-availability).
+
+### High availability
+
+The Catalyst 9800 has two ways to survive a controller failure: a stateful pair (SSO), and
+backup controllers to which the access points move (N+1). RFC 5415's failover
+mechanisms are in [capwap.md](../../techniques/capwap.md#controller-failover).
+
+**SSO pair** (IOS XE 26.x) [36]:
+- **What it keeps.** The active and standby controllers share one management IP address, so
+  APs, clients, DHCP servers, Catalyst Center, ISE and mobility peers see no change. The active
+  controller mirrors the AP and client databases to the standby. APs keep one CAPWAP tunnel, to
+  the active controller, and do not return to discovery on a switchover; clients in the RUN
+  state stay connected.
+- **What it loses:**
+  - Clients that had not reached RUN are reauthenticated; those not connected to an AP are
+    removed after 300 seconds.
+  - TCP sessions to the controller must be set up again.
+  - AVC flow state: classification restarts, so voice calls are not recognized and AVC QoS
+    and Auto-QoS do not apply until flows are relearned (see
+    [Application recognition](#application-recognition)).
+  - Statistics are not synchronized.
+- **Links.** The redundancy port (RP) carries role resolution, keepalives and the
+  synchronization. The redundancy management interface (RMI), in the same subnet as the
+  wireless management interface, gives each unit its own address for gateway checks. The
+  CW9800H1, CW9800H2 and CW9800M support only RMI-based HA.
+  - Appliances use a dedicated HA port at 1 Gbps: an SFP (GLC-SX-MMD or GLC-LH-SMD) or RJ-45,
+    never both.
+  - Virtual controllers pair on the same interface; across two hosts, give the RP its own NIC
+    and switch.
+  - The RP link may cross switches, within 80 ms round trip, 60 Mbps and MTU 1500.
+  - HA connections are IPv4 only.
+- **Failure detection:**
+  - RP keepalives are sent at an interval set in steps of 100 ms (default one step), and the
+    peer is declared lost after a number of missed keepalives (default five).
+  - Both units ping their gateway from the RMI every second, and declare it unreachable after
+    8 consecutive failures, about 8 seconds. The default gateway must be in the management
+    subnet, or no check is sent.
+  - An active controller that loses its gateway reloads, and the standby takes over. A standby
+    that loses its gateway moves to standby-recovery.
+- **Design rules:**
+  - Both units run the same image in the same mode; install mode is recommended.
+  - After power-on, the standby may need up to 24 minutes on some platforms before a
+    switchover is safe.
+  - Set the mobility MAC address explicitly, so that mobility tunnels stay up after a
+    switchover (see [Roaming](#roaming)).
+  - From IOS XE 17.18.2, FlexConnect APs keep enforcing SGACLs through a switchover (see
+    [Wireless policy enforcement](#wireless-policy-enforcement)).
+- **Switchover time:** the configuration guide states none; see [Open items](#open-items).
+
+**Backup controllers (N+1)** (IOS XE 26.x) [36]:
+- **Order.** Each AP has a primary, secondary and tertiary controller, which it actively
+  probes. Two backup controllers set in the AP join profile (primary backup and secondary
+  backup) follow them. The AP uses them only after losing its controller, and they need the
+  fast heartbeat.
+- **Fallback.** An AP returns to its primary controller as soon as it is back. An AP on its
+  tertiary controller stays there when only the secondary recovers.
+- **Assigning controllers at scale.** From IOS XE 17.9.2, priming profiles set the three
+  controllers for groups of APs matched by name, or for one AP by MAC address; up to 128
+  profiles. With priming override on, the AP moves to the profile's controller at once,
+  without a reboot. Priming override stops the rolling and N+1 AP upgrades from working.
+- **Detection.** The heartbeat timeout sets how soon an AP detects a failed controller. With
+  the fast heartbeat, an AP that has received nothing from the controller during an interval
+  sends a fast echo request.
+- **Capacity.** AP failover priority, 1 (default, lowest) to 4, decides which APs join first
+  when the backup controller has too little capacity.
+- **Recovery time.** None is guaranteed: after an N+1 failover many APs rejoin in waves, and the
+  time depends on their number and on controller and network conditions.
+- **What clients see.** The AP joins another controller, so it is not stateful like an SSO
+  pair. FlexConnect APs keep serving locally switched clients meanwhile (see
+  [Forwarding](#forwarding)).
 
 ## Access points
 
@@ -225,6 +313,133 @@ rugged IW9165E IP30 [8], [30].
 
 The IW9165 data sheet gives no maximum rate [30]; see [Open items](#open-items).
 
+## Forwarding
+
+The Catalyst 9800 forwards client traffic in one of three ways, set by the AP's mode and the
+policy profile of each WLAN. The protocol, CAPWAP, and the vendor-neutral modes are in
+[capwap.md](../../techniques/capwap.md#data-forwarding-modes). Monitor and sniffer modes serve
+no clients. The Embedded Wireless Controller on an AP is End of Sale; see
+[Access controllers](#access-controllers).
+
+| AP mode and WLAN | Client data | Authenticated by | When the AP loses the controller |
+|---|---|---|---|
+| Local mode | Tunnelled in CAPWAP to the controller, which maps it to the policy profile's VLAN | Controller | The AP joins its next controller; see [High availability](#high-availability) |
+| FlexConnect, central switching | Tunnelled in CAPWAP to the controller | Controller | Clients are disassociated; the WLAN stops beaconing |
+| FlexConnect, local switching, central authentication | Switched by the AP onto its local VLAN | Controller | Existing clients stay; new clients are rejected, unless the WLAN can authenticate locally |
+| FlexConnect, local switching, local authentication | Switched by the AP onto its local VLAN | AP, against a RADIUS server or locally | Keeps serving existing and new clients |
+| Fabric | VXLAN from the AP to its fabric edge node | Controller | See [campus-solution.md](campus-solution.md#fabric-wireless) |
+
+The rows are from the IOS XE 26.x configuration guide [36]; fabric APs join the fabric WLC as
+local-mode APs, see [campus-solution.md](campus-solution.md#fabric-wireless).
+
+**FlexConnect** (IOS XE 26.x) [36]:
+- **Use.** Branch and remote offices, managed over the WAN without a controller in each office.
+  An AP moves between local and FlexConnect mode without a reboot.
+- **Standalone mode.** An AP that loses its controller goes standalone:
+  - WLANs with open, shared or PSK authentication keep admitting new clients.
+  - 802.1X WLANs need a backup RADIUS server set for the AP or its group, since the
+    controller's servers are not used.
+  - Guest authentication and the controller's local RADIUS are not supported with
+    FlexConnect local authentication.
+- **Coming back (‡).** The guide says that locally switched sessions survive when the AP
+  rejoins its primary or an identically configured secondary controller, and elsewhere that
+  the AP disassociates its clients and applies the new configuration on reconnecting; see
+  [Open items](#open-items).
+- **Site.** A site tag with a flex profile groups FlexConnect APs: up to 100 APs per site, or
+  300 APs and 3,000 802.1X clients in high scale mode, which needs PMK propagation (off by
+  default). Use a named site tag: with the default site tag, PMKs are not sent to the APs and
+  roaming fails.
+- **Limits:**
+  - 16 VLANs per AP.
+  - Locally switched WLANs cannot apply IP source guard or ARP spoofing prevention.
+  - Rate limiting per SSID does not work with local switching (only per flow); use central
+    switching for it.
+  - NAC out-of-band works only with central switching.
+  - With web authentication, DNS replies go through the controller until the client is
+    authenticated; then all traffic is switched locally.
+  - VLAN-based central switching is not supported with auto-anchor.
+- **Address translation.** FlexConnect APs work behind one-to-one NAT, and behind PAT except
+  for true multicast.
+
+## Roaming
+
+How a client keeps its session, address and policy when it moves (IOS XE 26.x) [36]. The
+802.11 mechanisms (fast BSS transition, PMKSA caching) are described vendor-neutral in
+[wlan-roaming.md](../../techniques/wlan-roaming.md). In an SD-Access fabric, see
+[campus-solution.md](campus-solution.md#roaming).
+
+**Between access points and controllers:**
+- **Same controller.** The controller updates the client's entry with the new AP.
+- **Another controller, same subnet (Layer 2).** The controllers exchange mobility messages and
+  the client's entry moves to the new controller. Without a fast-roaming method, 802.1X and WPA
+  clients complete a full authentication.
+- **Another controller, another subnet (Layer 3).** The original controller becomes the
+  anchor and the new one the foreign controller: the client keeps its IP address, and its
+  traffic is tunnelled to the anchor.
+  - WLANs on both must give the same access.
+  - Source-based routing and source-based firewalls break the handoff.
+  - With AAA override, the foreign controller passes the client's VLAN to the anchor after
+    802.1X.
+- **Mobility tunnel.** CAPWAP between controllers, control on UDP 16666 with DTLS 1.2, data on
+  UDP 16667 with DTLS optional per peer; see
+  [capwap.md](../../techniques/capwap.md#data-forwarding-modes).
+
+**Mobility groups:**
+- A mobility group holds up to 24 controllers; a controller's mobility list up to 72.
+  Controllers in a group share client state and their AP lists, so they do not report each
+  other's APs as rogues.
+- A joining client may wait up to 3 seconds, while the controller asks its peers (three
+  messages, one second apart) whether it already knows the client.
+- Keepalives between peers every 1 to 30 seconds, the same on both ends.
+- Peers behind NAT: one-to-one static NAT only; no PAT and no IPv6 translation.
+- Mobility tunnels need RSA certificates or trustpoints; ECDSA is not supported.
+- Peers must use the same DHCP server.
+- In an SSO pair, set the mobility MAC address explicitly (see
+  [High availability](#high-availability)).
+
+**When a roam is not seamless:**
+- A FlexConnect local-switching SSID: a client that roams to an AP on another controller
+  authenticates again.
+- A client still in web authentication is treated as a new client on the other controller.
+- WLAN profiles that differ between controllers.
+- The same WLAN with different policy profiles on two APs: by default the client must
+  reauthenticate. With roaming across policy profiles enabled, the roam is seamless when the
+  profiles differ only in listed settings (VLAN, IPv4 and IPv6 ACLs, session and idle
+  timeouts, Cisco TrustSec, accounting, among others). The client keeps its IP address and gets
+  the new attributes except the VLAN. This does not work in a fabric or with FlexConnect.
+- Static IP clients need static IP client mobility: not in a fabric or with FlexConnect, no
+  web authentication, open and PSK WLANs among the few methods supported, and only on WLANs
+  without a mobility anchor.
+- With AireOS controllers (inter-release controller mobility): AireOS 8.5.14x IRCM images
+  or 8.8.111.0 and later; no FlexConnect, no AVC, IPv4 tunnels only.
+
+**Fast roaming:**
+- **802.11r (fast BSS transition):**
+  - Over the air or over the distribution system. A new WLAN has FT over the DS and adaptive
+    802.11r enabled. Adaptive 802.11r lets partner devices (Apple iPhone and iPad, Samsung S10)
+    use FT on the WLAN.
+  - Clients without 802.11r cannot join a WLAN with FT enabled: give them a second SSID, or
+    enable the 802.11i and 802.11r AKMs together.
+  - FT AKMs: 802.1X-FT, SAE-FT and SAE-EXT-FT. FT with SAE from IOS XE 17.9.1.
+  - The controller allows at most three FT handshakes with different APs, against denial of
+    service. TSPEC and RIC are not supported.
+  - With FlexConnect, use FT over the air. With FlexConnect local authentication (from IOS XE
+    17.2.1), FT works over the air only; the PMKs are shared by the APs of a site tag or a
+    mobility domain ID. That is 100 APs per group by default and 300 in high scale mode, with
+    up to 1,000 PMK entries per AP.
+- **Opportunistic key caching (OKC):** enabled by default. Microsoft and some Android clients
+  use it; Apple and some Android clients use 802.11r instead.
+- **Mobility domain ID (MDID):** a group of APs that share PMKs, across site tags, and the
+  boundary of 802.11r. It takes precedence over the site tag. It is set only through the
+  programmable (open configuration) model, with no CLI or GUI.
+- **Wi-Fi 7 clients (MLO):** MLO starts when 802.11be is enabled, per WLAN from IOS XE
+  17.18.1. A Wi-Fi 7 WLAN offers FT only as SAE-EXT-FT or 802.1X-FT, beside 802.1X-SHA256 or
+  Suite B; a WLAN whose security does not meet the Wi-Fi 7 rules runs as 802.11ax [36]. The
+  client then roams as one multi-link device; see
+  [wlan-roaming.md](../../techniques/wlan-roaming.md#multi-link-operation-wi-fi-7).
+- **AVC on a roam:** AVC-based selective reanchoring; see
+  [Application recognition](#application-recognition).
+
 ## Wireless policy enforcement
 
 The Catalyst 9800 classifies wireless clients with the SGT that ISE returns at authentication.
@@ -290,6 +505,165 @@ An AP holds only the cells for the groups of its own clients. So what matters is
 distinct client SGTs appear on one AP at a time, and how many SGACLs their cells use, not the
 size of the ISE matrix [32], [33]. The controller's limit of 128 unique SGACLs covers every
 policy it passes to its APs [33].
+
+## RF optimization
+
+How the Catalyst 9800 tunes its radios and steers clients (IOS XE 26.x). Radio resource
+management is Cisco's own; the 802.11k and 802.11v mechanisms it uses are in
+[wlan-roaming.md](../../techniques/wlan-roaming.md).
+
+**Radio resource management (RRM)** [37]:
+- **RF group.** Controllers with the same RF group name form an RF group; APs validate each
+  other's neighbor messages, heard at −80 dBm or stronger. An RF group leader, elected
+  (auto mode) or set (static mode), runs the algorithms for the whole group and sends the
+  results to each controller. The leader is the controller with the greatest AP capacity.
+  - Up to 20 controllers per RF group; for more, use several RF group names. The AP limit of
+    a group depends on the leader's platform.
+  - The algorithms use the leader's RF profiles, so keep RF profiles the same on leader and
+    members. Leader and members must use the same IP version and country code.
+  - RF and mobility groups are separate: RF groups for RF management, mobility groups for
+    roaming and redundancy (see [Roaming](#roaming)). Secure RF groups run over DTLS and
+    need the controllers to be in one mobility group.
+- **Monitoring.** Local-mode APs go off channel for at most 70 ms, about 0.2 percent of their
+  time, and defer it while voice or other critical traffic is flowing.
+- **Algorithms:**
+  - **Dynamic channel assignment (DCA):** every 10 minutes by default (the algorithms' update
+    interval is 600 seconds). After an upgrade or a new leader, a startup mode runs ten DCA
+    passes in 100 minutes. Changes are confined to an AP and its one-hop neighbors. 2.4 GHz
+    uses 20 MHz channels only.
+  - **Dynamic bandwidth selection (DBS):** varies the channel width with conditions.
+  - **Transmit power control (TPC):** TPCv1 recommended (TPCv2 deprecated), with channel-aware
+    mode on 5 GHz. Minimum and maximum power, −10 to 30 dBm, bound it per RF profile.
+  - **Coverage hole detection (CHD):** raises an AP's power when clients report low RSSI or
+    failed packets, unless the hole is caused by clients that cannot raise their own power.
+  - **Flexible radio assignment (FRA):** moves a redundant dual-band radio from 2.4 GHz to
+    5 GHz serving or to monitor; from IOS XE 17.11.1, monitor only can be chosen. FRA action is
+    off by default.
+  - **Event-driven RRM (ED-RRM):** with CleanAir, an air-quality drop below a threshold changes
+    the AP's channel within 30 seconds, and the channel is avoided for three hours.
+- **Wi-Fi 6E and Wi-Fi 7 APs measure differently.** The 916x and 917x APs use the radio chip's
+  hardware snapshots for interference and utilization; the 9120 and older APs estimate them
+  from Wi-Fi packets heard while scanning.
+
+**AI-enhanced RRM** [37], [38]:
+- Catalyst Center coordinates it. The controller collects RF telemetry from the APs and passes
+  it through Catalyst Center to Cisco's AI Analytics Cloud, where DCA, TPC, DBS and FRA run.
+  Configuration changes come back through Catalyst Center, which becomes the RF group leader
+  of the enrolled controllers. Latency-sensitive functions stay on the controller: optimized
+  roaming, coverage hole detection, ED-RRM and DFS handling.
+- It needs Catalyst Center with the AI Network Analytics package, which is part of the
+  Advantage licence, and HTTPS from Catalyst Center to the Cisco cloud, through a proxy if
+  needed [38], [39]. Data usage is 150 to 200 MB a day below 500 APs, 500 to 700 MB a day
+  for 1,800 APs [39]. The controller's RF grouping must be automatic.
+- Supported controllers: the 9800-CL, 9800-L, 9800-40 and 9800-80 from IOS XE 17.7.1, the
+  CW9800H1, H2 and M from 17.15.3, and embedded wireless on Catalyst 9300, 9400 and 9500
+  (with device provisioning only) [38].
+- Supported Wi-Fi 7 APs: the CW9172I from 17.15.3, CW9172H from 17.17.1, CW9176 and CW9178
+  from 17.15.2, CW9179 from 17.18.1 [38]. The CW9171, CW9174 and CW9177 are not listed; see
+  [Open items](#open-items).
+- Enabling it interrupts wireless service briefly; plan a maintenance window [38].
+- The Catalyst Center side is in [catalyst-center.md](catalyst-center.md#other-views).
+
+**Client steering** [37]:
+- **Band select:** an AP delays its 2.4 GHz probe responses to dual-band clients, so they join
+  on 5 GHz. Set per WLAN.
+- **Aggressive client load balancing:** an AP with more clients than a less busy neighbor that
+  hears the client answers its association with status 17 (AP busy), up to a denial count
+  (at most 10); set per WLAN, and leave voice WLANs out. Only among APs of one named site tag.
+  A FlexConnect AP first accepts and then deauthenticates, and does not balance in standalone
+  mode.
+- **802.11k (assisted roaming):** neighbor lists of the same band, or of both bands, enabled by
+  default on a new WLAN. Up to 6 neighbors, or 12 for a dual-band list, on 802.11n-capable
+  indoor APs. A prediction list for clients without 802.11k denies associations to APs not on
+  it.
+- **802.11v BSS transition:** answers clients' queries, and sends unsolicited requests for load
+  balancing and optimized roaming; enabled by default for 802.11v-capable clients.
+  Disassociation imminent, per WLAN, forces the move. Local mode, and FlexConnect with central
+  authentication only.
+- **Optimized roaming:** disassociates a client whose data packets fall below the RSSI
+  threshold (the coverage hole threshold) while its data rate is below a set rate, and refuses
+  associations below the RSSI threshold. With 802.11v clients it first sends a BSS transition
+  request and disconnects them when the timer expires.
+
+## Power saving
+
+The 802.11 client power-save mechanisms are in
+[wlan-power-save.md](../../techniques/wlan-power-save.md).
+
+**Client power save** (IOS XE 26.x) [37]:
+- **U-APSD** works automatically on WLANs with WMM.
+- **Target wake time (TWT):** from IOS XE 17.2.1; individual (solicited or unsolicited) and
+  broadcast. Off by default; enabled per radio band, and broadcast TWT per WLAN.
+- **802.11v:** BSS max idle period, which can require protected keepalives, and directed
+  multicast service, per WLAN. Documented for Apple clients on iOS 7 and later; local mode,
+  and FlexConnect with central authentication only.
+
+**AP power save** (IOS XE 26.x) [37]:
+- **What it does.** From IOS XE 17.8.1 an AP can be forced into low-power mode. A power profile
+  turns radios off, lowers their spatial streams (from 17.10.1), or slows Ethernet and USB; a
+  calendar profile says when; a client wakeup threshold returns the AP to normal when enough
+  clients connect. Profiles are mapped in the AP join profile.
+- **Saving.** Cisco states up to an additional 20 percent of energy cost saved compared with
+  ordinary idle mode.
+- **Rules.** Never turn off the uplink Ethernet port in a power profile. Spatial streams do not
+  change on a radio with clients until the calendar period ends. Cisco suggests a wakeup
+  threshold of 3 to 5 clients.
+- **Wi-Fi 7.** Multi-link operation with a radio in low-power mode works from IOS XE 17.18.1, on
+  the CW9176 and CW9178 only.
+- **PoE.** Fixed PoE profiles set what an AP runs on each PoE class; flexible PoE profiles and
+  PoE power policies (from 17.10.1) set interfaces by schedule. The cut per class is in the AP
+  tables of [Access points](#access-points).
+- Which APs support AP power save is in Cisco's AP feature matrix, not in the configuration
+  guide; energy reporting is in [catalyst-center.md](catalyst-center.md#other-views).
+
+## Location
+
+The controller's part of location: it relays what the APs measure to the location service,
+Cisco Spaces. How Spaces computes and shows location is in [spaces.md](spaces.md#location); the
+methods are in [indoor-location.md](../../techniques/indoor-location.md).
+
+- **RSSI from probes and data.** APs report the RSSI of client probe requests; FastLocate also
+  uses data packets for more frequent updates, with the radios scanning off channel for 150 ms
+  per channel [37].
+- **FTM.** The Catalyst 9120 and 9130, the Wi-Fi 6E and the Wi-Fi 7 APs answer FTM. Client FTM
+  for unassociated clients uses designated WLANs on 5 and 6 GHz [37].
+- **AP auto location.** From IOS XE 17.12.1 APs locate themselves from GNSS, AP-to-AP FTM
+  ranging and manual anchors; from 17.15.2 the CW9176I, CW9176D1 and CW9178I also range to
+  each other with UWB. It needs enough AP density that APs hear each other at full power [37].
+- **UWB.** The CW9176, CW9178 and CW9179 carry UWB radios, active only in the countries Cisco
+  lists. Downlink TDOA lets a client compute its own position for indoor wayfinding; uplink
+  TDOA lets the infrastructure locate UWB asset tags (UWB asset tracking and indoor navigation
+  from IOS XE 17.18.4). Asset tracking needs ranging enabled, the UWB radio on in the AP
+  profile, a gRPC connection to the Spaces connector, and the AP on a Spaces floor map with
+  IoT services [37].
+- **NMSP.** The controller's protocol to on-premises location engines (CMX): TCP with TLS,
+  port 16113 [37]. Spaces connects through its connector; see
+  [spaces.md](spaces.md#connection-to-the-wireless-network).
+- **Left out:** Hyperlocation, which needs the radio module of the Aironet 3600, 3700 and 4800
+  APs [37], none of them among the APs on sale in this file.
+
+## IoT
+
+The access point as a gateway for devices that do not use Wi-Fi. The service that manages
+them is Cisco Spaces IoT Service; see [spaces.md](spaces.md#iot). The IoT radios and slots of
+each model are in the tables of [Access points](#access-points).
+
+- **BLE and 802.15.4 radios.** Spaces manages the AP's BLE and 802.15.4 (Dot15) radios and sets
+  up the gRPC channel from each AP to the connector; the controller passes the configuration
+  to the APs [37].
+- **Applications on the AP.** APs host Cisco IOx applications (apphost), which Spaces turns on,
+  for example the advanced BLE gateway or an electronic shelf label application [37].
+- **Coexistence with Wi-Fi.** From IOS XE 26.1.1, packet traffic arbitration lets the IoT radio
+  and the 2.4 GHz Wi-Fi radio of one AP share airtime, with the controller's RF profile setting
+  the state. It needs an IOx application, such as one for electronic shelf labels, running on
+  the AP; Cisco advises the Catalyst 9162, 9164 or 9166 for first deployments [37].
+- **USB.** The AP's USB port, off by default, powers a module up to 2.5 W and shuts down above
+  it. IoT modules on the USB port of the 9105AX, 9115AX, 9117AX, 9120AX and 9130AX run IOx
+  applications managed from Catalyst Center [37].
+- **With Catalyst Assurance.** IoT Services and Intelligent Capture can run together from IOS
+  XE 17.7.1, with two gRPC connections from each AP [37].
+- **Not for IoT:** the controller's BLE beacon detection through CleanAir, which serves only
+  Aironet 3700 APs with a Hyperlocation module and is not BLE asset tracking [37].
 
 ## Security
 
@@ -499,6 +873,28 @@ settles them.
   from a client on a local-mode SSID and capture the CAPWAP data packets on the AP's switch
   port; expected, if the tunnel follows the uniform model, an outer DSCP equal to the inner.
   See [Classification and marking](#classification-and-marking).
+- **SSO switchover time.** The IOS XE 26.x configuration guide states what an SSO pair keeps
+  and how it detects a failure, but no switchover time for APs or clients [36]. POC check: run
+  traffic from clients in local mode and FlexConnect local switching, force a switchover
+  (`redundancy force-switchover`), and measure the loss on each client. Then pull the RP link
+  and the active unit's uplink in turn. Expected: no AP leaves the run state
+  (`show ap summary`), and the clients that were in RUN stay associated.
+- **N+1 recovery time.** The guide gives no time for APs to rejoin a backup controller, and
+  says that they rejoin in waves [36]. POC check: with the heartbeat and fast heartbeat values
+  planned for the design, power off the primary controller. Then time the last AP's join on the
+  secondary and its fallback when the primary returns.
+- **AP to controller latency in local mode.** The guide gives limits for FlexConnect (300 ms),
+  the HA link (80 ms) and, in the SD-Access CVD, fabric (20 ms), but none for local-mode APs
+  [36]. See [Latency](#latency).
+- **FlexConnect clients when the AP rejoins (‡).** The guide says both that locally switched
+  sessions are kept when the AP rejoins its primary or an identically configured secondary
+  controller, and that the AP disassociates its clients and applies the new configuration on
+  reconnecting [36]. POC check: with a client on a locally switched WLAN, block the AP's
+  CAPWAP traffic until it goes standalone, then unblock it. Expected per the first statement:
+  the client stays associated and keeps its address. See [Forwarding](#forwarding).
+- **AI-enhanced RRM on the CW9171, CW9174 and CW9177.** The deployment guide (Apr. 2026) lists
+  the CW9172, CW9176, CW9178 and CW9179 Wi-Fi 7 APs, and not these three [38]. See
+  [RF optimization](#rf-optimization).
 - **Native AC capacity on the Catalyst 9300X, C9350 and C9550.** The guide gives 200 APs for
   the 9300, 9400, 9500 and 9500H only [16]. See [Access controllers](#access-controllers).
 ## References
@@ -572,3 +968,11 @@ settles them.
 [34] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: Application Visibility and Control (guidelines: local, FlexConnect and fabric modes; restrictions: IPv6, roaming, multicast, AP list, encrypted traffic, 23 rules; default DSCP marking guideline; AVC-based selective reanchoring and its restrictions); Software-Defined Application Visibility and Control (Table 86 feature history: 17.7.1, 17.17.1, 17.18.1; supported platforms; enable on a WLAN with local switching); EDCA Parameters; Quality of Service (Wireless QoS targets, Tables 153–155; Precious metal policies; Restrictions for QoS on wireless targets, general and AP side; restriction on AAA rate limiting with TCP drops; Bidirectional rate limiting; Per-client bidirectional rate limiting, use cases and restrictions; Configure custom QoS mapping, Hotspot 2.0 only; Configure trust upstream DSCP value, default from 17.4.1); Wireless Auto-QoS (Table 158 and the note on disabling); Fastlane+ (PMF requirement).
 
 [35] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, PDF modified Dec. 8, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-12). Verification: "802.1X authentication" and "802.1X authentication limitations" (AP to switch port: EAP-FAST, EAP-TLS, PEAP; no dynamic or EtherChannel ports, no mesh, no recovery, no revocation checks, one LSC, AireOS migration); "Private preshared keys" and "How identity PSK authentication works"; "Wi-Fi Protected Access 3" (SAE, H2E from 17.7.1, SAE H2E with iPSK from 17.9.2 in local mode, OWE, Transition Disable, WPA3 SAE iPSK, Suite-B-192 and GCMP-256, SAE-EXT-KEY); "Restrictions for WPA2 and WPA3" (IOS APs do not support WPA3); "Prerequisites for Layer 2 Security" (unique Layer 2 policy per SSID); "Central web authentication" (redirect, CoA, one ACL AV pair, default IPv6 deny ACL); "RADIUS DTLS" (port 2083, shared secret, RADIUS over DTLS only, not over TLS); "RADIUS Message-Authenticator support for non-EAP requests"; "802.11w" (prerequisites and restrictions); "Rogue devices and detection" (rogue client status, no containment on DFS channels); "Advanced WIPS" and "Advanced WIPS solution components and capabilities" (Wave 2 APs, Catalyst Center, alarms only); "Native profiling" (DHCP and HTTP, policy attributes).
+
+[36] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-22). Verification: "High Availability" (shared management IP, database mirroring, one CAPWAP tunnel; prerequisites: HA port SFPs and RJ-45, dedicated NIC across hosts, RP link 80 ms RTT, 60 Mbps, MTU 1500; restrictions: standby readiness up to 1,440 seconds, NBAR and AVC state lost, IPv4 only, TCP sessions, clients not in RUN, 300-second removal, 1-Gbps HA port; Configure High Availability (CLI): RMI-based HA mandatory on CW9800H1, H2 and M, keepalive timer in 100-ms steps, retries default five; install mode); "Redundancy Management Interface" (gateway reachability detection: RMI source, 1-second probes, 8 failures, about 8 seconds, active reloads, standby-recovery; default gateway in the WMI subnet); "New Configuration Model", Configure an AP profile (GUI), CAPWAP tab, High Availability (primary, secondary, tertiary, primary backup and secondary backup; fast heartbeat; backup controllers not probed); "AP Joining" (failover priority 1 to 4; AP priming profiles from 17.9.2, 128 profiles, priming override, rolling upgrade restriction; AP controller selection and onboarding behavior: fallback to primary, tertiary kept, APs rejoin in waves); "Configure the controller for FlexConnect" (WLAN scenarios; FlexConnect deployment: standalone, locally switched sessions kept on rejoin, 100 APs per site; How FlexConnect authentication works: return to connected mode disassociates clients; authentication and switching states; standalone mode; local authentication: 128 kbps, 100 ms, 576 bytes; backup RADIUS; web authentication DNS; guidelines: 16 VLANs, NAC out-of-band, IP source guard, 576-byte MTU or 4 fragments, 300 ms RTT, named site tag for PMK, rate limiting; VLAN-based central switching not with auto-anchor; FlexConnect high scale mode: 300 APs, 3,000 802.1X clients, PMK propagation off by default); "Mobility" (intracontroller, intercontroller, intersubnet roaming; anchor and foreign; mobility tunnel UDP 16666 and 16667, DTLS 1.2; no seamless intercontroller roaming for FlexConnect local switching; mobility group 24 members, mobility list 72; guidelines: web authentication roaming, DHCP server, WLAN profile mismatch, mobility MAC in HA, RSA certificates only, 3-second client join; IRCM releases and limits); "Configure the mobility feature (GUI)" (keepalive interval); "NAT Support on Mobility Groups" (static one-to-one only, no PAT, no IPv6); "Static IP Client Mobility" (restrictions); "Mobility Domain ID - 802.11i Roaming" (PMK sharing, precedence over site tag, open configuration model only); "802.11r Support for Flex Local Authentication" (from 17.2.1, site tag or MDID, 100 or 300 APs, 1,000 PMK entries per AP, over the air only); "Opportunistic Key Caching" (default on, client types); "Client Roaming Across Policy Profile" (default behaviour, allowed differing settings, VLAN kept, not fabric or FlexConnect); "802.11r BSS Fast Transition" (over the air and over the DS; restrictions: TSPEC and RIC, legacy clients, three FT handshakes, FT over the air for FlexConnect, FT-SAE over DS not in Flex local authentication, FT over DS default; FT-SAE from 17.9.1, AKMs SAE-FT, SAE-EXT-FT, 802.1x-FT); "Device Analytics", Adaptive 802.11r (default on, Apple and Samsung devices, separate SSID for non-11r clients); "Wi-Fi 7 Operations" (MLO starts with 802.11be; per-WLAN 802.11be from 17.18.1; "Supported WLANs" and Table 49 "Security configurations": SAE-EXT-FT, 802.1x-FT with 802.1x-sha256, Suite B, downgrade to 802.11ax).
+
+[37] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-22). Verification: "Radio Resource Management" (radio resource monitors: 70 ms off channel, 0.2 percent, deferral; RF groups: −80 dBm neighbor messages, leader by AP capacity, auto and static, 20 controllers, RF profiles of the leader, same IP version and country code, secure RF groups; TPCv1, channel-aware mode, −10 to 30 dBm; DCA: 600-second interval, startup mode of 100 minutes, localization, 20 MHz on 2.4 GHz, 916x and 917x measurement; DBS; Cisco AI enhanced RRM: cloud algorithms DCA, TPC, DBS, FRA, becomes RF group leader; Event-Driven RRM: 30 seconds, three hours); "Coverage Hole Detection"; "Cisco Flexible Radio Assignment" (17.11.1 monitor only, off by default); "Optimized Roaming" (RSSI and data-rate disassociation, 802.11v restriction); "802.11 parameters and Band Selection" (band select); "Aggressive Client Load Balancing" (status 17, 10 denials, named site tag, FlexConnect behaviour); "Assisted Roaming" (neighbor list and dual list on by default, 6 or 12 neighbors, prediction); "802.11v" (BSS transition scenarios, disassociation imminent, BSS max idle period, DMS, iOS 7, local and FlexConnect central authentication); "Unscheduled Automatic Power Save Delivery"; "Target Wake Time" (17.2.1, off by default, agreement types); "AP Power Save" (feature history 17.8.1, 17.10.1, 17.18.1 MLO on 9176 and 9178; spatial streams; calendar and wakeup threshold; 20 percent; uplink warning; PoE profiles and policies; AP feature matrix); "FastLocate for Cisco Catalyst Series Access Points" (data packets, 150 ms dwell); "Access Point Location" (17.12.1 auto location, 17.13.1 client FTM, 17.15.2 UWB AP-to-AP ranging, density requirement); "Smart Spaces - AnyLocate capabilities" (FTM APs; UWB on 9176, 9178, 9179 and supported countries; DL-TDOA and UL-TDOA; 17.18.2 and 17.18.4; asset tracking prerequisites); "Network Mobility Services Protocol" (TCP and TLS, port 16113); "Cisco Hyperlocation" (Aironet 3600, 3700, 4800 modules); "IoT Services Management" (Dot15 radio, gRPC, apphost, iCAP coexistence from 17.7.1); "SS IOT: Implement Wi-Fi Coexistence with ESL" (PTA, 26.1.1, IOx dependency, 9162, 9164, 9166); "Enabling USB Port on Access Points" (2.5 W, off by default); "IoT Module Management in the Controller" (supported APs); "Bluetooth Low Energy" (CleanAir beacon detection on 3700 with RM3010 only).
+
+[38] "Cisco Catalyst Center AI-Enhanced RRM Deployment Guide," Cisco, Apr. 8, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/ai-enhanced-rrm-dg.html (accessed 2026-12-22). Verification: "Cisco AI-Enhanced RRM Data Flows and Functional Components" (telemetry through Catalyst Center to the AI Analytics Cloud; Resource Analytics Engine: DCA, TPC, FRA, DBS; Edge Compute Engine on the WLC: optimized roaming, DFS, CHD, ED-RRM); "Recommended Software"; Table 1 (controllers and minimum releases, embedded wireless with device provisioning only); Table 2 (APs and minimum releases, CW9172I, CW9172H, CW9176, CW9178, CW9179); "Day-0 configuration" (maintenance window, AI Network Analytics package, automatic RF grouping).
+
+[39] "Cisco Catalyst Assurance User Guide, Release 3.3.x," section "Cisco AI Network Analytics licensing and deployment," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x/b_cisco_catalyst_assurance_3_2_x_ug_chapter_010/c_cisco_ai_analytics_licensing_and_deployment.html (accessed 2026-12-22). Verification: part of the Advantage licence; Catalyst Center appliance and HTTPS to the AI Network Analytics cloud, proxy supported; data usage 150 to 200 MB a day below 500 APs, 500 to 700 MB a day for 1,800 APs.

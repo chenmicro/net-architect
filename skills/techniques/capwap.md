@@ -170,6 +170,49 @@ that the two contend when an AP uses option 43 for PnP but finds its controller 
 See [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md#zero-touch-onboarding). Huawei's WAC does not answer Discovery Requests from APs that access control
 denies [4].
 
+## Controller failover
+
+RFC 5415 specifies only the protocol between a WTP and its AC. How a WTP finds another AC
+after a failure, and falls back to its preferred one, is in the protocol. Keeping the WTP's
+session and its clients through a controller failure, with a stateful pair of controllers,
+is not: each vendor builds that itself [1].
+
+**Preferred ACs** [1]:
+- **Priority list.** The AC Name with Priority element sets the WTP's preferred ACs: priority 1
+  is the primary, 2 the secondary, and so on up to 255. The WTP should try the ACs in that
+  order.
+- **Alternatives.** An AC can also list other ACs in a Discovery Response (the AC IPv4 List and
+  AC IPv6 List elements), so that the WTP can find them.
+- **Fallback.** A WTP joined to an AC other than its primary sends Primary Discovery Requests
+  to learn when the primary is back. The WTP Fallback element, enabled by default, lets the WTP
+  return to it.
+
+**Detecting a failed peer** (RFC 5415 defaults) [1]:
+
+| Timer or variable | Default | Role |
+|---|---|---|
+| EchoInterval | 30 s | Minimum time between the WTP's Echo Requests on the control channel; the AC tears the session down when its own EchoInterval timer expires |
+| RetransmitInterval, MaxRetransmit | 3 s, 5 | A control message unacknowledged after five retransmissions marks the peer dead |
+| DataChannelKeepAlive | 30 s | Interval of the WTP's data-channel keepalives |
+| DataChannelDeadInterval | 60 s | Time without a data keepalive after which the data channel's far end may be considered dead; at least twice DataChannelKeepAlive, at most 240 s |
+| MaxDiscoveryInterval | 20 s | Maximum time between Discovery Requests; 2 to 180 s |
+| SilentInterval | 30 s | Wait before the WTP tries discovery or DTLS again after giving up |
+
+These defaults are counted in tens of seconds, and joining another AC repeats discovery, DTLS
+and join (see [Discovery and join](#discovery-and-join)) [1]. Vendors shorten detection with
+faster heartbeats and avoid the new join with stateful controller pairs:
+
+- **Cisco Catalyst 9800 (IOS XE 26.x)** [6]:
+  - **Priority list.** Primary, secondary and tertiary controllers are set per AP or per group
+    of APs (priming profiles) and are actively probed. Two backup controllers in the AP join
+    profile follow them and are used only when the AP has lost its controller.
+  - **Detection.** A heartbeat timeout and a fast heartbeat timeout set how fast the AP
+    detects a failed controller.
+  - **Stateful pair.** An SSO pair shares one management address and mirrors the AP and
+    client databases, so APs do not go back to discovery.
+  - The details are in
+    [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#high-availability).
+
 ## Security (DTLS)
 
 **DTLS** is TLS adapted to datagrams. DTLS 1.2 is RFC 6347 [9]; RFC 9147 (DTLS 1.3, April 2022)
@@ -318,7 +361,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 ## References
 
-[1] P. Calhoun, M. Montemurro, and D. Stanley, Ed., "Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification," RFC 5415, March 2009. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5415 — §1.4 (AC, WTP, control and data channels); §2 (DTLS on control, optional on data; keepalive); §2.1 (bindings); §2.3 (state machine, Figure 4); §2.4.4 (certificates and PSK, TLS_RSA_WITH_AES_128_CBC_SHA); §3.1 (UDP 5246 and 5247, data port = control port + 1, WTP behind NAT, zero UDP checksum over IPv4); §3.2 (UDP-Lite over IPv6); §3.3 (broadcast, 224.0.1.140, FF0X::18C, DHCP, DNS SRV `_capwap-control._udp`, AC lists and priorities); §3.4 (fragmentation, Fragment ID wrap, 1800-byte frames, WAN); §3.5 (PMTU discovery); §4 (packet formats; Discovery in clear); §4.1–4.3 (preamble, DTLS header, CAPWAP header fields); §4.4 (data keepalive, 802.3 and native payload, data DTLS session resumption); §4.6.39 (Vendor Specific Payload); §4.6.43 (WTP Frame Tunnel Mode N, E, L); §4.6.44 (Local MAC default, Split MAC optional); §4.7 (timers: DataChannelKeepAlive 30, DataChannelDeadInterval 60, DiscoveryInterval 5, EchoInterval 30). Standards track.
+[1] P. Calhoun, M. Montemurro, and D. Stanley, Ed., "Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification," RFC 5415, March 2009. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5415 — §1.4 (AC, WTP, control and data channels); §2 (DTLS on control, optional on data; keepalive); §2.1 (bindings); §2.3 (state machine, Figure 4); §2.4.4 (certificates and PSK, TLS_RSA_WITH_AES_128_CBC_SHA); §3.1 (UDP 5246 and 5247, data port = control port + 1, WTP behind NAT, zero UDP checksum over IPv4); §3.2 (UDP-Lite over IPv6); §3.3 (broadcast, 224.0.1.140, FF0X::18C, DHCP, DNS SRV `_capwap-control._udp`, AC lists and priorities); §3.4 (fragmentation, Fragment ID wrap, 1800-byte frames, WAN); §3.5 (PMTU discovery); §4 (packet formats; Discovery in clear); §4.1–4.3 (preamble, DTLS header, CAPWAP header fields); §4.4 (data keepalive, 802.3 and native payload, data DTLS session resumption); §4.6.2 and §4.6.3 (AC IPv4 and IPv6 List); §4.6.5 (AC Name with Priority, 1 to 255, 1 = primary); §4.6.39 (Vendor Specific Payload); §4.6.42 (WTP Fallback); §4.6.43 (WTP Frame Tunnel Mode N, E, L); §4.6.44 (Local MAC default, Split MAC optional); §4.7 (timers: DataChannelKeepAlive 30, DataChannelDeadInterval 60 and its 2× to 240 s bounds, DiscoveryInterval 5, EchoInterval 30, MaxDiscoveryInterval 20 within 2 to 180, RetransmitInterval 3, SilentInterval 30); §4.8 (MaxRetransmit 5, WTPFallBack enabled); §5.3 (Primary Discovery Request after a failover). Standards track.
 
 [2] P. Calhoun, M. Montemurro, and D. Stanley, Ed., "Control and Provisioning of Wireless Access Points (CAPWAP) Protocol Binding for IEEE 802.11," RFC 5416, March 2009. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5416 — §1 (802.11-2007 only; no 802.11n features, 802.11r or 802.11v; WPA and WMM required); §2.2 (encryption at the WTP mandatory); §2.2.1 (Split MAC, Figure 1); §2.2.2 (Local MAC, Figure 4; Association Requests forwarded to the AC; 802.3 encapsulation when distribution is on the AC; 802.1X, EAP and RSNA key management on the AC). Standards track.
 
@@ -328,7 +371,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 [5] "Understand CAPWAP AP PMTU Discovery," Cisco, Doc ID 225437, updated Jan. 22, 2026. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/225437-understand-capwap-ap-pmtu-discovery.html (accessed 2026-12-11). Verification: "Scenario and Scope" (WAN, VPN, GRE, EAP-TLS; logs from 17.9.3); "Three-Stage PMTU Checks" (576, 1005, 1485); "IOS AP Behavior", "AP Join Phase" (DF set, 5-second wait, fallback to 576) and "RUN State Phase" (30-second steps, ICMP next-hop MTU).
 
-[6] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: "New Configuration Model", policy profile WLAN switching policy (central switching through CAPWAP) and AP join profile (data encryption, static CAPWAP path MTU 576 to 1485); "Security", "Data Datagram Transport Layer Security" (UDP 5246 and 5247, DTLS 1.2, feature history 16.7.1, APs without data DTLS, throughput note); "Configure the controller for FlexConnect", "Controller discovery methods" (static IP and option 43) and "FlexConnect authentication and switching modes"; "Mobility", intersubnet roaming note (mobility tunnel is CAPWAP, UDP 16666 control with DTLS by default, UDP 16667 data, DTLS 1.2). PDF of Dec. 8, 2026 at the same path ending in .pdf.
+[6] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-11). Verification: "New Configuration Model", policy profile WLAN switching policy (central switching through CAPWAP) and AP join profile (data encryption, static CAPWAP path MTU 576 to 1485); "Security", "Data Datagram Transport Layer Security" (UDP 5246 and 5247, DTLS 1.2, feature history 16.7.1, APs without data DTLS, throughput note); "Configure the controller for FlexConnect", "Controller discovery methods" (static IP and option 43) and "FlexConnect authentication and switching modes"; "Mobility", intersubnet roaming note (mobility tunnel is CAPWAP, UDP 16666 control with DTLS by default, UDP 16667 data, DTLS 1.2); "New Configuration Model", Configure an AP profile (GUI), CAPWAP tab, High Availability (primary, secondary, tertiary, primary backup and secondary backup; heartbeat and fast heartbeat timeouts; backup controllers not probed); "AP Joining", "AP fallback to controllers using AP priming profile"; "High Availability" (AP and client databases mirrored, one CAPWAP tunnel, APs do not enter discovery). PDF of Dec. 8, 2026 at the same path ending in .pdf.
 
 [7] "Understand the AP Join Process with the Catalyst 9800 WLC," Cisco, Doc ID 221056, updated Oct. 24, 2025. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9120axe-access-point/221056-understand-the-ap-join-process-with-the.html (accessed 2026-12-11). Verification: "CAPWAP Session Establishment" (steps 1 to 10, image check); "DTLS Session Establishment" (AP sends ClientHello, HelloVerifyRequest cookie); "Wireless LAN Controller Discovery Methods" (options 43 and 52, CISCO-CAPWAP-CONTROLLER.localdomain, broadcast, static, mobility discovery); "Wireless LAN Controller Election". Lab release 17.9.3.
 

@@ -38,8 +38,13 @@ holds the design rules.
    [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
    access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
    uplink and PoE.
-5. [capwap.md](../techniques/capwap.md): how access points and controllers talk, and the
-   tunnel and local forwarding modes behind WLAN control.
+5. [capwap.md](../techniques/capwap.md): how access points and controllers talk, the
+   tunnel and local forwarding modes behind WLAN control, and controller failover;
+   [wlan-roaming.md](../techniques/wlan-roaming.md): the 802.11 roaming mechanisms (fast BSS
+   transition, PMKSA caching, neighbor reports, BSS transition management);
+   [wlan-power-save.md](../techniques/wlan-power-save.md): client power save (PS mode, U-APSD,
+   WNM sleep, BSS max idle period, TWT); [indoor-location.md](../techniques/indoor-location.md):
+   the location methods (RSSI, 802.11 FTM, BLE direction finding and Channel Sounding).
 6. [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md), with
    [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md),
    [cisco/ise.md](../vendor-matrix/cisco/ise.md),
@@ -114,10 +119,27 @@ file, so that a link to it never depends on a numbered duplicate.
     [capwap.md](../techniques/capwap.md).
   - **WLAN.3 Fabric wireless** (fabric): how access points and controllers join the LAN fabric;
     the control and data paths, roaming and where policy is enforced.
-  - **WLAN.4 Roaming**: roaming between access points and controllers, and the tunnels between
-    controllers.
+  - **WLAN.4 Roaming**: how a client keeps its session, address and policy when it moves:
+    roaming between access points and between controllers, the tunnels and anchors between
+    controllers, and fast transition; steering clients to a better access point is in
+    WLAN.6.
   - **WLAN.5 Wireless policy enforcement**: where wireless policy is enforced in each forwarding mode,
     how access points get it, and its scale.
+  - **WLAN.6 RF optimization**: how the radios are tuned and clients placed: channel, power,
+    channel width and coverage holes (radio resource management, which each vendor defines
+    for itself, assisted by analytics where the vendor offers it), and client steering (band
+    steering, load balancing, 802.11k and 802.11v).
+  - **WLAN.7 Power saving**: client power save (power save mode, U-APSD, target wake time)
+    and what it costs voice and IoT devices; energy saving on the access points (radios or
+    the access point turned off on a schedule, reduced function on a lower PoE class) and
+    energy reporting.
+  - **WLAN.8 Location**: how a client or tag is located (Wi-Fi signal strength, fine timing
+    measurement, BLE angle of arrival), the accuracy the vendor states, what it needs from
+    access point density and placement, and the service that computes it.
+  - **WLAN.9 IoT**: the access point as a gateway for devices that do not use Wi-Fi (BLE,
+    IEEE 802.15.4): gateway modes, applications hosted on the access point, and how it
+    connects to the IoT service; the IoT radios and slots per model are in the access point
+    tables, and asset tracking locates tags through WLAN.8.
 - **NAC**: kept apart from the LAN and WLAN, since one vendor's NAC can serve another's
   switches.
   - **NAC.1 Deployment**: node roles, deployment sizes with their node counts and concurrent
@@ -587,7 +609,9 @@ A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, 
 - **Access controllers**: one table (Controller, Train, Max APs, Max users, Forwarding,
   Ports), ordered by Max APs; then the native AC (switch series that host it, linked to the
   campus switch file), the AP-hosted controller where the vendor has one (the AP models or
-  series that host it, with their AP capacity) and cloud management.
+  series that host it, with their AP capacity) and cloud management; then, as subsections,
+  the controller's **Latency** to the access points and its **High availability** (stateful
+  pairs, N+1, failover times for access points and clients).
 - **Access points**: one subsection per standard and form factor, BE before AX, in the order
   indoor, wall plate, outdoor; specialist APs of every standard last, in one subsection.
   Columns: Rate class (with its source), Model,
