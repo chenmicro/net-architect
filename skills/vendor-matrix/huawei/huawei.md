@@ -10,6 +10,7 @@ and device detail live in the linked files.
 | Campus WLAN | [AirEngine controllers and access points](campus-wlan.md) | V600 (V600R026C00) for Wi-Fi 7; V200 (V200R026C00) for Wi-Fi 6 | — | AirEngine controllers, native AC on S switches, or iMaster NCE-Campus |
 | WAN | NetEngine (NE series) | — | — | iMaster NCE-IP |
 | Security | [HiSecEngine USG6000F / USG6000G firewalls](hisecengine-usg.md) | V600 (V600R026C00) | — | [Xinghe AI Network Security](xinghe-security.md) (solution V100R026C00) |
+| Enterprise wireless | eLTE base stations (BBU3910 / BBU5900) | Core: UEN 25.1.0; eCore (eLTE 6.0) | — | [eLTE Industry Solution 6.0](enterprise-wireless.md) with eCore / UEN, eAPP, eOMC |
 | Anti-DDoS | [HiSecEngine AntiDDoS1900](antiddos.md) | V600 (V600R026C00) | — | SecoManager V500R026C00; [Xinghe AI Network Security](xinghe-security.md) |
 | Storage network | CloudEngine SAN models (box: CE6885-SAN, CE8855H-SAN, CE8865-SAN; chassis: CE16800-X) | Solution V100R026C00 (Stellar AI Fabric, Intelligent Lossless Scenario) | V100R025C10 (titled Xinghe Intelligent Fabric) | [NoF+](nof-plus.md) with OceanStor Dorado |
 
