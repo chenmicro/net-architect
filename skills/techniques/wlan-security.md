@@ -94,6 +94,12 @@ From the WPA3 specification [1]:
     [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#open-items).
   - **PMF turns functions off.** AI roaming, ASFN zero roaming and the containment of rogue devices do not
     work with PMF, which WPA3 requires.
+- **HPE Aruba AOS-10** [5]. WPA3-SAE, WPA3-Enterprise (CCM 128, GCM 256, 192-bit) and OWE. What to check:
+  - **Keys per client** (MPSK) work with WPA2 only, so not at 6 GHz or for Wi-Fi 7.
+  - **Wi-Fi 7 on a Personal network.** SAE AKM 24 is off by default; it needs Wi-Fi 7 access points on AOS
+    10.7, and fast transition with it (AKM 25) AOS 10.8.
+  - **Transition mode** is on by default for WPA3-Enterprise CCM 128. See
+    [aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#wlan-security).
 
 ## Design considerations
 
@@ -126,3 +132,5 @@ From the WPA3 specification [1]:
 [3] D. Harkins, Ed., and W. Kumari, Ed., "Opportunistic Wireless Encryption," RFC 8110, March 2017; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8110 — Abstract (unauthenticated encryption for IEEE 802.11); §7 (no authentication, air link only, active impersonation attack).
 
 [4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > WLAN Security Configuration > Configuration Precautions for WLAN Security (Table 2: 6 GHz, SAE AKM 24 and 25, containment with PMF); … > Configuring Security Policies > Understanding Security Policies (WPA3, PPSK, DPSK, RPSK); … > Roaming Configuration > Configuration Precautions for Roaming (AI roaming and ASFN with PMF). Confirmed Dec. 23, 2026.
+
+[5] "Overview," Security modes, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/security/modes/overview/ (accessed 2026-12-23). Verification: "Corresponding AOS security modes"; "Decoder ring", notes 1, 4 and 6. MPSK: "WPA3-Personal," same section, note on multiple passwords.

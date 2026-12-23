@@ -1,14 +1,15 @@
 # HPE Aruba Networking Campus Switches
 
-**Scope: HPE Aruba Networking campus switches still on sale, checked Dec. 2, 2026.** The
-file covers the AOS-CX switches and the AOS-S switches still on sale. It groups the
-series by generation so a design can tell an older platform from its successor. It has a
-chassis ladder, fixed switches by level (distribution and core, then access), and an
-industrial ladder. The CX 9300 is in scope as the campus core switch HPE names for 8400
-replacements. The CX 10000 data center switch, Instant On, the Comware campus switches and
-Juniper-origin EX switches are out of scope; the EX switches are in
-[juniper-campus-switch.md](juniper-campus-switch.md). See the [HPE hub](hpe.md) for
-the product lines.
+**Scope: HPE Aruba Networking campus switches still on sale, checked Dec. 2, 2026.** The file covers
+the AOS-CX switches and the AOS-S switches still on sale. It groups the series by generation so a
+design can tell an older platform from its successor. It has a chassis ladder, fixed switches by
+level (distribution and core, then access), and an industrial ladder, then the switch's part of
+policy enforcement, Security, application experience and active tests (IP-SLA). The CX 9300 is in
+scope as the campus core switch HPE names for 8400 replacements. The CX 10000 data center switch,
+Instant On, the Comware campus switches and Juniper-origin EX switches are out of scope. See the
+[HPE hub](hpe.md) for these and the other product lines,
+[aruba-campus-solution.md](aruba-campus-solution.md) for the campus solution, and
+[aruba-central.md](aruba-central.md#licensing) for the subscription class of each series.
 
 ## Series on sale
 
@@ -105,8 +106,10 @@ aggregation" [13].
   of chassis [13].
 - **NetConductor fabric personas** come from the NetConductor Architecture Guide of
   Nov. 24, 2026 [26]. It lists no persona for the 5420, although the 5420 QuickSpecs says
-  it "attaches to the VXLAN Fabric as an Extended-Edge VTEP with static VXLAN" [19]. AOS-S
-  switches have no persona.
+  it "attaches to the VXLAN Fabric as an Extended-Edge VTEP with static VXLAN" [19]; see
+  [Wired policy enforcement](#wired-policy-enforcement). AOS-S switches have no persona.
+- **6400 as Border Leader, or as Access-Aggregation Stub**: HPE's documents disagree; see
+  [aruba-campus-solution.md](aruba-campus-solution.md#open-items).
 
 ### Feature gates
 
@@ -160,7 +163,8 @@ QuickSpecs gives no direction.
 
 - **NetConductor**: the VSG requires AOS-CX 10.14.x for the 8100 and recommends 10.14 or
   later on all models. The 8100 should be a route reflector only "for lab or small
-  deployments (<64 VTEPs)" [26].
+  deployments (<64 VTEPs)" [26]. HPE's documents differ on which series can be a border leader or
+  a stub; see [aruba-campus-solution.md](aruba-campus-solution.md#open-items).
 - **8325**: PTP (1588v2) is on the 8325P only [22].
 
 ### Feature gates
@@ -201,7 +205,8 @@ which equals the port sum in both directions.
 The A3 series is the 6300 (6300F and 6300M): the NetConductor guide lists it with the Edge
 persona, and its QuickSpecs lists BGP EVPN [26], [18]. The 6200 has Access OSPF and the
 Extended Edge persona, which forms static VXLAN-GBP tunnels without the BGP EVPN control
-plane, so it is A2 [17], [26]. The 2930F and 2930M (AOS-S) have Access OSPF, so they are A2
+plane, so it is A2 [17], [26]. HPE must enable that persona for the customer before it can be
+used [26]. The 2930F and 2930M (AOS-S) have Access OSPF, so they are A2
 [11], [12]. The 6000 and 6100 have static routing only, and the 6300L "IPv4 based static
 routing" only, so they are A1 [14], [15], [18].
 
@@ -245,6 +250,9 @@ Series details:
 - **NetConductor**: the VSG requires AOS-CX 10.10.1020 or later for most personas and 10.12
   for some; it recommends 10.14 or later on all models. The 6300 is "only recommended for
   use as Route Reflector in lab usage" [26]. AOS-S switches have no persona.
+- **Extended Edge is not open to everyone**: the persona, and the Scaled-Access design it belongs
+  to, are allow-listed features (guide of Nov. 24, 2026). HPE enables them on request, so confirm
+  this before a design puts the 6200 in a fabric [26].
 
 ### Ports and PoE
 
@@ -360,7 +368,8 @@ routing.
   ports)" [17].
 - **Open conflict (†)**: the 6200 QuickSpecs says "Application visibility and
   Application-based policy (ABP) are supported on CX 6200 platforms", while the VSG lists "No
-  support for Application recognition and Application-based policies" on the 6200 [17], [26].
+  support for Application recognition and Application-based policies" on the 6200 [17], [26]. See
+  [Open items](#open-items).
 - **2930M**: PTP is a transparent clock; "IEEE 1588v2 (PTP) is not supported" on JL323A,
   JL324A, R0M67A and other models the note lists. MACsec needs the JL083A uplink module [12].
 - **6300**: the 6300F tops out at 30 W Class 4 PoE and 50G uplinks; Class 6, Class 8,
@@ -382,6 +391,306 @@ routing.
   temperature. Uplinks are 1/10GbE [16].
 - **Features**: Layer 2 with static routing, dynamic segmentation; no stacking is
   stated [16].
+
+## Wired policy enforcement
+
+The switch's part of micro segmentation; how roles travel and where policy is enforced across
+products is in [aruba-campus-solution.md](aruba-campus-solution.md#wired-policy-enforcement).
+Values are for AOS-CX 10.19.
+
+| Series | Group-based policy | Policy TCAM entries [29] | UBT clients per port [30] | UBT clients per switch or stack [30] | UBT zones [30] |
+|---|---|---|---|---|---|
+| 4100i |  | — | 32 | 768 | 1 |
+| 6300L |  | — | 256 | 1,017 | 8 |
+| 5420 | ✓ [29] | 4K | 256 | 1,017 | 8 |
+| 6200 | ✓ [29] | 4K | 256; see below | 1,017 | 8 |
+| 6300 | ✓ [29] | 16K | 256 | 1,017 | 8 |
+| 6400 | ✓ [29] | 16K | 256 | 1,017 | 8 |
+| 8100 | ✓ [21] | 4K |  |  |  |
+| 8360 v2 | ✓ [23] | 16K |  |  |  |
+
+An empty cell means the source lists no support; "—" means it gives no figure.
+
+- **UBT on the 6200: plan 128 clients per port.** The AOS-CX 10.19 guide says 256 [30], HPE's
+  capacity planning page 128 [31]. That page also gives 1,024 per switch where the guide gives
+  1,017.
+- **UBT zones on the 5420, 6200 and 6300L** must be in the default VRF [30].
+- **The 8100 is a small policy device:** as an edge it has a quarter of the 6300's policy entries
+  [29].
+- **Static VXLAN,** as an extended edge uses it: 16 VTEPs per VLAN; 256 VLANs on the 6200, 512 on
+  the 5420 [32].
+- **5420 in a fabric: open.** AOS-CX 10.19 gives it group-based policy and static VXLAN [29], [32],
+  and its QuickSpecs calls it an Extended-Edge VTEP [19], but the NetConductor guide lists no
+  persona for it [26]. Do not plan it as a fabric access switch until HPE confirms it. POC check:
+  look for a 5420 among the switches the fabric workflow offers as Extended Edge.
+
+## Security
+
+The switch's part of the campus Security sections, for the access series on AOS-CX 10.19. The NAC
+side is in [aruba-clearpass.md](aruba-clearpass.md#security) and
+[aruba-central.md](aruba-central.md#security), the mechanisms in [nac.md](../../techniques/nac.md).
+
+### Endpoint authentication
+
+**Clients** (802.1X or MAC authentication) [33]:
+
+| | 6000, 6100, 4100i | 5420, 6200 | 6300, 6400 | 8100 | 8360 |
+|---|---|---|---|---|---|
+| Per port | 32 | 256 | 256 | 64 | 256 |
+| Per switch or stack | 736 | 2,048 | 4,094 | 4,094 | 4,094 |
+
+The default is one client per port, so set the limit where a phone and a PC share a port [36].
+
+**Port modes** [34]:
+
+| Mode | What is authenticated |
+|---|---|
+| Client (default) | Every device on the port |
+| Device | The first device only; it opens the port for all |
+| Multi-domain | One phone, and one data device or a set number; the phone needs the voice class from RADIUS or its role |
+| Proxy | The first device; others must have been seen by the switch's RADIUS proxy (from 10.16.1000) |
+
+Use *client* for users, and *device* only for a port that leads to an access point that
+authenticates its own clients.
+
+**Order.** By default the switch tries 802.1X, then MAC authentication. A device without 802.1X can
+then wait up to 162 seconds. *Concurrent onboarding* starts both together and solves this [36].
+
+**When something fails** (roles set per port) [35], [36]:
+
+| Case | Role applied |
+|---|---|
+| Not authenticated yet | Pre-authentication role |
+| Refused | Reject role |
+| No RADIUS server answers, known client | Cached critical role: the role it had before |
+| No RADIUS server answers, unknown client | Critical role; critical voice role for a phone |
+| Tunnel gateway lost | UBT fallback role |
+
+- **There is no closed, low-impact or monitor setting.** The pre-authentication and reject roles
+  make the same steps: open both for a trial, then limit the first, then the second.
+- **Cached critical role** [35]:
+  - Off by default. It remembers up to 1,024 clients per switch or stack. A tall stack has more
+    ports than that, so turn on *fifo* replacement and set a critical role as well.
+  - Turn on persistent storage before clients connect. Without it the cache does not survive a
+    restart, and roles that came from RADIUS or ClearPass may not work from it.
+  - Not for clients whose role has a captive portal or a MACsec policy.
+  - It works for tunnelled clients too.
+
+**RadSec** (RADIUS over TLS) [37]:
+- The switch and the server check each other's certificate; the server's name must match. The
+  factory certificate of the switch can be used.
+- In a fabric, raise the MTU on the path. Certificates make packets larger than 1,500 bytes, and the
+  connection fails if they are dropped.
+
+**Keep apart:** MAC authentication, port security and MAC lockout exclude each other on a port. The
+guide asks to turn LACP off on ports that use them [36].
+
+### Endpoint identification
+
+- **Device fingerprinting** collects DHCP (IPv4 only), HTTP user agent, LLDP and CDP from the port
+  and passes them on [38]. Changing an active profile deletes what was collected. It feeds Client
+  Insights in Central ([aruba-central.md](aruba-central.md#endpoint-identification)).
+- **Client insight** measures how long a client takes to log in, get an address and reach DNS [39].
+  It **ignores tunnelled clients** [40], so a centralized design has no such data for wired users
+  from the switch. POC check: tunnel one port and compare the client's page in Central with that of
+  an untunnelled port. Also in
+  [aruba-campus-solution.md](aruba-campus-solution.md#open-items).
+
+### Infrastructure device authentication
+
+- **A switch can log in to its upstream switch** as an 802.1X client, with EAP-TLS (default) or
+  EAP-MD5 [41]. Supported on every CX access series, the 8100 and the 8360, on single Layer 2 ports,
+  so not on a LAG.
+- **It fails open by default:** when the login fails, the switch uses the link anyway [41]. The
+  upstream port decides, so set the policy there.
+- **AOS-S** can use EAP-MD5 only [41].
+
+### Link encryption
+
+Standards and key agreement are in [macsec.md](../../techniques/macsec.md). Not every port of a
+series has MACsec (AOS-CX 10.19) [42]:
+
+| Series | Where |
+|---|---|
+| 5420 | Uplinks of four models (S0U63A, S0U64A, S0U73A, S0U74A); the eight 10G ports of the S0U68A and S0U78A |
+| 6200 | R8Q67A to R8Q71A and R8V08A to R8V12A: uplinks and most downlinks; on the 48-port multi-gigabit models downlinks 37 to 48 only at multi-gigabit speed |
+| 6300 | By model: all ports of the R8S90A, R8S91A, R8S92A, S0X44A and S0E91A; uplinks only on others; none on the S3L75A to S3L77A |
+| 6400 | One card, S0E48A |
+
+- **Switch to switch:** a pre-shared key, or 802.1X with EAP-TLS, not both on one port [43].
+- **Switch to host** [44]: one client per port, on a single Layer 2 port. The policy comes from the
+  role, not from a RADIUS attribute. A client without MACsec is let in without it.
+- **Ciphers.** GCM-AES-256 with extended numbering is the default [42]. The downlinks of the 6200M
+  models R8Q67A to R8Q71A do not support extended numbering; choose another cipher there or lose
+  traffic [45].
+- **With Cisco** [43]: the Cisco device must be the key server, or all traffic is lost. With
+  extended numbering, set `ssci-based-on-sci` on it.
+- **Load.** HPE advises against MACsec on links above 85% use [43].
+
+### First-hop security
+
+The standards are in [first-hop-security.md](../../techniques/first-hop-security.md). Values are for
+the 6300 and 6400.
+
+| Function | On AOS-CX |
+|---|---|
+| Rogue DHCP server | DHCPv4 and DHCPv6 snooping [46] |
+| False ARP | Dynamic ARP inspection, from the snooping table [47] |
+| False IPv6 neighbour or router messages | ND snooping, with RA guard [48] |
+| False source address | IP source lockdown, IPv4 and IPv6, by VLAN, address, MAC and port [49] |
+
+- **Size:** 8,192 bindings per port, 16,384 per switch or stack [46]; 8,000 lockdown entries in
+  hardware on the 6300, or 4,000 if resources are shared [50]. Traffic inspection needs the sharing.
+- **In the distributed fabric** it works on the edge switch: DHCP snooping, ARP inspection (6300)
+  and ND snooping run over VXLAN, with the tunnel trusted [47], [48], [51].
+- **Not with tunnelling.** With DHCP snooping and user-based tunneling together, the table stays
+  empty for tunnelled clients [52]. Protection against false addresses is then the gateway's job.
+- **Not on the DHCP server.** A switch cannot be DHCP server and do snooping at the same time [46].
+- **Plan the start.** Turning on lockdown can stop traffic for 10 to 15 seconds [49].
+
+### Threat containment
+
+- **The NAC acts on the port** by a RADIUS CoA; AOS-CX accepts it from named servers, over TLS too
+  [53].
+- **Traffic inspection** (5420, 6300, and 6400 with newer cards; not the 6200) looks for malicious
+  patterns in the client's TLS traffic. It reports and does not drop [54]. It needs the Advanced
+  feature pack [54].
+
+## Application experience
+
+The switch's part, on AOS-CX 10.19. The class model and what to change first are in
+[aruba-campus-solution.md](aruba-campus-solution.md#application-experience).
+
+### Application recognition
+
+**Which switches recognise applications,** and how many flows they follow [55]:
+
+| Series | Flows in both directions | Counted per |
+|---|---|---|
+| 5420 | 16,000 | Chassis |
+| 6200 | 3,500 | Stack member |
+| 6300F, 6300M | 12,000 | Stack member |
+| 6400, cards R0X38C, R0X40C to R0X43C | 12,000 | Card |
+| 6400, cards R0X44C and R0X45C | 30,000 | Card |
+
+Each member or card takes up to 500 new connections a second [55]. No other series recognises
+applications, the 6300L included [55], [56]. Together with flow export, HPE recommends at most
+10,000 flows on a 6300 [57].
+
+- **Only on bridged ports.** It does not work on a link aggregation group, a routed port or a VLAN
+  interface [56]. An access point or server connected by a LAG is therefore not covered.
+- **Per port or per role.** Per port is simpler; per role saves flows [57].
+- **Your own applications** match a server name (HTTP, HTTPS or QUIC) or an address and port. A new
+  rule covers new flows only [58].
+- **What Central shows.** The 6200 reports no URLs and no TLS details, the 5420 TLS details from
+  10.17. The 8325 and 8360 report known ports only [60]. The minimum releases are 10.13.1000 on the
+  6300 and 6400, 10.15 on the 6200 and 10.16 on the 5420 [60].
+- **On the 6400** it needs the *v2-default* profile, which excludes older cards and takes a restart
+  [60].
+
+**Traffic Insight** keeps flow data on the switch and feeds Central. It shows application flows on
+all access series, congested flows with their queue from the 5420 and 6200 up, and flows blocked by
+policy [59]. It holds one instance with up to five monitors; HPE advises against combining *top
+flows* with application flows or DNS latency [59], [72].
+
+### Classification and marking
+
+**Defaults differ inside the CX range:**
+
+| Series | Default trust | Effect on a voice packet with DSCP 46 |
+|---|---|---|
+| 6000, 6100, 4100i | CoS [62] | Untagged: best effort. Tagged: by its CoS |
+| 5420, 6200, 6300, 6400 | None [61] | Best effort |
+| 8100, 8360 | None [69] | Best effort |
+| 832x, 9300 | None [70] | Best effort |
+
+- **Set `qos trust dscp` globally on every switch,** and take trust away from ports where users
+  should not choose their own priority. A port trusts either CoS or DSCP, not both.
+- **Dynamic trust.** A device profile changes the trust of a port when it recognises the neighbour
+  by LLDP [71]. Use it for access points and phones.
+- **Marking by application.** An application-based policy in the client's role can permit, deny, set
+  the DSCP or local priority, or mirror [57].
+  - It acts only after the application is recognised, so the first packets pass unmarked [56]. A
+    general *deny* placed on the flow stops recognition altogether [57].
+  - Changing a class logs out the clients that use it [57]. Change it in a maintenance window.
+- **Tunnels.**
+  - *User-based tunneling:* a QoS policy in the role sets the DSCP of the outer GRE header [40].
+  - *VXLAN:* packets that are not IP get DSCP 0 outside, unless `qos tunnel` maps their CoS. The
+    command came with 10.16.1000, on the 6300, 8100 and 8360v2 [68]. For IP packets see
+    [Open items](#open-items).
+
+### Queuing and scheduling
+
+- **Eight queues; no priority queue by default.** With DSCP trusted, DSCP 46 lands in queue 5, but
+  that queue is served like the others:
+  - *5420, 6200, 6300, 6400:* every queue has the same weight [63].
+  - *6000, 6100, 4100i:* each queue has a guaranteed minimum, 10 percent for queue 5 and 30 percent
+    for queue 2 [64].
+- **Give voice a strict queue.** Only the highest queue can be strict while the others share the
+  rest, so map voice to queue 7 [63], [65]. HPE's procedure also moves DSCP 40 to 45 and 47 out of
+  the voice priority [65].
+- **Buffers** decide how well a port absorbs bursts:
+
+| Series | Packet memory | Largest share of one port |
+|---|---|---|
+| 6200, first 6300 models [66] | 8 MB | 1 MB; 128 KB per queue with eight queues |
+| 6300 models R8S89A to R8S92A [66] | 16 MB | 4 MB |
+| 5420 [66] | 64 MB | 2 MB per queue with three to eight queues |
+| 6400, cards R0X38 to R0X45 [67] | 8 MB per card | 1 MB per destination port |
+
+- **On the first 6300 models** the same guide also gives a limit of 2 MB with three to eight queues
+  and 4 MB with one or two [66]. Use the queues you need, not all eight.
+
+### Application policy
+
+Central sends the recognition profile and the role policies; see
+[aruba-central.md](aruba-central.md#application-policy). Application-based policies also work inside
+roles downloaded from ClearPass [57]. The licence is in the [Access](#access) notes.
+
+## Monitoring and troubleshooting
+
+What Central shows of the switches is in
+[aruba-central.md](aruba-central.md#monitoring-and-troubleshooting).
+
+### Active tests (IP-SLA)
+
+The switch sends test traffic to another device all the time and measures the path. AOS-CX 10.19:
+
+| Series | Tests a switch sends | Tests it answers |
+|---|---|---|
+| 5420, 6200 [73] | 50 | 8 |
+| 6300, 6400 [74]; 8100, 83xx, 93xx [75] | 500 | 500 |
+| 4100i, 6000, 6100 | No IP-SLA chapter in their guide [76] | — |
+
+| Test | Measures | Other end |
+|---|---|---|
+| ICMP echo, TCP connect, HTTP and HTTPS | Reachability and round-trip time | Any device or server that answers; for TCP connect also a switch set as responder |
+| UDP echo | Round-trip time | An AOS-CX switch as responder |
+| UDP jitter for voice | One-way delay, jitter, loss and a voice score | An AOS-CX switch as responder, both on NTP |
+
+Test types are from [77], limits from [74].
+
+- **Continuous only.** There is no single test on demand; use the tests in Central for that.
+- **Set up by CLI on each switch.** Alarm limits need a Network Analytics Engine agent per test,
+  which reports by syslog only and watches 300 values at most. Collect the syslog centrally.
+- **Eight tests per switch keep a history.** Use them for the paths where you need a trend.
+- **The voice test needs a higher control-plane limit** (CoPP) in two classes, or it reports
+  100% loss. This weakens the protection of the switch, so run it on a few switches, not on all.
+- **No DHCP or RADIUS test.** UXI tests both by logging in
+  ([aruba-uxi.md](aruba-uxi.md#monitoring-and-troubleshooting)).
+- **Where to use it.** Between core, aggregation and WAN edge, with the DSCP of the class to be
+  checked. In the access layer it says little about what users get.
+
+## Open items
+
+- **DSCP of the VXLAN outer header.** The QoS guide describes only packets that are not IP [68], and
+  no topic of the VXLAN guide found covers the others. POC check: send DSCP 46 across two edge
+  switches, capture between them, and read the outer header and the queue counters. Until then, do
+  not count on the underlay seeing the class. Also in
+  [aruba-campus-solution.md](aruba-campus-solution.md#open-items).
+- **Application recognition on the 6200.** The security guide [55], Central [60] and the QuickSpecs
+  [17] list it; the NetConductor guide says it is not supported [26]. The first three are followed
+  here. In a fabric, check it with HPE.
 
 ## References
 
@@ -463,7 +772,105 @@ routing.
 [26] "NetConductor Architecture Guide," Validated Solution Guide, HPE Aruba Networking, Nov. 24, 2026. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/200-companion-guides/080-campus-companions/020-NetConductor-Architecture-Guide/Media/PDF/Aruba_Central_NetConductor_design_Guide.pdf (accessed 2026-12-02). Verification: "CX Switches" table (Platform, Minimum Firmware, Supported Switch Persona(s)); the fabric persona table in "Single Fabric Designs" gives the same platforms by place in the network.
 
 
-[27] "AOS-CX 10.18 MPLS Guide," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.18.xxxx/HTML/MPLS/index.html (accessed 2026-12-04). Verification: the AOS-CX documentation portal (https://arubanetworking.hpe.com/techdocs/AOS-CX/help_portal/Content/home.htm) maps the MPLS Guide to the 6400 and 8360 platforms only; selecting 6300, 8100, 8325 or 9300 offers no MPLS Guide.
+[27] "AOS-CX 10.18 MPLS Guide," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.18.xxxx/HTML/MPLS/index.html (accessed 2026-12-23). Verification: the AOS-CX documentation portal (https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/aoscx.html) maps the MPLS Guide to the 6400 and 8360 platforms only; selecting 6300, 8100, 8325 or 9300 offers no MPLS Guide.
 
 
 [28] "AOS-CX Feature Pack Types and Supported Features," AOS-CX 10.14 Feature Pack Deployment Guide, HPE Aruba Networking, 2024. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.14/HTML/feature-pack/Content/licenseguide/fp-typ-usg.htm (accessed 2026-12-04). Verification: Table 1, "Features Supported by Each Feature Pack Type" (native enterprise features; 6300, 6400 and 8xxx/9xxx advanced feature packs); container footnote.
+
+[29] "Group based policy (GBP)," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/index.html (accessed 2026-12-23). Verification: chapter introduction (supported series); "GBP scenarios", table "TCAM size".
+
+[30] "Supported platforms and standards," User-based tunneling, AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/dynamic-segmentation/supported-platforms-and-standards.html (accessed 2026-12-23). Verification: scaling table; for the default VRF on the 5420 and 6200, topic "Protocol and feature details", note under "Multi-zone in UBT".
+
+[31] "Capacity Planning," Campus Design, Validated Solution Guide, Apr. 7, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/esp-campus-design-062-reference-architectures-capacity/ (accessed 2026-12-23). Verification: "6XXX access switch", rows "UBT clients per port" and "UBT clients per system".
+
+[32] "Static VXLAN Scale Information," AOS-CX 10.19 VXLAN Guide, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/VXLAN/static-vxlan/static-vxlan-scale-information.html (accessed 2026-12-23). Verification: Tables 1 and 2.
+
+[33] "Supported platforms and standards," Port access, AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access/supported-platforms-and-standards.html (accessed 2026-12-23). Verification: table "Scale". The number of clients in the topic on MAC authentication (16,384 per switch) is higher than this table; the table is followed.
+
+[34] "aaa authentication port-access auth-mode," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access/aaa-authentication-port-access-auth-mode.html (accessed 2026-12-23). Verification: the four parameters; "Command History".
+
+[35] "Cached-critical role," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access/cached-critical-role.html (accessed 2026-12-23). Verification: "Syntax" with its notes; "Restrictions".
+
+[36] "Port access," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/index.html (accessed 2026-12-23). Verification: chapter "Port access": "Port access MAC authentication" (default client limit, mutual exclusion), "Considerations and best practices", "Use cases" 1 and 2, "aaa authentication port-access [critical-role|preauth-role|reject-role|auth-role|critical-voice-role]", "port-access ubt-fallback-role".
+
+[37] "Secure RADIUS (RadSec)," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/remote-aaa-with-radius/secure-radius-radsec.html (accessed 2026-12-23). Verification: "RadSec over VXLAN"; "RadSec configuration".
+
+[38] "Device fingerprinting," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/device-fingerprinting/device-fingerprinting.html (accessed 2026-12-23). Verification: introduction; Table 1.
+
+[39] "Client Insight," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/client-insight/client-insight.html (accessed 2026-12-23). Verification: introduction; the L2, L3 and L4 stages.
+
+[40] "FAQs," User-based tunneling, AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/index.html (accessed 2026-12-23). Verification: chapter "Dynamic Segmentation", topic "FAQs", question 23.
+
+[41] "Port access 802.1X supplicant authentication," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access-802-1x-supplicant-authentication/port-access-802-1x-supplicant-authentication.html (accessed 2026-12-23). Verification: Tables 1 and 2; "Sub-features"; "Supported platforms".
+
+[42] "MACsec," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/macsec.html (accessed 2026-12-23). Verification: the note on series; Tables 1 to 4; "Multiple Cipher Suites".
+
+[43] "MACsec best practices," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/macsec-best-practices.html (accessed 2026-12-23). Verification: the items on link load, on key methods on one port and on Cisco devices.
+
+[44] "Switch-to-Host MACsec Limitations," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/switch-to-host-macsec-limitations.html (accessed 2026-12-23). Verification: the list.
+
+[45] "MACsec limitations," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/macsec-limitations.html (accessed 2026-12-23). Verification: the last item.
+
+[46] "DHCP snooping," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/dhcp-snooping/dhcp-snooping.html (accessed 2026-12-23). Verification: introduction; "DHCP server interoperation"; topic "Supported platform and standards", Table 2.
+
+[47] "Configuring dynamic ARP inspection over VXLAN overlay," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/arp/configuring-dynamic-arp-inspection-over-vxlan-overlay.html (accessed 2026-12-23). Verification: "Applicable to the 6300 Switch Series"; "Procedure".
+
+[48] "Configuring ND snooping over VxLAN with IPv4 and IPv6 underlay," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/nd-snooping/configuring-nd-snooping-over-vxlan-with-ipv4-and-ipv6-underlay.html (accessed 2026-12-23). Verification: "Procedure". RA guard: commands "nd-snooping ra-guard" and "ipv6 nd-snooping ra-guard policy", same chapter.
+
+[49] "IP Source Lockdown," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/ip-source-lockdown/ip-source-lockdown.html (accessed 2026-12-23). Verification: introduction with its notes.
+
+[50] "IP source lockdown resource extended," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/ip-source-lockdown/ip-source-lockdown-resource-extended.html (accessed 2026-12-23). Verification: "Description".
+
+[51] "Configuring DHCPv4 and v6 snooping over VXLAN overlay," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/dhcp-snooping/configuring-dhcpv4-and-v6-snooping-over-vxlan-overlay.html (accessed 2026-12-23). Verification: "Procedure".
+
+[52] "Compatibility with DHCP snooping and IP source lockdown," User-based tunneling, AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/dynamic-segmentation/compatibility-with-dhcp-snooping-and-ip-source-lockdown.html (accessed 2026-12-23). Verification: first paragraph.
+
+[53] "radius dyn-authorization client tls (RadSec)," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/radius-dynamic-authorization/radius-dyn-authorization-client-tls-radsec.html (accessed 2026-12-23). Verification: "Syntax"; "Description".
+
+[54] "Traffic Inspection," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/traffic-inspection/traffic-inspection.html (accessed 2026-12-23). Verification: introduction; topics "Protocol and feature details", "Supported Platforms" (Table 1) and "Caveats for Traffic Inspection".
+
+[55] "Supported Platforms," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/application-recognition-and-control/supported-platforms.html (accessed 2026-12-23). Verification: Application Recognition and Control > Table 1 (maximum flows; per VSF member or line card, 5420 per system).
+
+[56] "Protocol and feature details," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/application-recognition-and-control/protocol-and-feature-details.html (accessed 2026-12-23). Verification: Application Recognition and Control: notes on LAG, routed ports and SVIs, supported series; "Application policy gets enforced only after the application is recognized".
+
+[57] "Considerations and Best Practices," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/application-recognition-and-control/considerations-and-best-practices.html (accessed 2026-12-23). Verification: Application Recognition and Control: "Campus"; the list for Application Based Policy.
+
+[58] "Custom Application Recognition," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/application-recognition-and-control/custom-application-recognition.html (accessed 2026-12-23). Verification: Application Recognition and Control: matching rules and limitations.
+
+[59] "Supported Platforms," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series (Traffic Insight), Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/traffic-insight/supported-platforms.html (accessed 2026-12-23). Verification: Traffic Insight: "Monitor Types Supported on Different Platforms"; "Flow Monitor Types".
+
+[60] "Supported Switches for Application Visibility," HPE Aruba Networking Central documentation, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/hpe-central/content/operations/supported-switches-for-application-visibility.html (accessed 2026-12-23). Verification: Table 1 and its note. The v2-default profile: "Configuring Application Visibility for Switches", step 1.
+
+[61] "qos trust," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter "none", default).
+
+[62] "qos trust," AOS-CX 10.19 Quality of Service Guide, 2550, 2560, 4100i, 6000, 6100 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_2550-2560-4100i-6000-6100/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter "cos", default; untagged packets get CoS 0).
+
+[63] "Schedule profiles," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-overview/schedule-profiles.html (accessed 2026-12-23). Verification: QoS overview > QoS on the switch > Schedule profiles (permitted combinations; factory-default, DWRR with weight 1).
+
+[64] "Schedule profiles," AOS-CX 10.19 Quality of Service Guide, 2550, 2560, 4100i, 6000, 6100 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_2550-2560-4100i-6000-6100/qos-overview/schedule-profiles.html (accessed 2026-12-23). Verification: QoS overview > QoS on the switch > Schedule profiles (guaranteed minimum bandwidth, 8 queues; factory-default percentages).
+
+[65] "Configuring expedited forwarding for VoIP traffic," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-configuration/configuring-expedited-forwarding-for-voip-traffic.html (accessed 2026-12-23). Verification: QoS configuration > steps 1 to 5.
+
+[66] "Virtual output queues on 5420, 6200 and 6300 switch series," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-overview/virtual-output-queues-on-5420-6200-and-6300-switch-series.html (accessed 2026-12-23). Verification: whole topic, with the lists of 6300v1 and 6300v2 models.
+
+[67] "Virtual output queues on 6400 switch series," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-overview/virtual-output-queues-on-6400-switch-series.html (accessed 2026-12-23). Verification: first paragraphs.
+
+[68] "qos tunnel," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-commands/qos-tunnel.html (accessed 2026-12-23). Verification: QoS commands > qos tunnel (description; command history).
+
+[69] "qos trust," AOS-CX 10.19 Quality of Service Guide, 8100, 8360 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_8100-8360/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter "none", default).
+
+[70] "qos trust," AOS-CX 10.19 Quality of Service Guide, 832x, 9300, 10000 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_832x-9300-10000/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter "none", default).
+
+[71] "Dynamic QoS trust mode," AOS-CX 10.19 Quality of Service Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-overview/dynamic-qos-trust-mode.html (accessed 2026-12-23). Verification: QoS overview > QoS on the switch > QoS trust > Dynamic QoS trust mode.
+
+[72] "Caveats for Traffic Insight," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/traffic-insight/caveats-for-traffic-insight.html (accessed 2026-12-23). Verification: Traffic Insight: one instance, five monitors, 20 entries for top flows.
+
+[73] "IP-SLA guidelines," AOS-CX 10.19 Monitoring Guide, 5420, 6200 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Monitoring_5420-6200/ip-sla/ip-sla-guidelines.html (accessed 2026-12-23). Verification: maximum sessions (source 50, responder 8).
+
+[74] "IP-SLA guidelines," AOS-CX 10.19 Monitoring Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Monitoring_6300-6400/ip-sla/ip-sla-guidelines.html (accessed 2026-12-23). Verification: forever tests only; maximum sessions (500 and 500); NAE limits and syslog; history for 8 sessions; NTP; CoPP values for UDP jitter.
+
+[75] "IP-SLA guidelines," AOS-CX 10.19 Monitoring Guide, 8100, 83xx, 93xx, 100xx Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Monitoring_8100-83xx-93xx-100xx/ip-sla/ip-sla-guidelines.html (accessed 2026-12-23). Verification: maximum sessions (500 and 500).
+
+[76] AOS-CX 10.19 Monitoring Guide, 2550, 2560, 4100i, 6000, 6100 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Monitoring_2550-2560-4100i-6000-6100/index.html (accessed 2026-12-23). Verification: the table of contents, without an IP-SLA chapter.
+
+[77] "IP-SLA," AOS-CX 10.19 Monitoring Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Monitoring_6300-6400/ip-sla/ip-sla-2.html (accessed 2026-12-23). Verification: the introduction (what is measured, protocols); "IP-SLA commands": icmp-echo, tcp-connect, http, https, udp-jitter-voip (with the ToS option), and ip-sla responder (udp-echo, tcp-connect, udp-jitter-voip).

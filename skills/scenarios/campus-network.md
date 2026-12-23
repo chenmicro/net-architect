@@ -52,10 +52,14 @@ holds the design rules.
    [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md),
    [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md) and
    [cisco/secure-network-analytics.md](../vendor-matrix/cisco/secure-network-analytics.md),
-   and [huawei/campus-solution.md](../vendor-matrix/huawei/campus-solution.md) with
+   [huawei/campus-solution.md](../vendor-matrix/huawei/campus-solution.md) with
    [huawei/nce-campus.md](../vendor-matrix/huawei/nce-campus.md),
    [huawei/campusinsight.md](../vendor-matrix/huawei/campusinsight.md) and
-   [huawei/hisec-endpoint.md](../vendor-matrix/huawei/hisec-endpoint.md): the vendors' campus
+   [huawei/hisec-endpoint.md](../vendor-matrix/huawei/hisec-endpoint.md), and
+   [hpe/aruba-campus-solution.md](../vendor-matrix/hpe/aruba-campus-solution.md) with
+   [hpe/aruba-central.md](../vendor-matrix/hpe/aruba-central.md),
+   [hpe/aruba-clearpass.md](../vendor-matrix/hpe/aruba-clearpass.md) and
+   [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md): the vendors' campus
    solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
    [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,
@@ -98,6 +102,9 @@ file, so that a link to it never depends on a numbered duplicate.
   product file's licensing.
 - **Components**: one row per product (role in the solution, current release or models,
   file), including the switches and the wireless.
+- **Feature names**: one table (Area, Name, What it is, Where) of the vendor's own feature names,
+  with older and marketing names beside the current one and withdrawn features at the end, each
+  linked to the section that covers it. A new feature gets its row when it is written.
 - **LAN**: wired, within a campus.
   - **LAN.1 Overlay** (fabric): the control, data and policy planes, linked to their technique
     files ([lisp.md](../techniques/lisp.md), [vxlan.md](../techniques/vxlan.md),
@@ -205,7 +212,9 @@ file, so that a link to it never depends on a numbered duplicate.
   - **Application.3 Queuing and scheduling**: the queue structure, priority queue, buffers, congestion
     avoidance, policing and shaping, in each device's file; a few lines and links here.
   - **Application.4 Application policy**: how one intent (applications, their business relevance,
-    the classes) becomes the policy on each device, and what each device runs.
+    the classes) becomes the policy on each device, and what each device runs. Ends with
+    *priority users*: how named users (VIPs) are recognized, what they get in the air and on the
+    LAN, whether anything is reserved for them, and the limits.
   - **Application.5 Application-aware path selection** (WAN): choosing the WAN path per application
     and measured service level; to be scoped with the WAN.
 - **O&M**
@@ -217,10 +226,19 @@ file, so that a link to it never depends on a numbered duplicate.
   - **O&M.3 Monitoring and troubleshooting**, in this order:
     - *Features*: device, client, application, network service and fabric health, packet and
       RF capture, sensor tests, issues and analytics, management across several controllers;
-      each with the data it uses, the devices and minimum releases, and its limits.
+      each with the data it uses, the devices and minimum releases, and its limits; how the
+      experience of priority users is watched, and what raises an alarm.
     - *Data collection*: each method (protocol), where it is set and what it feeds.
     - *Device support*: the support levels only, since the supported device list changes
       with each release.
+  - **O&M.4 AI assistant**: the assistant that answers questions, explains alerts or recommends
+    changes; other analytics stay in O&M.3. In this order:
+    - *Functions*: what it does when asked and what it does unasked, and whether it only
+      recommends or also changes the network, with who approves the change.
+    - *Data*: where it runs, what leaves the site, what is kept, and whether customer data
+      trains the models.
+    - *Conditions*: cloud or on-premises, subscription and the share of devices that needs it,
+      user roles, releases, and connecting the customer's own assistant.
 - **Sizing**
   - **Sizing.1 Site models** (fabric): the vendor's reference sites by endpoints, access points,
     fabric nodes, control-plane and border nodes, and controller size.

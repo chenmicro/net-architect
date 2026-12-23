@@ -105,6 +105,33 @@ wireless and the WAN, whatever the vendor.
 - **Policing and shaping**: a policer drops or re-marks traffic above a rate [11], [12]; a
   shaper delays it to a rate, typically at the WAN edge to match the carrier's committed rate.
 
+## Wi-Fi stream classification (SCS and MSCS)
+
+An access point classifies downstream traffic by the DSCP or by its own application recognition.
+With these two optional services of IEEE 802.11 the **client** asks for the treatment instead [27]:
+
+- **SCS (stream classification service).** The client names a stream by address, port or similar
+  fields, and the priority it wants. The AP gives matching downstream packets that User Priority
+  [27].
+- **MSCS (mirrored SCS).** The client names no streams. The AP copies the User Priority that the
+  client uses upstream to the packets coming back [27]. This helps where the network does not
+  preserve the DSCP.
+- **SCS with QoS characteristics (Wi-Fi 7).** The client also describes what the stream needs:
+  service interval, minimum data rate and delay bound, upstream or downstream. The AP can accept,
+  decline or suggest other values [28].
+
+**What it does not do:**
+- **It is no guarantee.** The AP *should* schedule to meet the delay and rate, and the standard
+  leaves open how it uses the other values [28].
+- **It needs both sides.** The client's driver and the application have to ask, and the AP has to
+  support it.
+- **It covers the air only.** The LAN still needs the DSCP.
+- **It moves the trust to the client.** Any client may ask for voice priority. Limit it to WLANs of
+  managed devices where the AP offers that choice.
+
+Protected air time for such a stream is restricted TWT, in
+[wlan-power-save.md](wlan-power-save.md#restricted-twt-wi-fi-7).
+
 ## Cross-vendor / variants
 
 ### Trust models
@@ -118,6 +145,8 @@ What an interface does with arriving markings when no QoS policy is configured:
 | Huawei CloudEngine S (V600R026C00) | Layer 2: 802.1p; Layer 3: DSCP | A Layer 2 interface trusts the 802.1p of tagged packets and gives untagged packets the interface priority, 0 (best effort); outgoing DSCP is not re-marked [19] |
 | Huawei CloudEngine 9800/8800/6800 (V300R026C00) | Layer 2: 802.1p; Layer 3: DSCP | As the CloudEngine S [20] |
 | HPE Aruba CX 5420/6200/6300/6400 (AOS-CX 10.19) | Trust none | Ignores all packet headers and gives every packet the local priority of CoS map entry 0 [21] |
+| HPE Aruba CX 8100/8360, 832x/9300 (AOS-CX 10.19) | Trust none | As the 5420 to 6400 [24] |
+| HPE Aruba CX 4100i/6000/6100 (AOS-CX 10.19) | Trust CoS | Uses the CoS of tagged packets; untagged packets get CoS 0 [25] |
 | Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22] |
 
 ### Tunnel and Wi-Fi defaults
@@ -127,9 +156,23 @@ What an interface does with arriving markings when no QoS policy is configured:
 | Huawei CloudEngine S (V600R026C00) | DSCP to VXLAN outer header | Outer DSCP 0; a command on the VXLAN interface copies the inner DSCP [19] | The underlay does not see the class; the uniform model would copy it [14] |
 | Huawei AirEngine APs (V200R026C00) | Client to network | DSCP = UP × 8 [23] | RFC 8325 forbids deriving the DSCP from the UP [8] |
 | Huawei AirEngine APs (V200R026C00) | Network to client | UP = DSCP ÷ 8, so EF goes to UP 5, video [23] | RFC 8325 maps EF to UP 6 [8] |
+| HPE Aruba APs (AOS-10) | Network to client | By DSCP range: 48 to 63 voice, 32 to 47 video, 8 to 23 background, the rest best effort; so EF goes to video and AF21 to background [26] | RFC 8325 maps EF to UP 6 and AF2x to UP 3 [8] |
 
-Both AP mappings can be changed; see
-[campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking).
+The AP mappings can be changed; see the
+[Huawei](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking) and
+[HPE Aruba](../vendor-matrix/hpe/aruba-campus-wlan.md#classification-and-marking) files.
+
+### Stream classification support
+
+| Platform (release) | SCS, MSCS |
+|---|---|
+| Cisco Catalyst 9800 (IOS XE 26.x) | Not mentioned in the configuration guide [29] |
+| Huawei AirEngine (V600R026C00) | Not mentioned in the product documentation [30] |
+| HPE Aruba (AOS-10) | Described as a Wi-Fi 7 function, with no release or model [31]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) |
+
+Do not design with it before the vendor confirms the release. POC check: capture a client's
+association and look for the SCS and Mirrored SCS bits in the AP's Extended Capabilities; then start
+a call and look for an SCS Request and its answer.
 
 ### Application recognition
 
@@ -143,8 +186,8 @@ application, is what the vendors share.
    them to the queues each platform has. Mark LE, not CS1, for scavenger traffic [5].
 2. **Set trust explicitly on every inter-device link.** The defaults disagree
    ([Trust models](#trust-models)): a Catalyst or Nexus port queues by DSCP; an Aruba CX port
-   ignores every marking; a Layer 2 CloudEngine port and Switch Engine use the 802.1p priority
-   and ignore the DSCP [13], [18]–[22]. A
+   ignores every marking, except on the 4100i, 6000 and 6100, which use the CoS; a Layer 2 CloudEngine port and Switch Engine use the 802.1p priority
+   and ignore the DSCP [13], [18]–[22], [24], [25]. A
    mixed-vendor link needs DSCP trust configured on both ends.
 3. **Mark at the access edge.** Trust endpoints only where their markings are wanted (IP
    phones, managed hosts); re-mark the rest at the access port or the AP [2], [8].
@@ -163,6 +206,8 @@ application, is what the vendors share.
   buffer and congestion rules.
 - [capwap.md](capwap.md) and [vxlan.md](vxlan.md): the tunnels whose outer DSCP carries the
   class across the wireless and fabric underlay.
+- [wlan-power-save.md](wlan-power-save.md): target wake time and its restricted form, which
+  schedule the air time of a stream.
 - [npm-apm.md](npm-apm.md): flow export, where IPFIX carries the recognised application.
 - [multipath-load-balancing.md](multipath-load-balancing.md): Cisco policy-driven dynamic load
   balancing selects traffic through QoS classification.
@@ -217,3 +262,19 @@ application, is what the vendors share.
 [22] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-11). Verification: Quality of Service > Configuring Traffic Groups > Enabling and Disabling 802.1p Examination ("enabled by default"); > Enabling and Disabling Diffserv Examination ("disabled by default"), pp. 1452–1453.
 
 [23] "WLAN Product Documentation," Huawei, V200R026C00, Issue 02, Nov. 6, 2026 (HedEx library EDOC1100608660). Verify in: Configuration > Configuration Guide > QoS Configuration Guide > WLAN QoS Configuration > Configuring WLAN QoS > Configuring Priority Mapping (Table 1, Table 5; default trust dot11e upstream and DSCP downstream). Confirmed Dec. 23, 2026.
+
+[24] "Quality of Service Guide, AOS-CX 10.19, 8100, 8360 Switch Series," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_8100-8360/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter `none`, default). The same default in the guide for the 832x, 9300 and 10000.
+
+[25] "Quality of Service Guide, AOS-CX 10.19, 2550, 2560, 4100i, 6000, 6100 Switch Series," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_2550-2560-4100i-6000-6100/qos-commands/qos-trust.html (accessed 2026-12-23). Verification: QoS commands > qos trust (parameter `cos`, default).
+
+[26] "Campus Design," Validated Solution Guide (PDF), Dec. 17, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/Media/PDF/Aruba_VSG_Campus-Design.pdf (accessed 2026-12-23). Verification: "WLAN Quality of Service" > "WMM Implementation" (default DSCP to WMM AC tables).
+
+[27] "IEEE Standard for Information Technology—Telecommunications and Information Exchange between Systems Local and Metropolitan Area Networks—Specific Requirements Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications," IEEE Std 802.11-2024 (Revision of IEEE Std 802.11-2020), approved Sept. 26, 2024; ISBN 979-8-8557-1835-5 (PDF). doi: 10.1109/IEEESTD.2025.10979691. [Online]. Available: https://doi.org/10.1109/IEEESTD.2025.10979691 — §11.25.2 (SCS procedures: optional, UP, drop eligibility and EDCA queue per stream, SCS Request); §11.25.3 (MSCS procedures: UP copied from the mirror stream). Standard.
+
+[28] "IEEE Standard for Information Technology—Telecommunications and Information Exchange between Systems—Local and Metropolitan Area Networks—Specific Requirements—Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications—Amendment 2: Enhancements for Extremely High Throughput (EHT)," IEEE Std 802.11be-2024 (Amendment to IEEE Std 802.11-2024 as amended by IEEE Std 802.11bh-2024), approved Sept. 26, 2024; ISBN 979-8-8557-1956-7 (PDF). [Online]. Available: https://ieeexplore.ieee.org/document/11090080 — §9.4.2.326 (QoS Characteristics element: direction, service intervals, minimum data rate, delay bound); §35.17 (EHT SCS procedure: declined or rejected with suggested changes; the AP should meet the delay bound and data rate; NOTE 1 on use beyond the scope of the standard). Standard.
+
+[29] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-23) — full-text search for SCS, MSCS and "stream classification".
+
+[30] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785) — full-text search for SCS, MSCS and "stream classification". Confirmed Dec. 23, 2026.
+
+[31] "Features and benefits," Wi-Fi 7, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/feature-benefit/ (accessed 2026-12-23). — "Key features" (triggered uplink access with SCS).

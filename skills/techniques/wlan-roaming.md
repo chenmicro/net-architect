@@ -180,19 +180,20 @@ The standard leaves PMK-R1 distribution and the content of neighbor reports to t
 client (see [capwap.md](capwap.md#architecture)), so it fits the R0KH requirement of sitting
 with the NAS client.
 
-| | Cisco Catalyst 9800, IOS XE 26.x [3] | Huawei WAC, V600R026C00 [4] |
-|---|---|---|
-| FT methods | Over the air and over the DS; a new WLAN has FT over the DS enabled. With FlexConnect, Cisco recommends over the air; FlexConnect local authentication supports only over the air | Off by default. Over the air and over the DS within a WAC; over the air only between WACs |
-| FT AKMs offered | 802.1X-FT, SAE-FT (00-0F-AC:9, from 17.9.1) and SAE-EXT-FT | WPA2 and WPA3 with 802.1X, PSK, PPSK and SAE; SAE AKM 24 and 25 cannot be enabled |
-| Clients without FT | Adaptive 802.11r, on by default, gives FT to partner devices only; otherwise a second SSID, or both the 802.11i and 802.11r AKMs on one WLAN | No adaptive mode in the guide; turn 802.11r off if clients fail to roam |
-| Key sharing between APs | The controller; with FlexConnect local authentication, the APs of a site tag or a mobility domain ID (MDID) share the PMK cache. The MDID also bounds where 802.11r works | The WAC generates PMK-R0 and PMK-R1; the WACs of a mobility group share the PMK |
-| OKC | Supported and enabled by default | Not named; "fast roaming using PMK caching" shares the PMK between APs and WACs, for 802.1X |
-| Limits | At most three FT handshakes with different APs; no FT resource request protocol (TSPEC, RIC) | PPSK clients need the same PPSK configuration on both WACs |
-| Wi-Fi 7 (MLO) | MLO starts when 802.11be is enabled; from 17.18.1, 802.11be is set per WLAN. With Wi-Fi 7 the FT AKMs are SAE-EXT-FT and 802.1X-FT (beside 802.1X-SHA256); a WLAN whose security does not meet the Wi-Fi 7 rules runs as 802.11ax | MLO off by default, two radios at most; the guide also lists open and WPA2 for it |
+| | Cisco Catalyst 9800, IOS XE 26.x [3] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10, up to 10.8 [5] |
+|---|---|---|---|
+| FT methods | Over the air and over the DS; a new WLAN has FT over the DS enabled. With FlexConnect, Cisco recommends over the air; FlexConnect local authentication supports only over the air | Off by default. Over the air and over the DS within a WAC; over the air only between WACs | On by default in the roaming guide, off in the design guide's balanced profile; whether over the air or over the DS is not stated |
+| FT AKMs offered | 802.1X-FT, SAE-FT (00-0F-AC:9, from 17.9.1) and SAE-EXT-FT | WPA2 and WPA3 with 802.1X, PSK, PPSK and SAE; SAE AKM 24 and 25 cannot be enabled | FT with SAE AKM 25 from AOS 10.8 [6]; others not studied |
+| Clients without FT | Adaptive 802.11r, on by default, gives FT to partner devices only; otherwise a second SSID, or both the 802.11i and 802.11r AKMs on one WLAN | No adaptive mode in the guide; turn 802.11r off if clients fail to roam | No adaptive mode in the guide; test old clients before turning 802.11r on |
+| Key sharing between APs | The controller; with FlexConnect local authentication, the APs of a site tag or a mobility domain ID (MDID) share the PMK cache. The MDID also bounds where 802.11r works | The WAC generates PMK-R0 and PMK-R1; the WACs of a mobility group share the PMK | The Key Management Service in Central sends keys ahead to neighbouring APs; from AOS 10.8 the gateway cluster keeps them too [7] |
+| OKC | Supported and enabled by default | Not named; "fast roaming using PMK caching" shares the PMK between APs and WACs, for 802.1X | Supported, off by default; keys are shared the same way |
+| Limits | At most three FT handshakes with different APs; no FT resource request protocol (TSPEC, RIC) | PPSK clients need the same PPSK configuration on both WACs | Set a mobility domain ID per continuous coverage area; without Central, OKC and bridged WLANs lose fast roaming in part [7] |
+| Wi-Fi 7 (MLO) | MLO starts when 802.11be is enabled; from 17.18.1, 802.11be is set per WLAN. With Wi-Fi 7 the FT AKMs are SAE-EXT-FT and 802.1X-FT (beside 802.1X-SHA256); a WLAN whose security does not meet the Wi-Fi 7 rules runs as 802.11ax | MLO off by default, two radios at most; the guide also lists open and WPA2 for it | MLO off by default; HPE advises a separate WLAN on 5 and 6 GHz [6] |
 
 Details and the controller's own roaming (mobility groups, anchors) are in
 [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#roaming); those of Huawei, with the
-V200 train, in [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming). The other
+V200 train, in [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming); those of HPE
+Aruba in [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#roaming). The other
 campus vendors are not yet covered here.
 
 **Outside the standard, Huawei** [4] adds AI roaming (the WAC predicts the move and steers the client),
@@ -251,3 +252,9 @@ out.
 [3] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-22). Verification: "802.11r BSS Fast Transition" (over the air and over the DS; restrictions: legacy clients and the AKM workaround, three FT handshakes, no resource request protocol or TSPEC, FT over the air for FlexConnect, FT over DS enabled by default; FT for SAE from 17.9.1, AKMs SAE-FT, SAE-EXT-FT, 802.1x-FT); "802.11r Support for Flex Local Authentication" (site tag or MDID, over the air only); "Mobility Domain ID - 802.11i Roaming" (MDID as PMK sharing group and 802.11r boundary); "Opportunistic Key Caching" (enabled by default; Microsoft and some Android clients; Apple and some Android clients use 802.11r); "Device Analytics", Adaptive 802.11r (default on, partner devices); "Wi-Fi 7 Operations", Multi-link operation (MLO starts with 802.11be), per-WLAN 802.11be from 17.18.1, "Supported WLANs" and Table 49 "Security configurations" (SAE-EXT-FT, 802.1x-FT with 802.1x-sha256; downgrade to 802.11ax).
 
 [4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > Roaming Configuration (Fast Roaming Using PMK Caching; 802.11r Fast Roaming; AI Roaming; ASFN Zero Roaming; Configuration Precautions, Table 2; Default Settings; Configuring 802.11r Fast Roaming); … > WLAN STA Management Configuration > Configuring Enhanced WLAN Functions > Configuring the MLO Function; … > WLAN Security Configuration > Configuration Precautions for WLAN Security (SAE AKM 24 and 25). Confirmed Dec. 23, 2026.
+
+[5] "Roaming and the key management service," AOS 10, Oct. 20, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/services/roaming/ (accessed 2026-12-23). Verification: "Initial state"; "Configuration" (defaults, MDID). Balanced profile: "Campus Design" (PDF), "Roaming Best Practice", https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/Media/PDF/Aruba_VSG_Campus-Design.pdf.
+
+[6] "Planning and deployment," Wi-Fi 7, Oct. 8, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/plan-deploy/ (accessed 2026-12-23). Verification: "WPA3-Personal"; "SSID planning"; "MLO consideration". MLO default: "Configuring Advanced Settings for a WLAN SSID Profile," Classic Central online help, https://arubanetworking.hpe.com/techdocs/central/latest/content/aos10x/cfg/aps/conf_wlan_ssid.htm.
+
+[7] "HPE Aruba Networking Central On-Premises 3.0.4.0 User Guide," HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/central-on-premises/pdf/3.0.4.0/HPE-Aruba-Networking-Central-On-Premises-3.0.4.0-User-Guide.pdf (accessed 2026-12-23). Verification: "What's New in AOS-10.8.0.0" (gateway key caching); "Impact of Unavailability on Roaming Services".

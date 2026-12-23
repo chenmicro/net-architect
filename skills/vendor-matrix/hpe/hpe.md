@@ -5,9 +5,9 @@ lines that came with Juniper Networks. Series and device detail live in the link
 
 | Domain | Device line | Operating system | Management / fabric |
 |---|---|---|---|
-| Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | HPE Aruba Networking Central; Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1] |
-| Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | HPE Aruba Networking Central [2] |
-| Campus WLAN | [Gateways, controllers and access points](aruba-campus-wlan.md) | AOS-10; AOS-8 and AOS-8 Instant | HPE Aruba Networking Central (AOS-10); Mobility Conductor (AOS-8) |
+| Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | [HPE Aruba Networking Central](aruba-central.md); Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1]. The whole: [campus solution](aruba-campus-solution.md) with [ClearPass](aruba-clearpass.md) and [User Experience Insight](aruba-uxi.md) |
+| Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | [HPE Aruba Networking Central](aruba-central.md) [2] |
+| Campus WLAN | [Gateways, controllers and access points](aruba-campus-wlan.md) | AOS-10; AOS-8 and AOS-8 Instant | [HPE Aruba Networking Central](aruba-central.md) (AOS-10); Mobility Conductor (AOS-8) |
 | Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [9] |
 | Campus WLAN | [Mist access points and Mist Edge](juniper-campus-wlan.md) | Mist AP firmware | HPE Mist Networking Wi-Fi Assurance (cloud, no controller); Mist Edge for tunnelled WLANs |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
@@ -44,7 +44,7 @@ section or table that holds the fact.
   dates are the download date; the access date dates the copy.
 - **AOS-CX software guides**: `"AOS-CX <release> <Guide>," HPE Aruba Networking.
   [Online]. Available: <topic URL> (accessed <YYYY-MM-DD>). Verification: <topic path>.`
-  The release folder (`10.18.xxxx`) is the version; see
+  The release folder (`10.19.xxxx`) is the version; see
   [AOS-CX software guides](#aos-cx-software-guides).
 - **End-of-life notices**: the notice subject, its announcement date, and its detail page
   on the HPE Networking Support Portal [6]; the verification path names the SKU or
@@ -139,7 +139,7 @@ edition, not the PDF:
 
 1. **Find the guide folder.** The portal reads
    `https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/json/aoscx/<guide>.json`,
-   which maps release, then switch series, to a folder name (`cli` → `10.18` → `6300` →
+   which maps release, then switch series, to a folder name (`cli` → `10.19` → `6300` →
    `CLI_6300-6400`). The guide keys are in
    `https://arubanetworking.hpe.com/techdocs/aruba-web-portal-ux/models/aoscx/product.json`.
    Both refuse non-browser clients: load them in `fetch_doc`.
@@ -157,7 +157,7 @@ edition, not the PDF:
    `fundamentals_8100-83xx-93xx-100xx.pdf`). Some guides have no PDF (9300 CLI, 8325 and
    9300 Security), and some PDFs in the 10.17 folder are 10.16 inside (ACLs): check the
    title page.
-5. **Cite** the topic URL, with the release folder (`10.18.xxxx`) as the version.
+5. **Cite** the topic URL, with the release folder (`10.19.xxxx`) as the version.
 
 #### Juniper sources
 
@@ -203,6 +203,12 @@ edition, not the PDF:
    Flex licence tables are in the licensing guide [15].
 
 ## HPE Aruba Networking
+
+The campus solution (business model, components and how the products work together) is in
+[aruba-campus-solution.md](aruba-campus-solution.md), with one file per software product:
+[aruba-central.md](aruba-central.md) (management in the cloud or on premises, fabric automation,
+subscriptions), [aruba-clearpass.md](aruba-clearpass.md) (NAC) and [aruba-uxi.md](aruba-uxi.md)
+(experience monitoring).
 
 Campus switches run AOS-CX, with AOS-S on the older generation; see
 [aruba-campus-switch.md](aruba-campus-switch.md). The gateways, controllers and access points
@@ -309,7 +315,7 @@ rate class) are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
 
 [7] "HPE QuickSpecs," HPE. [Online]. Available: https://quickspecs.hpe.com/overview.html (accessed 2026-12-02). Verification: "Search active QuickSpecs" opens the Resource Library filtered to QuickSpecs (https://www.hpe.com/us/en/resource-library.html/restype/quickspecs/status/active/sort/date); the FAQ covers retired QuickSpecs and the version history.
 
-[8] "HPE Networking CX Switch Operating System," AOS-CX help portal, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/help_portal/Content/home.htm (accessed 2026-12-03). Verification: "Select Product Context" (Switch Series, AOS-CX Release 10.10 to 10.18.xxxx), then "Pick the guide or resource".
+[8] "HPE Networking CX Switch Operating System," AOS-CX help portal, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/ArubaDocPortal/content/new-portal/aoscx.html (accessed 2026-12-23). Verification: "Select Product Context" (Switch Series, AOS-CX Release 10.10 to 10.19.xxxx), then "Pick the guide or resource".
 
 [9] "HPE Networking EX Switches," HPE. [Online]. Available: https://www.hpe.com/us/en/juniper-ex-series-switches.html (accessed 2026-12-03). Verification: "Explore the HPE Networking EX Switches" carousel, one card per series with its data sheet link; "Simplify campus fabrics" (campus fabric workflow, EVPN/VXLAN); www.juniper.net/us/en/products/switches/ex-series.html redirects here.
 

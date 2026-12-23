@@ -164,7 +164,12 @@ part in group policy [1]:
     IP-Group entries.
 - **RadSec differs by product.** Huawei supports RADIUS over TLS on V600R026C00 WACs and APs, and names no switch
   [19]; Cisco ISE 3.5 documents DTLS only ([cisco/ise.md](../vendor-matrix/cisco/ise.md#endpoint-authentication)).
-  The two do not meet, so plan another protection between them.
+  The two do not meet, so plan another protection between them. HPE Aruba AOS-CX, AOS-10 and ClearPass use
+  TLS on TCP 2083 [20], so they meet each other but not ISE 3.5.
+- **HPE Aruba Networking** assigns a role by name (Aruba-User-Role). The role's number travels in the VXLAN
+  header; there is no equivalent of SXP. When no server answers, AOS-CX can give a known client its last role
+  from a cache of 1,024 clients (10.19) [21]. See
+  [aruba-campus-solution.md](../vendor-matrix/hpe/aruba-campus-solution.md#nac).
 - What ISE sends to network devices (SGTs, SGACLs, IP-SGT bindings over SXP) is in
   [cisco/ise.md](../vendor-matrix/cisco/ise.md).
 
@@ -256,3 +261,7 @@ part in group policy [1]:
 [18] A. DeKok, "Deprecating Insecure Practices in RADIUS," IETF Internet-Draft draft-ietf-radext-deprecating-radius-10, July 3, 2026; intended Standards Track. [Online]. Available: https://datatracker.ietf.org/doc/draft-ietf-radext-deprecating-radius/ — Abstract (BlastRADIUS, MD5 no longer acceptable); §3.3 (MS-CHAP and EAP-MSCHAPv2 equivalent to clear-text passwords, not to be used outside RadSec or a TLS tunnel such as PEAP or TTLS); Appendix B.1 (Message-Authenticator in all Access-Request packets, "require Message-Authenticator" flag). Datatracker checked 2026-12-12: no RFC number.
 
 [19] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: NCE Function Configuration Guide > Admission Management > Free Mobility (Free Mobility Fundamentals; Device and Feature Requirements of Free Mobility; Configuring a Security Group); > Access Authentication Networking (Tables 1 and 2, RadSec notes); > Admission Resource > Passive Identity Service > Configuring a pxGrid Connection. Confirmed Dec. 23, 2026.
+
+[20] "Secure RADIUS (RadSec)," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/remote-aaa-with-radius/secure-radius-radsec.html (accessed 2026-12-23). Verification: "RadSec configuration". ClearPass: "RadSec," Tech Corner, HPE Networking NAC, https://arubanetworking.hpe.com/techdocs/NAC/tech-corner/radsec/, "RadSec: RADIUS in a TLS wrapper".
+
+[21] "Cached-critical role," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access/cached-critical-role.html (accessed 2026-12-23). Verification: "Syntax".
