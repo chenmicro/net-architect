@@ -106,13 +106,13 @@ traffic [3].
 
 ## Cross-vendor / variants
 
-| | Cisco Catalyst 9800, IOS XE 26.x [2] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10 (Classic Central help) [5] |
-|---|---|---|---|
-| U-APSD | Active automatically when WMM is enabled | On by default, needs WMM; can be turned off per SSID | A switch per SSID; default not stated |
-| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) | Off by default, enabled per SSID | Part of the Wi-Fi 6 settings, on by default; HPE advises keeping it on [6] |
-| Restricted TWT | Not mentioned in the guide | Not mentioned in the documentation | Described as a Wi-Fi 7 function, with no release or model [7]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) |
-| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients | Not studied | Not studied |
-| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) | AP sleep in hours recommended by iMaster NCE-CampusInsight; see [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#power-saving) | Deep sleep by schedule or on Central's recommendation, on some series; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#power-saving) |
+| | Cisco Catalyst 9800, IOS XE 26.x [2] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10 (Classic Central help) [5] | HPE Juniper Mist, Dec. 2026 guide [8] |
+|---|---|---|---|---|
+| U-APSD | Active automatically when WMM is enabled | On by default, needs WMM; can be turned off per SSID | A switch per SSID; default not stated | Not mentioned in the guide |
+| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) | Off by default, enabled per SSID | Part of the Wi-Fi 6 settings, on by default; HPE advises keeping it on [6] | Described as a Wi-Fi 6 function, without a setting or default; see the [open item](../vendor-matrix/hpe/juniper-campus-wlan.md#open-items) |
+| Restricted TWT | Not mentioned in the guide | Not mentioned in the documentation | Described as a Wi-Fi 7 function, with no release or model [7]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) | Not named; the Wi-Fi 7 guide speaks of "TWT enhancements" only [9] |
+| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients | Not studied | Not studied | Not studied |
+| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) | AP sleep in hours recommended by iMaster NCE-CampusInsight; see [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#power-saving) | Deep sleep by schedule or on Central's recommendation, on some series; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#power-saving) | No sleep function found; 2.4 GHz radios can be turned off, against interference; see [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#power-saving) |
 
 The other campus vendors are not yet covered here.
 
@@ -120,7 +120,7 @@ The other campus vendors are not yet covered here.
 
 - **Enable what the clients use.** U-APSD for voice handsets; TWT only helps clients that
   support it (optional for clients), and the vendor may leave it off by default [1], [2].
-- **Do not plan latency on restricted TWT yet.** None of the three vendors above names a release
+- **Do not plan latency on restricted TWT yet.** None of the vendors above names a release
   that supports it. POC check: look for the Restricted TWT Support bit in the EHT Capabilities of
   the AP's Beacon and of the client's association request.
 - **DTIM interval.** Group-addressed frames wait for the next DTIM Beacon whenever a client
@@ -160,3 +160,7 @@ The other campus vendors are not yet covered here.
 [6] "Campus Design," Validated Solution Guide (PDF), Dec. 17, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/Media/PDF/Aruba_VSG_Campus-Design.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 Enhancements", "High Efficiency" and "Target Wake Time".
 
 [7] "Features and benefits," Wi-Fi 7, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/feature-benefit/ (accessed 2026-12-23). — "Key features" (restricted target wake time).
+
+[8] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 (802.11ax) Technology" (Target Wake Time); "WLAN Options", Table 26 (no power save setting); "Auto Cancellation and Auto Conversion".
+
+[9] "Mist Wi-Fi 7 Guide," HPE Juniper Networking, published Aug. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/wi-fi-7-guide/wi-fi-7-guide.pdf (accessed 2026-12-23). Verification: "Target Wake Time (TWT) Enhancements".

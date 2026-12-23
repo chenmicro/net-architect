@@ -170,6 +170,11 @@ part in group policy [1]:
   header; there is no equivalent of SXP. When no server answers, AOS-CX can give a known client its last role
   from a cache of 1,024 clients (10.19) [21]. See
   [aruba-campus-solution.md](../vendor-matrix/hpe/aruba-campus-solution.md#nac).
+- **HPE Juniper Networking** returns a numeric tag in a Juniper RADIUS attribute [22]. There is no
+  equivalent of SXP. Between switches the tag travels in EVPN routes or in Juniper's own Layer 2 messages,
+  which its access points send too [22], [23]. EX switches use RadSec over TLS [24], so they do not meet ISE
+  3.5 there. Its cloud NAC, Access Assurance, takes RadSec only, and refuses PEAP with MSCHAPv2 [25]. See
+  [juniper-campus-solution.md](../vendor-matrix/hpe/juniper-campus-solution.md#nac).
 - What ISE sends to network devices (SGTs, SGACLs, IP-SGT bindings over SXP) is in
   [cisco/ise.md](../vendor-matrix/cisco/ise.md).
 
@@ -265,3 +270,11 @@ part in group policy [1]:
 [20] "Secure RADIUS (RadSec)," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/remote-aaa-with-radius/secure-radius-radsec.html (accessed 2026-12-23). Verification: "RadSec configuration". ClearPass: "RadSec," Tech Corner, HPE Networking NAC, https://arubanetworking.hpe.com/techdocs/NAC/tech-corner/radsec/, "RadSec: RADIUS in a TLS wrapper".
 
 [21] "Cached-critical role," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/port-access/cached-critical-role.html (accessed 2026-12-23). Verification: "Syntax".
+
+[22] "EVPN User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/evpn/evpn.pdf (accessed 2026-12-23). Verification: "Assigning GBP Tags Using RADIUS"; "Zero Trust Inline Segmentation" (messages between access points and switches).
+
+[23] "Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," Juniper Validated Design Extension, HPE Juniper Networking, published June 5, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "GBP egress enforcement" and "GBP ingress enforcement".
+
+[24] "User Access and Authentication Administration Guide for Junos OS," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/user-access.pdf (accessed 2026-12-23). Verification: "RADIUS over TLS (RADSEC)".
+
+[25] "HPE Mist Networking Access Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-access/mist-access.pdf (accessed 2026-12-23). Verification: "NAC Architecture"; "Frequently Asked Questions".

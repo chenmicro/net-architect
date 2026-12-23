@@ -105,12 +105,12 @@ enhanced ranging of 802.15.4z [3].
 
 ## Cross-vendor / variants
 
-| | Cisco Catalyst 9800 (IOS XE 26.x) with Cisco Spaces | Huawei WAC, V600R026C00 [6] | HPE Aruba Central with AOS-10 |
-|---|---|---|---|
-| RSSI | Probe requests heard by several APs; FastLocate also uses data packets, for more frequent updates [4]. Spaces names 10 m as a good accuracy test result for an RSSI deployment; FastLocate updates more often than once every 30 seconds for active devices and then improves on it [5] | At least three APs report to a location server. APs at most 4 m high and 15 m apart, omnidirectional antennas only. No accuracy stated | The four strongest APs on one channel; APs 10 to 15 m apart, also at the edges. 5 to 7 m typical [7] |
-| FTM | AP support on the Catalyst 9120 and 9130, the Wi-Fi 6E and the Wi-Fi 7 APs. Client FTM from unassociated clients through designated WLANs on 5 and 6 GHz; APs range to each other with FTM, GNSS and, on some Wi-Fi 7 models, UWB, to locate themselves on the map [4] | Some APs. Between APs to place them on the map, from four anchor APs; or toward FTM tags and badges, started by the AP. Not at 320 MHz, and poor above 70 percent channel use | 500, 600 and 700 series, from AOS 10.5: between APs to place them on the map, from four anchor APs; clients can range to the APs and read their position [8] |
-| UWB | Radios on the 9176, 9178 and 9179 APs, active only in listed countries. Downlink TDOA, for indoor wayfinding computed on the client; uplink TDOA, for asset tags located by the infrastructure (from IOS XE 17.18.4) [4] | Not in the guide | Not in the documents read |
-| BLE | The APs' BLE radios act as gateways for tags and beacons through Cisco Spaces; see [cisco/spaces.md](../vendor-matrix/cisco/spaces.md) | By signal strength: terminals (iBeacon) and tags, computed by a location server or an app | BLE tags on a map in Central, or through a partner; Meridian for indoor navigation; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#location) |
+| | Cisco Catalyst 9800 (IOS XE 26.x) with Cisco Spaces | Huawei WAC, V600R026C00 [6] | HPE Aruba Central with AOS-10 | HPE Juniper Mist, Dec. 2026 guide [9] |
+|---|---|---|---|---|
+| RSSI | Probe requests heard by several APs; FastLocate also uses data packets, for more frequent updates [4]. Spaces names 10 m as a good accuracy test result for an RSSI deployment; FastLocate updates more often than once every 30 seconds for active devices and then improves on it [5] | At least three APs report to a location server. APs at most 4 m high and 15 m apart, omnidirectional antennas only. No accuracy stated | The four strongest APs on one channel; APs 10 to 15 m apart, also at the edges. 5 to 7 m typical [7] | Wi-Fi clients on the floor plan and by zone; no accuracy stated. APs 10 to 15 m apart |
+| FTM | AP support on the Catalyst 9120 and 9130, the Wi-Fi 6E and the Wi-Fi 7 APs. Client FTM from unassociated clients through designated WLANs on 5 and 6 GHz; APs range to each other with FTM, GNSS and, on some Wi-Fi 7 models, UWB, to locate themselves on the map [4] | Some APs. Between APs to place them on the map, from four anchor APs; or toward FTM tags and badges, started by the AP. Not at 320 MHz, and poor above 70 percent channel use | 500, 600 and 700 series, from AOS 10.5: between APs to place them on the map, from four anchor APs; clients can range to the APs and read their position [8] | Not in the documents read |
+| UWB | Radios on the 9176, 9178 and 9179 APs, active only in listed countries. Downlink TDOA, for indoor wayfinding computed on the client; uplink TDOA, for asset tags located by the infrastructure (from IOS XE 17.18.4) [4] | Not in the guide | Not in the documents read | Radios on the AP47 models. The APs listen to tags (uplink TDOA) and SICK's location engine computes; under 1 m stated |
+| BLE | The APs' BLE radios act as gateways for tags and beacons through Cisco Spaces; see [cisco/spaces.md](../vendor-matrix/cisco/spaces.md) | By signal strength: terminals (iBeacon) and tags, computed by a location server or an app | BLE tags on a map in Central, or through a partner; Meridian for indoor navigation; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#location) | *Virtual BLE*: eight directional beams per AP, for phones with an app on the Mist SDK, 1 to 3 m [10]. Tags by signal strength, 3 to 5 m. See [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#location) |
 
 The other campus vendors are not yet covered here. Cisco's downlink and uplink TDOA are the
 two TDOA cases of 802.15.4 [3], [4].
@@ -147,7 +147,8 @@ two TDOA cases of 802.15.4 [3], [4].
   IoT in the solution file layout.
 - Vendor location: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#location),
   [cisco/spaces.md](../vendor-matrix/cisco/spaces.md#location),
-  [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#location).
+  [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#location),
+  [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#location).
 
 ## References
 
@@ -169,3 +170,7 @@ two TDOA cases of 802.15.4 [3], [4].
 [7] "Architecture," Central location services, Oct. 20, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/loc-serv/cle-dg/architecture/ (accessed 2026-12-23). Verification: "Accuracy". Layout: "Design and deployment considerations," same section, https://arubanetworking.hpe.com/techdocs/aos/loc-serv/cle-dg/design-deployment/.
 
 [8] "Getting started," Open Locate, Oct. 20, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/loc-serv/open-locate/deployment/ (accessed 2026-12-23). Verification: "Hardware"; "Software"; "Enabling FTM" (Advertise Location, FTM responder mode).
+
+[9] "HPE Mist Location Services Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/location-services/location-services.pdf (accessed 2026-12-23). Verification: "How It Works: vBLE Antenna Array"; "AP Placement for Location Services"; "Ultrawideband"; "Find Equipment Use Case" (3 to 5 meters); "Add Proximity Zones to a Floorplan".
+
+[10] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Configure BLE Settings on an AP" (1 to 3 meters).

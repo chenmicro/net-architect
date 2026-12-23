@@ -100,6 +100,12 @@ From the WPA3 specification [1]:
     10.7, and fast transition with it (AKM 25) AOS 10.8.
   - **Transition mode** is on by default for WPA3-Enterprise CCM 128. See
     [aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#wlan-security).
+- **HPE Mist** [6]. WPA3-SAE, WPA3-Enterprise including 192-bit mode, and OWE, each with a transition mode
+  except 192-bit; WPA3 is the default for new WLANs. What to check:
+  - **Keys per client** work with WPA3 too, but only when each key is tied to MAC addresses or vendor
+    prefixes beforehand. With WPA2 the key alone is enough.
+  - **Wi-Fi 7** needs an extra option in the WLAN (GCMP-256, beacon protection). See
+    [juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#wlan-security).
 
 ## Design considerations
 
@@ -134,3 +140,5 @@ From the WPA3 specification [1]:
 [4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > WLAN Security Configuration > Configuration Precautions for WLAN Security (Table 2: 6 GHz, SAE AKM 24 and 25, containment with PMF); … > Configuring Security Policies > Understanding Security Policies (WPA3, PPSK, DPSK, RPSK); … > Roaming Configuration > Configuration Precautions for Roaming (AI roaming and ASFN with PMF). Confirmed Dec. 23, 2026.
 
 [5] "Overview," Security modes, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/security/modes/overview/ (accessed 2026-12-23). Verification: "Corresponding AOS security modes"; "Decoder ring", notes 1, 4 and 6. MPSK: "WPA3-Personal," same section, note on multiple passwords.
+
+[6] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "WLAN Options", Table 26 (security types); "Transition Modes". Keys per client: "WPA3 Radius PSK Support," HPE Mist Networking Access Assurance Guide, https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-access/mist-access.pdf. Default: "WPA3 now default," https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2025/november-12th-2025-updates.html.

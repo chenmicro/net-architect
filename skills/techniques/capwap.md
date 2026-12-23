@@ -311,7 +311,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 | Huawei WAC + Fit AP, V600R026C00 | CAPWAP, DTLS control enabled adaptively | CAPWAP data, DTLS off by default | UDP 5246, 5247 [4] |
 | HPE Aruba AOS-8 (8.11 help) | PAPI (Aruba's control protocol) to the managed device | GRE | PAPI UDP 8211; GRE protocol 47; control plane security (CPsec) UDP 4500 [12] |
 | HPE Aruba AOS-10 | Central's tunnel orchestrator generates keys; an IPsec tunnel carries AP–gateway control | GRE to every gateway of the cluster, not inside IPsec on a campus; inside IPsec in a Microbranch [13] | — |
-| HPE Juniper Mist with Mist Edge | Control and management in the Mist cloud | L2TPv3 tunnels to the Mist Edge for tunnelled WLANs [14] | — |
+| HPE Juniper Mist with Mist Edge | Control and management in the Mist cloud | L2TPv3 tunnels to the Mist Edge for tunnelled WLANs, IPsec optional [14] | L2TPv3 UDP 1701; IPsec UDP 500, 4500 [14] |
 | Extreme IQ Engine with ExtremeCloud IQ | CAPWAP to the cloud's redirector and CAPWAP servers | — | UDP 12222, falling back to TCP 80 [15] |
 | Extreme ExtremeCloud IQ Controller 10.20 | WASSP (Extreme's AP protocol) | WASSP data tunnel | UDP 13910; registration UDP 13907; secured WASSP UDP 4500; inter-controller mobility UDP 13911 [16] |
 
@@ -396,7 +396,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 [13] "Tunnel orchestrator," AOS 10 > Services, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/services/oto/ (accessed 2026-12-11). Verification: introduction (orchestrator generates session keys and SPIs, no IKE phase 1 and 2 between gateway and AP); "Use cases of tunnel orchestrator" (one IPsec and one GRE tunnel from each AP to each gateway of the cluster; IPsec for control; GRE for user data, not inside IPsec; GRE inside IPsec in a Microbranch).
 
-[14] "Juniper Mist Edge Guide," HPE Juniper Networking, published 2026-11-04. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-edge-guide/mist-edge-guide.pdf (accessed 2026-12-05). Verification: "Juniper Mist Edge Overview" (centralized datapath for user traffic, control and management functions kept in the Mist cloud; L2TPv3 tunnels; locally bridged and tunneled WLANs).
+[14] "Juniper Mist Edge Guide," HPE Juniper Networking, published 2026-12-18. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-edge-guide/mist-edge-guide.pdf (accessed 2026-12-23). Verification: "Juniper Mist Edge Overview" (centralized datapath for user traffic, control and management functions kept in the Mist cloud; L2TPv3 tunnels; locally bridged and tunneled WLANs); "Physical Port Connections" (ports 1701, 500 and 4500).
 
 [15] "ExtremeCloud IQ (Classic) v25.11.0 User Guide," 9041146-00 Rev AA, Extreme Networks, June 21, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Classic%20v25.11.0%20User%20Guide/ExtremeCloud_IQ/XIQ_User_Guide/topics/Universal_AP_Onboarding/capwap_connection.shtml (accessed 2026-12-11). Verification: Onboarding > Add Devices Overview > Universal AP Boot and Onboarding Process > CAPWAP Connection (DHCP option 43, DNS, local subnet, redirector; UDP 12222 first, TCP 80 fallback; RDC master CAPWAP server).
 

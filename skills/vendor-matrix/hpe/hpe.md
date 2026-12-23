@@ -8,8 +8,8 @@ lines that came with Juniper Networks. Series and device detail live in the link
 | Campus | [CX switches](aruba-campus-switch.md) | AOS-CX | [HPE Aruba Networking Central](aruba-central.md); Central NetConductor builds the campus BGP EVPN-VXLAN fabric [1]. The whole: [campus solution](aruba-campus-solution.md) with [ClearPass](aruba-clearpass.md) and [User Experience Insight](aruba-uxi.md) |
 | Campus, older generation | [2930F, 2930M, 5400R zl2](aruba-campus-switch.md) | AOS-S | [HPE Aruba Networking Central](aruba-central.md) [2] |
 | Campus WLAN | [Gateways, controllers and access points](aruba-campus-wlan.md) | AOS-10; AOS-8 and AOS-8 Instant | [HPE Aruba Networking Central](aruba-central.md) (AOS-10); Mobility Conductor (AOS-8) |
-| Campus | [EX switches](juniper-campus-switch.md) | Junos OS | HPE Mist Networking Wired Assurance; Mist campus fabric workflow builds EVPN-VXLAN [9] |
-| Campus WLAN | [Mist access points and Mist Edge](juniper-campus-wlan.md) | Mist AP firmware | HPE Mist Networking Wi-Fi Assurance (cloud, no controller); Mist Edge for tunnelled WLANs |
+| Campus | [EX switches](juniper-campus-switch.md) | Junos OS | [HPE Mist](juniper-mist.md) Wired Assurance; the Mist campus fabric workflow builds EVPN-VXLAN [9]. The whole: [campus solution](juniper-campus-solution.md) with [Access Assurance](juniper-access-assurance.md) |
+| Campus WLAN | [Mist access points and Mist Edge](juniper-campus-wlan.md) | Mist AP firmware | [HPE Mist](juniper-mist.md) Wi-Fi Assurance (cloud, no controller); Mist Edge for tunnelled WLANs |
 | Data center | CX 10000 (not yet covered here) | AOS-CX | HPE Networking Fabric Composer [3] |
 | Data center, WAN | QFX switches, PTX and MX routers (not yet covered here) | Junos OS, Junos OS Evolved | See [Junos and Junos OS Evolved](#junos-and-junos-os-evolved) |
 
@@ -225,9 +225,19 @@ Guide [1] gives the fabric personas each CX series supports, which
 
 ## HPE Juniper Networking
 
-The Juniper Networks lines, now sold as HPE Juniper Networking [9]. The Mist access points and
-Mist Edge appliances (cloud management without a controller, Wi-Fi 7 and Wi-Fi 6 APs by group and
-rate class) are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
+The Juniper Networks lines, now sold as HPE Juniper Networking [9]. The campus solution (business
+model, components, feature names, LAN and fabric, WLAN, NAC, security, IoT discovery and threat
+detection with SRX and ATP Cloud, joining sites, application experience, O&M, site models, scale and
+limits) is in
+[juniper-campus-solution.md](juniper-campus-solution.md), with one file per cloud product:
+[juniper-mist.md](juniper-mist.md) (management, regions, what works without the cloud, subscriptions
+and licence tiers, fabric workflow, location services, switch policy, onboarding, monitoring, the
+Marvis assistant and what it may change by itself) and
+[juniper-access-assurance.md](juniper-access-assurance.md) (NAC: policy, login methods, compliance,
+onboarding). The EX switches are in
+[juniper-campus-switch.md](juniper-campus-switch.md). The Mist access points and Mist Edge
+appliances (cloud management without a controller, Wi-Fi 7 and Wi-Fi 6 APs by group and rate class)
+are in [juniper-campus-wlan.md](juniper-campus-wlan.md).
 
 ### Junos and Junos OS Evolved
 

@@ -180,21 +180,22 @@ The standard leaves PMK-R1 distribution and the content of neighbor reports to t
 client (see [capwap.md](capwap.md#architecture)), so it fits the R0KH requirement of sitting
 with the NAS client.
 
-| | Cisco Catalyst 9800, IOS XE 26.x [3] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10, up to 10.8 [5] |
-|---|---|---|---|
-| FT methods | Over the air and over the DS; a new WLAN has FT over the DS enabled. With FlexConnect, Cisco recommends over the air; FlexConnect local authentication supports only over the air | Off by default. Over the air and over the DS within a WAC; over the air only between WACs | On by default in the roaming guide, off in the design guide's balanced profile; whether over the air or over the DS is not stated |
-| FT AKMs offered | 802.1X-FT, SAE-FT (00-0F-AC:9, from 17.9.1) and SAE-EXT-FT | WPA2 and WPA3 with 802.1X, PSK, PPSK and SAE; SAE AKM 24 and 25 cannot be enabled | FT with SAE AKM 25 from AOS 10.8 [6]; others not studied |
-| Clients without FT | Adaptive 802.11r, on by default, gives FT to partner devices only; otherwise a second SSID, or both the 802.11i and 802.11r AKMs on one WLAN | No adaptive mode in the guide; turn 802.11r off if clients fail to roam | No adaptive mode in the guide; test old clients before turning 802.11r on |
-| Key sharing between APs | The controller; with FlexConnect local authentication, the APs of a site tag or a mobility domain ID (MDID) share the PMK cache. The MDID also bounds where 802.11r works | The WAC generates PMK-R0 and PMK-R1; the WACs of a mobility group share the PMK | The Key Management Service in Central sends keys ahead to neighbouring APs; from AOS 10.8 the gateway cluster keeps them too [7] |
-| OKC | Supported and enabled by default | Not named; "fast roaming using PMK caching" shares the PMK between APs and WACs, for 802.1X | Supported, off by default; keys are shared the same way |
-| Limits | At most three FT handshakes with different APs; no FT resource request protocol (TSPEC, RIC) | PPSK clients need the same PPSK configuration on both WACs | Set a mobility domain ID per continuous coverage area; without Central, OKC and bridged WLANs lose fast roaming in part [7] |
-| Wi-Fi 7 (MLO) | MLO starts when 802.11be is enabled; from 17.18.1, 802.11be is set per WLAN. With Wi-Fi 7 the FT AKMs are SAE-EXT-FT and 802.1X-FT (beside 802.1X-SHA256); a WLAN whose security does not meet the Wi-Fi 7 rules runs as 802.11ax | MLO off by default, two radios at most; the guide also lists open and WPA2 for it | MLO off by default; HPE advises a separate WLAN on 5 and 6 GHz [6] |
+| | Cisco Catalyst 9800, IOS XE 26.x [3] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10, up to 10.8 [5] | HPE Juniper Mist, Dec. 2026 guide [8] |
+|---|---|---|---|---|
+| FT methods | Over the air and over the DS; a new WLAN has FT over the DS enabled. With FlexConnect, Cisco recommends over the air; FlexConnect local authentication supports only over the air | Off by default. Over the air and over the DS within a WAC; over the air only between WACs | On by default in the roaming guide, off in the design guide's balanced profile; whether over the air or over the DS is not stated | Off by default. Over the DS only with *Zebra Compatibility*, for old clients |
+| FT AKMs offered | 802.1X-FT, SAE-FT (00-0F-AC:9, from 17.9.1) and SAE-EXT-FT | WPA2 and WPA3 with 802.1X, PSK, PPSK and SAE; SAE AKM 24 and 25 cannot be enabled | FT with SAE AKM 25 from AOS 10.8 [6]; others not studied | Not listed by number. Not with several pre-shared keys on a WPA2 WLAN |
+| Clients without FT | Adaptive 802.11r, on by default, gives FT to partner devices only; otherwise a second SSID, or both the 802.11i and 802.11r AKMs on one WLAN | No adaptive mode in the guide; turn 802.11r off if clients fail to roam | No adaptive mode in the guide; test old clients before turning 802.11r on | No adaptive mode in the guide |
+| Key sharing between APs | The controller; with FlexConnect local authentication, the APs of a site tag or a mobility domain ID (MDID) share the PMK cache. The MDID also bounds where 802.11r works | The WAC generates PMK-R0 and PMK-R1; the WACs of a mobility group share the PMK | The Key Management Service in Central sends keys ahead to neighbouring APs; from AOS 10.8 the gateway cluster keeps them too [7] | By default none: each AP keeps its own PMKSA cache. With OKC the cloud passes the keys to neighbouring APs; for 802.11r the path is not stated |
+| OKC | Supported and enabled by default | Not named; "fast roaming using PMK caching" shares the PMK between APs and WACs, for 802.1X | Supported, off by default; keys are shared the same way | Supported, off by default |
+| Limits | At most three FT handshakes with different APs; no FT resource request protocol (TSPEC, RIC) | PPSK clients need the same PPSK configuration on both WACs | Set a mobility domain ID per continuous coverage area; without Central, OKC and bridged WLANs lose fast roaming in part [7] | OKC keys need the cloud; the guide contradicts itself on the security type for OKC |
+| Wi-Fi 7 (MLO) | MLO starts when 802.11be is enabled; from 17.18.1, 802.11be is set per WLAN. With Wi-Fi 7 the FT AKMs are SAE-EXT-FT and 802.1X-FT (beside 802.1X-SHA256); a WLAN whose security does not meet the Wi-Fi 7 rules runs as 802.11ax | MLO off by default, two radios at most; the guide also lists open and WPA2 for it | MLO off by default; HPE advises a separate WLAN on 5 and 6 GHz [6] | Wi-Fi 7 is on by default in new WLANs, with WPA3; no setting for MLO is described |
 
 Details and the controller's own roaming (mobility groups, anchors) are in
 [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#roaming); those of Huawei, with the
 V200 train, in [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming); those of HPE
-Aruba in [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#roaming). The other
-campus vendors are not yet covered here.
+Aruba in [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#roaming); those of HPE
+Juniper in [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#roaming). The
+other campus vendors are not yet covered here.
 
 **Outside the standard, Huawei** [4] adds AI roaming (the WAC predicts the move and steers the client),
 a proprietary 802.11r for its own terminals, and ASFN, where the APs of a domain share one BSSID
@@ -240,7 +241,8 @@ out.
 - [scenarios/campus-network.md](../scenarios/campus-network.md): WLAN.4 Roaming and WLAN.6 RF
   optimization in the solution file layout.
 - Vendor roaming: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#roaming),
-  [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming).
+  [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming),
+  [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#roaming).
 
 ## References
 
@@ -258,3 +260,5 @@ out.
 [6] "Planning and deployment," Wi-Fi 7, Oct. 8, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/plan-deploy/ (accessed 2026-12-23). Verification: "WPA3-Personal"; "SSID planning"; "MLO consideration". MLO default: "Configuring Advanced Settings for a WLAN SSID Profile," Classic Central online help, https://arubanetworking.hpe.com/techdocs/central/latest/content/aos10x/cfg/aps/conf_wlan_ssid.htm.
 
 [7] "HPE Aruba Networking Central On-Premises 3.0.4.0 User Guide," HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/central-on-premises/pdf/3.0.4.0/HPE-Aruba-Networking-Central-On-Premises-3.0.4.0-User-Guide.pdf (accessed 2026-12-23). Verification: "What's New in AOS-10.8.0.0" (gateway key caching); "Impact of Unavailability on Roaming Services".
+
+[8] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Fast Roaming" (Default, OKC, .11r, Zebra Compatibility; Table 17); "Wi-Fi 7 Deployment Considerations".

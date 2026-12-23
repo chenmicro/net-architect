@@ -80,14 +80,14 @@ the DHCP snooping bindings, on untrusted ports. The ARP mechanism itself is in
 
 ## Cross-vendor / variants
 
-| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) | Huawei CloudEngine S (V600R026C00) [8] | HPE Aruba CX 6300 (AOS-CX 10.19) [9] |
-|---|---|---|---|
-| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN | DHCP snooping table and a separate ND snooping table; static entries by hand | IP binding table, filled by DHCP and ND snooping; static entries by hand |
-| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) | DHCP snooping, with IPSG (any mix of IP, MAC, interface and VLAN, on ports or VLANs) | DHCP snooping, with IP source lockdown (VLAN, IP, MAC and port) |
-| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings | ND snooping: binds an address from its DAD message, if the prefix was announced on a trusted port; SAVI | ND snooping, with IPv6 source lockdown |
-| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN | IPv6 RA guard; ND snooping also drops RAs on untrusted ports | RA guard as part of ND snooping, with policies |
-| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard | DHCPv6 snooping with trusted interfaces | DHCPv6 snooping, with a DHCPv6 guard policy |
-| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the binding table |
+| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) | Huawei CloudEngine S (V600R026C00) [8] | HPE Aruba CX 6300 (AOS-CX 10.19) [9] | HPE Juniper EX (Junos OS) [10] |
+|---|---|---|---|---|
+| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN | DHCP snooping table and a separate ND snooping table; static entries by hand | IP binding table, filled by DHCP and ND snooping; static entries by hand | DHCP snooping table and a separate DHCPv6 table; SLAAC snooping entries |
+| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) | DHCP snooping, with IPSG (any mix of IP, MAC, interface and VLAN, on ports or VLANs) | DHCP snooping, with IP source lockdown (VLAN, IP, MAC and port) | DHCP snooping, with IP source guard (IP and MAC, on untrusted access ports) |
+| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings | ND snooping: binds an address from its DAD message, if the prefix was announced on a trusted port; SAVI | ND snooping, with IPv6 source lockdown | SLAAC snooping, which can run DAD for the client; IPv6 source guard; neighbor discovery inspection |
+| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN | IPv6 RA guard; ND snooping also drops RAs on untrusted ports | RA guard as part of ND snooping, with policies | RA guard by policy: source MAC and address, prefix, hop limit, preference |
+| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard | DHCPv6 snooping with trusted interfaces | DHCPv6 snooping, with a DHCPv6 guard policy | DHCPv6 snooping with trusted interfaces |
+| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the binding table | Dynamic ARP inspection against the DHCP snooping table |
 
 The facts and limits are in [cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md#first-hop-security)
 and [huawei/campus-switch.md](../vendor-matrix/huawei/campus-switch.md#first-hop-security), with Huawei's limits in
@@ -95,6 +95,9 @@ a VXLAN fabric, M-LAG and VRRP.
 
 On AOS-CX these functions do not work for clients in user-based tunneling; sizes and limits are in
 [aruba-campus-switch.md](../vendor-matrix/hpe/aruba-campus-switch.md#first-hop-security).
+
+On Juniper EX switches the portal sets the IPv4 functions only, and support in a fabric is limited; see
+[juniper-campus-switch.md](../vendor-matrix/hpe/juniper-campus-switch.md#first-hop-security).
 
 ## Design considerations
 
@@ -139,3 +142,5 @@ On AOS-CX these functions do not work for clients in user-based tunneling; sizes
 [8] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > IP Addresses and Services Configuration > DHCP Snooping Configuration (Understanding DHCP Snooping), > ND Snooping Configuration (Understanding ND Snooping; Defense Against RA Attacks), > ARP Security Configuration (Understanding Dynamic ARP Inspection), > IPv6 RA Guard Configuration, > SAVI Configuration; > Security Configuration > IPSG Configuration (Understanding IPSG, Tables 1 and 2); Configuration Precautions of each. Confirmed Dec. 23, 2026.
 
 [9] "DHCP snooping," AOS-CX 10.19 IP Services Guide, 6300, 6400 Switch Series, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/IP_Services_6300-6400/dhcp-snooping/dhcp-snooping.html (accessed 2026-12-23). Verification: introduction; "DHCPv6 guard". Same guide: "IP Source Lockdown"; chapter "ND snooping"; chapter "ARP".
+
+[10] "Security Services Administration Guide," Junos OS, HPE Juniper Networking, published Dec. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-services/security-services.pdf (accessed 2026-12-23). Verification: "Understanding and Using Trusted DHCP Servers" and the DHCP snooping topics; the topic on IP source guard; "Understanding SLAAC Snooping"; "IPv6 Neighbor Discovery Inspection"; "Understanding IPv6 Router Advertisement Guard".

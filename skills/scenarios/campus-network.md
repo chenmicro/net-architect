@@ -55,11 +55,14 @@ holds the design rules.
    [huawei/campus-solution.md](../vendor-matrix/huawei/campus-solution.md) with
    [huawei/nce-campus.md](../vendor-matrix/huawei/nce-campus.md),
    [huawei/campusinsight.md](../vendor-matrix/huawei/campusinsight.md) and
-   [huawei/hisec-endpoint.md](../vendor-matrix/huawei/hisec-endpoint.md), and
+   [huawei/hisec-endpoint.md](../vendor-matrix/huawei/hisec-endpoint.md),
    [hpe/aruba-campus-solution.md](../vendor-matrix/hpe/aruba-campus-solution.md) with
    [hpe/aruba-central.md](../vendor-matrix/hpe/aruba-central.md),
    [hpe/aruba-clearpass.md](../vendor-matrix/hpe/aruba-clearpass.md) and
-   [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md): the vendors' campus
+   [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md), and
+   [hpe/juniper-campus-solution.md](../vendor-matrix/hpe/juniper-campus-solution.md) with
+   [hpe/juniper-mist.md](../vendor-matrix/hpe/juniper-mist.md) and
+   [hpe/juniper-access-assurance.md](../vendor-matrix/hpe/juniper-access-assurance.md): the vendors' campus
    solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
    [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,

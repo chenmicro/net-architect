@@ -10,9 +10,10 @@ core, then access). Every series runs Junos OS; none runs Junos OS Evolved
 Mist cloud management does not change the scope. HPE's product page names HPE Mist
 Networking Wired Assurance for every series it lists except the EX9200 [3]; the EX9204
 hardware guide covers onboarding that chassis with Mist and a Wired Assurance licence
-[2]. See the [HPE hub](hpe.md) for the
-product lines and documentation sources, and [aruba-campus-switch.md](aruba-campus-switch.md) for the
-HPE Aruba Networking CX and AOS-S switches.
+[2]. The campus solution is in
+[juniper-campus-solution.md](juniper-campus-solution.md), and the Mist subscriptions and licence
+tiers in [juniper-mist.md](juniper-mist.md#licensing). See the [HPE hub](hpe.md) for the
+product lines, documentation sources and HPE's other campus switches.
 
 ## Series on sale
 
@@ -169,15 +170,16 @@ model, as the data sheets state it in both directions. The EX4650's 4 Tbps puts 
 | D | EX4600 | 1.44 Tbps [17] | 24 × 1/10GbE SFP/SFP+ and 4 × 40GbE QSFP+, plus two expansion slots for 8 × 1/10GbE or 4 × 40GbE each [17] | Up to 10 [17] | ✓ [17] | Not named [18] |
 | C | EX4650 | 4 Tbps [14] | 48 × 25GbE SFP28 and 8 × 100GbE QSFP28 [14] | Up to 4, since Junos OS 20.1R1 [2], [14] | ✓ [20] | Core, distribution, services block [18]; distribution in the CRB JVD [23] |
 
-- **Mist campus fabric roles** come from HPE's "Determine a Campus Fabric Topology" page
-  [18]. It lists the devices that support Campus Fabric IP Clos by layer: core and
-  distribution (EX9200, EX4400-48F, EX4400-24X, EX4650 and QFX models), access (EX4100,
-  EX4300-MP, EX4400, EX5200 Series and the QFX5120) and services block (EX4650,
-  EX4400-24X, EX4400, EX9200 and QFX models). For EVPN multihoming (collapsed core) and
-  Campus Fabric Core-Distribution it points to the JVDs' validated platforms instead
-  [21]–[23]. In those, the access switches attach with LACP to ESI-LAG and are not fabric
-  members; the tested core and collapsed-core switches are QFX5120 models, out of scope
-  here [21]–[23].
+- **Mist campus fabric roles** come from HPE's "Determine a Campus Fabric Topology" page [18]. It
+  lists the devices that support Campus Fabric IP Clos by layer: core and distribution (EX9200,
+  EX4400-48F, EX4400-24X, EX4650 and QFX models), access (EX4100, EX4300-MP, EX4400, EX5200 Series
+  and the QFX5120) and services block (EX4650, EX4400-24X, EX4400, EX9200 and QFX models). The core
+  list also names the MX204, MX301 and MX304 routers, out of scope here: they can be core, collapsed
+  core or border from Junos OS 24.4R2-S4, as a beta feature that HPE enables on request [24]. For
+  EVPN multihoming (collapsed core) and Campus Fabric Core-Distribution it points to the JVDs'
+  validated platforms instead [21]–[23]. In those, the access switches attach with LACP to ESI-LAG
+  and are not fabric members; the tested core and collapsed-core switches are QFX5120 models, out of
+  scope here [21]–[23].
 - **MC-LAG**: among the series in Feature Explorer, only the EX4650 and EX9200 list MC-LAG
   features [20]; the EX4600 data sheet names MC-LAG in the distribution layer [17].
 
@@ -258,7 +260,7 @@ Series details:
 |---|---|---|---|
 | A2 | EX4000 | Up to 6, over 2 × 10GbE SFP+ Virtual Chassis ports [9] | Access in the EVPN multihoming JVD [21]; not in the IP Clos list [18] |
 | A2 | EX3400 | Up to 10, over the uplink ports, 160 Gbps with QSFP+ [15] | Access in the CRB and ERB JVDs [22], [23]; not in the IP Clos list [18] |
-| A3 | EX4100-F | Up to 10, over 4 × 10GbE SFP+ ports, 80 Gbps [10] | Not named [18] |
+| A3 | EX4100-F | Up to 10, over 4 × 10GbE SFP+ ports, 80 Gbps [10] | Not in the IP Clos list [18]; the EX4100-F-48P is IP Clos access in the group-based policy JVD, on Junos OS 24.2R2 [25] |
 | A3 | EX4100 | Up to 10, over 4 × 25GbE SFP28 ports, 200 Gbps [11] | IP Clos access [18]; access in the ERB and EVPN multihoming JVDs [21], [22] |
 | A3 | EX4400 | Up to 10, over 2 × 100GbE ports, 400 Gbps; the EX4400-24X over HiGig over Ethernet (HGoE) only [2], [13] | IP Clos access and services block; the EX4400-48F and EX4400-24X also core and distribution [18]; access in all three JVDs [21]–[23] |
 | A3 | EX4300-48MP | Up to 10, over dedicated 40GbE ports, 320 Gbps [16] | IP Clos access [18] |
@@ -331,18 +333,18 @@ They keep the 1G speed of their tier:
 
 ### Feature gates
 
-The rows list features that differ between the access series, from Feature Explorer's
-per-platform feature lists for Junos OS 26.2R1-S1 [20]; the columns follow tier, then
-capacity. Of the 1,013 features Feature Explorer lists for at least one access series, 360
-are listed for all seven, OSPFv2 among them, and 499 differ. The matrix keeps 47 of the 499:
-those a campus design commonly asks for, in routing and multicast, EVPN-VXLAN, segmentation,
-MACsec and access security, high availability, PoE, and management and monitoring. It leaves
-out PKI and certificate details, automation interfaces, service-provider BGP and MPLS
-features, Junos internals, and rows that differ only because Feature Explorer files a
-feature under another name for some series. The full lists are in Feature Explorer. A series column joins Feature Explorer's entries for
-it: the ten EX4000 models; "EX4100" and "EX4100 Multigigabit"; "EX4400", "EX4400
-Multigigabit" and "EX4400-24X". ✓ = every entry lists the feature, ✓ \* = some entries
-only, empty = no entry lists it. The Area column is Feature Explorer's top-level group.
+The rows list features that differ between the access series, from Feature Explorer's per-platform
+feature lists for Junos OS 26.2R1-S1 [20]; the columns follow tier, then capacity. Of the 1,013
+features Feature Explorer lists for at least one access series, 360 are listed for all seven, OSPFv2
+among them, and 499 differ. The matrix keeps 47 of the 499: those a campus design commonly asks for,
+in routing and multicast, EVPN-VXLAN, segmentation, MACsec and access security, high availability,
+PoE, and management and monitoring. It leaves out PKI and certificate details, automation
+interfaces, service-provider BGP and MPLS features, Junos internals, and rows that differ only
+because Feature Explorer files a feature under another name for some series. The full lists are in
+Feature Explorer. A series column joins Feature Explorer's entries for it: the ten EX4000 models;
+"EX4100" and "EX4100 Multigigabit"; "EX4400", "EX4400 Multigigabit" and "EX4400-24X". ✓ = every
+entry lists the feature, ✓ \* = some entries only, empty = no entry lists it. The Area column is
+Feature Explorer's top-level group.
 
 Feature Explorer leaves out some long-standing features on some platforms: it lists RIP for
 the EX4000 to EX4100 but not the EX4400, EX4300-48MP or EX5200, and the J-Web graphical user
@@ -443,8 +445,253 @@ models [12].
   the licensing guide lists no other EX4100-H model in its MACsec table [19].
 - **Mist campus fabric**: not named in the role lists [18].
 
+## Wired policy enforcement
+
+What each series does for group-based policy (GBP) and Zero Trust Inline Segmentation (ZTIS). How
+the two are used in a design is in
+[juniper-campus-solution.md](juniper-campus-solution.md#wired-policy-enforcement).
+
+**First release** [26]:
+
+| Series | GBP over VXLAN | ZTIS |
+|---|---|---|
+| EX4000 | Not supported | See [Open conflicts](#open-conflicts) |
+| EX4100, EX4100-F | 22.4R1 | 25.4R1 |
+| EX4400 | 21.1R1; multigigabit models 21.2R1; 24X 23.2R1; 48XP, 48MXP 24.4R1 | 25.4R1 |
+| EX4650 | 21.4R1 | 25.4R1 |
+| EX5200 | 26.2R1-S1 | 26.2R1-S1 |
+| EX9200 | 23.2R1, with the EX9200-15C line card | — |
+
+- **Plan a later release than the first.** A Mist IP Clos needs 24.2R2 on the access switches [27],
+  and ZTIS in Mist needs 25.4R1-S1, or 24.4R2-S3 in that train [28].
+- **EX3400 and EX4600** are not in the platform list [26]. The EX4300-48MP cannot do GBP in
+  hardware [29].
+
+**Where the tag comes from** [26]:
+
+| Source | Limit |
+|---|---|
+| RADIUS, `Juniper-Switching-Filter` ("apply action gbp-tag 100") | Carries other filters too |
+| RADIUS, `Juniper-Group-Based-Policy-Id` | From 23.4R1. If both attributes come with different tags, the client is refused |
+| MAC address | — |
+| VLAN, or port with VLAN | Not on the EX4100 [27]; by prefix there instead |
+| IP prefix | IP Clos only, not with ZTIS [28] |
+| 802.1X fallback: server lost, client rejected, guest VLAN | From 23.4R1, one tag for each case |
+
+With several clients on a port the tag belongs to the MAC address; with a single client, to the
+port [26].
+
+**Enforcement:**
+- **Ingress or egress.** Junos OS enforces at the egress switch unless told otherwise [26]; Mist
+  sets ingress [27]. Ingress saves bandwidth and takes more table space, so HPE recommends egress
+  for very large networks [26].
+- **Permit is the default.** An explicit default deny is possible except on the EX9200 [26].
+- **Never filtered:** broadcast, multicast, unknown unicast and the switch's own packets [26].
+- **802.1X packets are filtered too,** except on the EX4000 and EX4100. A deny rule on the tag of a
+  device can therefore stop its authentication [26].
+- **Protocol and port** in a rule from 23.2R1, not on the EX9200 [26].
+- **Table profile.** GBP needs its own profile. Setting or removing it restarts the forwarding
+  engine, and a Virtual Chassis has to be rebooted [26].
+- **100 clients with a tag per port** (24.2R2) [25].
+
+## Security
+
+The switches' part of the campus Security sections. The NAC side is in
+[juniper-access-assurance.md](juniper-access-assurance.md#security), what spans products in
+[juniper-campus-solution.md](juniper-campus-solution.md#security).
+
+### Endpoint authentication
+
+**Who is checked on a port** depends on its mode [31]:
+
+| Mode | Who gets in |
+|---|---|
+| Single | The first device logs in; **all others behind it get in unchecked** |
+| Single-secure | One device only |
+| Multiple | Every device logs in for itself |
+
+- **Turn on *Allow Multiple Supplicants*** in the Mist port profile [24], for ports with a phone and
+  a PC, and for any port with a desktop switch behind it.
+- **Order of methods:** 802.1X, then MAC address, then the switch's own login page. The first two
+  can be swapped [31].
+- **Faster start for devices without 802.1X.** The switch waits 30 to 60 seconds in its default
+  timers; *Enhanced Timers* cut this to 2 to 10 seconds [24].
+- **Repeat login:** every 65,000 seconds by default; HPE recommends 6 to 12 hours [24].
+- **RadSec** uses TLS, with at most 255 requests in flight per connection [31]. Mist sets it up for
+  Access Assurance.
+
+**When the RADIUS server cannot be reached,** the switch refuses new clients by default [31].
+Choices:
+
+| Setting in Mist [24] | Effect |
+|---|---|
+| Server Fail Network | Clients go to a VLAN that you name |
+| Bypass authentication when server is down | Clients get in unchecked |
+
+- **By CLI also:** keep clients that were logged in and refuse new ones (`use-cache`), and keep that
+  memory over a restart (`cache persistent`) [31].
+- **Phones need their own setting.** The voice VLAN is dropped unless `server-fail-voip` is set, by
+  CLI [31]. Do this on every phone port.
+- **Rejected clients** can go to a *Server Reject Network* [24]. Tagged voice does not work there
+  [31].
+
+**Wired guests.** The switch has a login page of its own, checked by RADIUS, which cannot assign a
+VLAN. It can also redirect to a central login page that the RADIUS server names [31]. Both are set
+by CLI.
+
+**Do not combine** dynamic port profiles with 802.1X or MAC authentication. HPE recommends the NAC
+for assigning VLANs [32], and advises against port profiles where MAC authentication is used [24].
+
+### Infrastructure device authentication
+
+**An access point on a port with 802.1X:**
+- **First start.** It has no 802.1X settings until it has reached the cloud. Let it in by MAC
+  authentication or a guest VLAN that reaches only the internet; it logs in afterwards and moves to
+  its VLANs [33].
+- **Use an access port, not a trunk.** The NAC returns the tagged VLANs at login
+  (`Egress-VLAN-Name`) [33]. 802.1X on a configured trunk allows only one device mode, no VLANs from
+  RADIUS and no link aggregation [31].
+
+**A switch below another switch** can log in to it, with EAP-TLS or EAP-MD5 [31]:
+- **It works on an aggregated link.** Set it on the LAG when it ends on one switch or stack, and on
+  a member port when the LAG ends on two switches [31].
+- **By CLI only.** No setting for it was found in the Mist guide.
+
+**Against foreign switches and access points on user ports:**
+- **STP Edge** in the port profile turns the port off when a switch answers with BPDUs [24].
+- **MAC limit,** 1 to 16,383 addresses; 0, the default, means none [24].
+- **Sticky MAC** binds a port to its device. It does not work with 802.1X, on trunks or for access
+  points [24].
+
+### Link encryption
+
+MACsec, by CLI: the Mist guide has no setting for it.
+
+| Series | MACsec |
+|---|---|
+| EX4100, EX4400, EX4300-48MP, EX5200 | AES-128 and AES-256 [20] |
+| EX3400 | Yes; AES-256 not listed [20] |
+| EX4100-H-12MP | AES-128 [20] |
+| EX4000, EX4100-F, EX4650 | None listed [20] |
+| QFX5120-48YM, among the fabric's QFX switches | Yes [34] |
+
+- **Between switches:** a pre-shared key, which HPE recommends [35]. EAP-TLS keys are possible too
+  [35].
+- **It needs hardware at both ends.** A distribution of EX4650 or QFX5120-48Y cannot encrypt the
+  links to the access switches. Choose the QFX5120-48YM where that is required.
+- **To a PC:** keys from 802.1X with EAP-TLS. Leave *must-secure* off if a phone without MACsec
+  shares the port; the traffic of that phone must then be tagged [35].
+- **Not encrypted:** the links inside a Virtual Chassis, and spanning tree frames [35]. Keep the
+  cables of a stack in one locked room.
+- **Licence:** one per switch class, separate from the Flex tiers [19]. HPE recommends two per
+  Virtual Chassis, for the primary and the backup member [35].
+
+### First-hop security
+
+| Function | Set in Mist [24] | Checks against |
+|---|---|---|
+| DHCP snooping | Yes | Trusted and untrusted ports |
+| Dynamic ARP inspection | Yes | Snooping table |
+| IP source guard | Yes | Snooping table |
+| DHCPv6 snooping, neighbor discovery inspection, IPv6 source guard | Not listed | DHCPv6 or SLAAC snooping table [35] |
+| RA guard | Not listed | A policy: source, prefix, preference [35] |
+
+- **All are off by default** [35]. Trunks are trusted and access ports are not. A DHCP server on an
+  access port must be set as trusted [24].
+- **IP source guard only on ports for one device.** The Mist guide limits it to the single
+  supplicant mode [24], so it excludes the phone-and-PC port.
+- **Fixed addresses** are not in the table, and their traffic is dropped [24]. Add static bindings
+  first.
+- **A restart empties the table,** unless it is stored in a file [35]. A VLAN change by 802.1X also
+  deletes entries [35].
+- **In a fabric** the functions work on ports with a single connection only, on the EX4100 and
+  EX4100-F from Junos OS 22.3R1 and the EX4400 from 21.1R1 [26]. For the IP Clos see [Open
+  conflicts](#open-conflicts).
+
+### Threat containment
+
+- **Foreign DHCP server.** With DHCP snooping on, Marvis reports it (Apr. 2026), and can turn off
+  the access port by itself if you allow it [36].
+- **By the NAC.** A change of authorization can alter a session, end it, or turn the port off for 4
+  seconds so that the device asks for a new address [31]. Whether Access Assurance uses it on
+  switches is open; see [juniper-access-assurance.md](juniper-access-assurance.md#open-items).
+- **Traffic inspection:** none was found in the switch documents read. That is the firewall's part.
+
+## Application experience
+
+The switch's part. The class model and what to change first are in
+[juniper-campus-solution.md](juniper-campus-solution.md#application-experience).
+
+### Application recognition
+
+None of the guides read describes an EX switch that recognises applications. Two functions come
+near:
+
+- **Flow export.** The EX4100, EX4100-F, EX4400 and EX5200 send a record of every IPv4 and IPv6
+  flow, with addresses, ports and protocol, to a collector of your own (IPFIX) [39]. The EX4100 and
+  EX4100-F add congestion and the reason for drops [39]. It takes a licence of its own [34].
+- **Test traffic.** Marvis Minis on the switch checks whether applications can be reached; see
+  [juniper-mist.md](juniper-mist.md#monitoring-and-troubleshooting). It does not see what users do.
+
+### Classification and marking
+
+**Without a QoS configuration, every application is best effort:**
+
+| Port | Looks at | Effect on a voice packet with DSCP 46 |
+|---|---|---|
+| Access port | Nothing (*untrusted*) [37], [38] | Best effort |
+| Trunk | 802.1p [37], [38] | Best effort: by default only network control has a class of its own [37] |
+| Routed port | DSCP [37] | Best effort, for the same reason |
+
+The EX4600 has its own guide [38]; the first [37] covers all other EX series.
+
+**With *QoS* turned on in the Mist port profile,** the switch trusts the DSCP and sorts it into
+seven classes [24]:
+
+| DSCP | Class | Queue | Share of rate and buffer | Priority |
+|---|---|---|---|---|
+| 46 (EF), 40 (CS5) | voice | 7 | 10% | Strict |
+| 34 to 38 (AF4x), 32 (CS4) | video | 1 | 8% | Low |
+| 26 to 30 (AF3x), 24 (CS3) | bizapp-af3 | 2 | 10% | Low |
+| 18 to 22 (AF2x) | bizapp-af2 | 3 | 10% | Low |
+| 10 to 14 (AF1x) | net-tools | 4 | 3% | Low |
+| 48, 56 | net-control | 5 | 3% | Low |
+| 0 | default-app | 0 | The rest | Low |
+
+- **Turn it on in every port profile of the path,** access ports and uplinks. It is a setting of the
+  profile, not of the switch [24].
+- **It trusts whatever is connected.** A PC may mark its own traffic as voice. To mark by address or
+  port instead, write a firewall filter (*multifield classifier*) [37], as CLI lines in Mist.
+- **Marks are tidied on the way out.** In Mist's sample configuration each class leaves with one
+  value: CS5 as EF, CS4 as AF41, CS3 as AF31 [24].
+- **VXLAN.** The first fabric switch copies the DSCP of the packet to the outer header; a rewrite
+  rule there or in the core changes only the outer one [37]. Two exceptions: the QFX10000 copies it
+  only with a rewrite rule [26], and the copy function of the QFX5130 and QFX5700 does not work for
+  type 5 routes [37].
+
+### Queuing and scheduling
+
+- **Without QoS** there are two working queues: best effort with 95 percent of the rate, and network
+  control with 5 [37]. The EX4300 has four, two of them for multicast [37].
+- **Voice is capped.** In Mist's sample configuration the strict queue is shaped to 10 percent of
+  the port [24]: 100 Mbit/s at 1 Gbit/s. That is ample on access ports; check it on uplinks of
+  buildings with many calls.
+- **The other shares are minimums.** A queue may use what the others leave free [37].
+- **Video gets 8 percent and no priority.** Where meetings matter more, change the scheduler by CLI
+  lines in the template; Mist offers no setting for it [24].
+
+### Application policy
+
+One tick box per port profile in Mist; everything beyond it is CLI [24]. See
+[juniper-mist.md](juniper-mist.md#application-policy).
+
 ## Open conflicts
 
+- **First-hop security in an IP Clos**: the EVPN guide allows DHCP snooping, ARP inspection and
+  source guard with VXLAN for the centrally routed overlay, and no MAC limit [26]. HPE's IP Clos
+  design lists DHCP snooping and MAC limits among the functions tested on Junos OS 24.2R2 [29]. Ask
+  HPE which of them it supports where the access switch is the gateway. Also in
+  [juniper-campus-solution.md](juniper-campus-solution.md#open-items).
 - **EX4000 PoE budgets**: the Hardware Compatibility Tool gives "Maximum PoE Budget"
   values about double the data sheet's: 2880 W against 960 W for the EX4000-48MP, 1440 W
   against 740 W for the 48P, 240 W against 120 W for the 8P [1], [9]. This file uses the
@@ -457,6 +704,14 @@ models [12].
   and nine more features listed for every other access series are not in its list [20].
   Its empty cells in the access matrix may be gaps in Feature Explorer rather than in the
   switch.
+- **EX4100-F as IP Clos access**: the Mist topology page lists the EX4100 but not the EX4100-F
+  [18]; the test report of the group-based policy JVD has an EX4100-F-48P as access switch [25].
+  Ask HPE which EX4100-F models it supports in that role.
+- **EX4000 and ZTIS**: the release notes of Junos OS 26.2R1 name the EX4000 among the switches that
+  detect the interface role by themselves [30]; the EVPN guide supports ZTIS on the EX4000 from
+  26.4R1 only [26]. Do not plan it before 26.4R1.
+- **ZTIS on the EX4650**: the EVPN guide lists it as supported [26]; HPE's design guide accepts it
+  only above the access layer, and names the EX4400 and EX4100 for access [28].
 - **EX4600 MACsec** (‡ in the distribution and core matrix): the data sheet orders the
   EX-QFX-MACSEC-AGG licence for the EX4600 [17]; the licensing guide's MACsec table does not
   list the EX4600 [19].
@@ -511,3 +766,35 @@ models [12].
 [22] "Validated Platforms and Software," Campus Fabric Core-Distribution ERB Using Juniper Mist Wired Assurance JVD, JVD-ENTWIRED-COREERB-02-01, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-core-distribution-erb-wired-assurance/validated-platforms.html (accessed 2026-12-03). Verification: page needs JavaScript; table per Junos OS release, 26.2R1 first (access EX4400-48P, EX3400, EX4100-48P; distribution and core QFX5120-48Y).
 
 [23] "Validated Platforms and Software," Campus Fabric Core-Distribution CRB Using Juniper Mist Wired Assurance JVD, JVD-ENTWIRED-CORECRB-02-01, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-core-distribution-crb-wired-assurance/validated-platforms.html (accessed 2026-12-03). Verification: page needs JavaScript; table per Junos OS release, 26.2R1 first (access EX4400-48P, EX3400-48T; distribution EX4650-48Y-8C and QFX5120-48Y-8C; core QFX5120-48YM-8C).
+
+[24] "HPE Mist Wired Assurance Configuration Guide," HPE Juniper Networking, published Dec. 16, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wired/mist-wired.pdf (accessed 2026-12-23). Verification: "Onboard Routers for Campus Fabric Deployments" (beta note, MX204, MX301, MX304, Junos OS 24.4R2-S4, roles); "Determine a Campus Fabric Topology", core layer devices; Table 4, "All Switches Configuration Options" (authentication servers, DHCP snooping); Table 6, "Port Profile Configuration Options" (802.1X, MAC limit, sticky MAC, STP edge); "Configure Dynamic Port Profile Assignment".
+
+[25] "JVD Test Report Brief: Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," test-report-brief-IPCLOS-GBP-01-01, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/test-report-brief-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: platform table, "Access Switch-2 (standalone)", EX4100-F-48P, Junos OS Release 24.2R2.
+
+[26] "EVPN User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/evpn/evpn.pdf (accessed 2026-12-23). Verification: chapter "Microsegmentation Using Group-Based Policies": Table 71 (platforms and releases), "GBP Profiles", "Assigning GBP Tags Using RADIUS", "GBP Policy Enforcement" (Tables 84 to 86), "Ingress GBP Policy Enforcement", change history of "Zero Trust Inline Segmentation"; "VXLAN Constraints on EX Series, QFX Series, PTX Series, and ACX Series Devices" (access port security).
+
+[27] "Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," Juniper Validated Design Extension, HPE Juniper Networking, published June 5, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "Use Case and Reference Architecture" (ingress in Mist); "Known Hardware Restrictions"; "Recommendations" (24.2R2).
+
+[28] "UAP Policy Considerations," Validated Solution Guide, Mist companion guides, Nov. 17, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/200-companion-guides/040-mist-companions/010-uap-nce/uap-nce-040-policy-considerations/ (accessed 2026-12-23). Verification: hardware and firmware lists; "GBP Tag Assignment and Policy Restrictions".
+
+[29] "Campus Fabric IP Clos Using Mist Wired Assurance," Juniper Validated Design, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ip-clos-wired-assurance/jvd-campus-fabric-ip-clos-wired-assurance.pdf (accessed 2026-12-23). Verification: note after Table 1 (EX4300-MP); "Test Objectives", "Testing Fabric Features".
+
+[30] "Release Notes: Junos OS Release 26.2R1," HPE Juniper Networking, published Nov. 26, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/rne/us/en/release-notes/Junos%20OS/26.2R1/junos-os-release-notes-26.2r1.pdf (accessed 2026-12-23). Verification: EX Series, EVPN, "Auto-detect UAP interfaces for Group-Based Policy".
+
+[31] "User Access and Authentication Administration Guide for Junos OS," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/user-access/user-access.pdf (accessed 2026-12-23). Verification: "802.1X for Switches Overview" (modes, trunk ports); "Understanding Authentication on Switches" (captive portal, fallback order); "Understanding Server Fail Fallback and Authentication on Switches"; "Understanding Server-Fail Persistent Cache"; "RADIUS over TLS (RADSEC)"; "CoA Request Port Bounce"; the topic on the 802.1X wired supplicant (Table 35, LAG interfaces).
+
+[32] "Juniper Mist Access Assurance," Juniper Validated Design, HPE Juniper Networking, published June 4, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-mist-access-assurance-nac/jvd-mist-access-assurance-nac.pdf (accessed 2026-12-23). Verification: "Recommendations" (switch port configurations).
+
+[33] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Enable 802.1X in the Switch Port Profile"; "Assigning VLANs via RADIUS".
+
+[34] "Juniper Licensing User Guide," HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/juniper-licensing-user-guide.pdf (accessed 2026-12-23). Verification: Table 64, "MACsec License SKUs for QFX devices" (QFX5120-48YM; the QFX5130-48CM and QFX5700 are listed too).
+
+[35] "Security Services Administration Guide," Junos OS, HPE Juniper Networking, published Dec. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-services/security-services.pdf (accessed 2026-12-23). Verification: "Understanding Media Access Control Security (MACsec)" (modes, Virtual Chassis, limitations, licences); "Configuring MACsec to Secure a Switch-to-Host Link"; "Understanding and Using Trusted DHCP Servers" and the DHCP snooping topics; "IPv6 Neighbor Discovery Inspection"; SLAAC snooping; "Understanding IPv6 Router Advertisement Guard".
+
+[36] "April 15, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/april-15th-2026-updates.html (accessed 2026-12-23). Verification: "New Marvis Action - Rogue DHCP Server Detected".
+
+[37] "Class of Service User Guide (EX Series Switches Except EX4600 Switches)," Junos OS, HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cos-ex/cos-ex.pdf (accessed 2026-12-23). Verification: Table 9, "Default BA Classification", and the note that default classifiers use only best effort and network control; "Multifield Classifiers"; "Default Rewrite Rule"; "Default Schedulers"; "Understanding CoS on VXLAN Interfaces"; "Platform-Specific CoS on EVPN-VxLANs Behavior" (QFX5130 and QFX5700).
+
+[38] "Traffic Management User Guide (QFX Series Switches and EX4600 Switches)," HPE Juniper Networking, published Dec. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/traffic-mgmt-qfx/traffic-mgmt-qfx.pdf (accessed 2026-12-23). Verification: "Default Classifiers", Tables 7 and 8 (trunk mode, access mode).
+
+[39] "Monitoring, Sampling, and Collection Services Interfaces User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/flow-monitoring/flow-monitoring.pdf (accessed 2026-12-23). Verification: "Hardware-Based Flow-Based Telemetry (EX4100, EX4100-F, EX4400, and EX5200 Series)" (overview and benefits).

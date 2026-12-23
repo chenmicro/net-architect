@@ -147,6 +147,7 @@ What an interface does with arriving markings when no QoS policy is configured:
 | HPE Aruba CX 5420/6200/6300/6400 (AOS-CX 10.19) | Trust none | Ignores all packet headers and gives every packet the local priority of CoS map entry 0 [21] |
 | HPE Aruba CX 8100/8360, 832x/9300 (AOS-CX 10.19) | Trust none | As the 5420 to 6400 [24] |
 | HPE Aruba CX 4100i/6000/6100 (AOS-CX 10.19) | Trust CoS | Uses the CoS of tagged packets; untagged packets get CoS 0 [25] |
+| HPE Juniper EX (Junos OS) | Access port: trust none; trunk: 802.1p; routed port: DSCP | By default only best effort and network control are used, so EF is best effort on every port [32]. *QoS* in the HPE Mist port profile makes the port trust DSCP, with seven classes [33] |
 | Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22] |
 
 ### Tunnel and Wi-Fi defaults
@@ -157,10 +158,13 @@ What an interface does with arriving markings when no QoS policy is configured:
 | Huawei AirEngine APs (V200R026C00) | Client to network | DSCP = UP × 8 [23] | RFC 8325 forbids deriving the DSCP from the UP [8] |
 | Huawei AirEngine APs (V200R026C00) | Network to client | UP = DSCP ÷ 8, so EF goes to UP 5, video [23] | RFC 8325 maps EF to UP 6 [8] |
 | HPE Aruba APs (AOS-10) | Network to client | By DSCP range: 48 to 63 voice, 32 to 47 video, 8 to 23 background, the rest best effort; so EF goes to video and AF21 to background [26] | RFC 8325 maps EF to UP 6 and AF2x to UP 3 [8] |
+| HPE Juniper EX (Junos OS) | DSCP to VXLAN outer header | Copied from the packet, unless a rewrite rule sets it [32] | The uniform model [14] |
+| HPE Mist APs (Dec. 2026) | Network to client | UP = the first three bits of the DSCP, so EF goes to UP 5, video, and AF21 to background [34] | RFC 8325 maps EF to UP 6 and AF2x to UP 3 [8] |
 
-The AP mappings can be changed; see the
-[Huawei](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking) and
-[HPE Aruba](../vendor-matrix/hpe/aruba-campus-wlan.md#classification-and-marking) files.
+The AP mappings can be changed, on HPE Mist for a whole WLAN only; see the
+[Huawei](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking),
+[HPE Aruba](../vendor-matrix/hpe/aruba-campus-wlan.md#classification-and-marking) and
+[HPE Mist](../vendor-matrix/hpe/juniper-campus-wlan.md#classification-and-marking) files.
 
 ### Stream classification support
 
@@ -169,6 +173,7 @@ The AP mappings can be changed; see the
 | Cisco Catalyst 9800 (IOS XE 26.x) | Not mentioned in the configuration guide [29] |
 | Huawei AirEngine (V600R026C00) | Not mentioned in the product documentation [30] |
 | HPE Aruba (AOS-10) | Described as a Wi-Fi 7 function, with no release or model [31]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) |
+| HPE Mist (Dec. 2026) | Not mentioned in the Wireless Assurance and Wi-Fi 7 guides [34], [35] |
 
 Do not design with it before the vendor confirms the release. POC check: capture a client's
 association and look for the SCS and Mirrored SCS bits in the AP's Extended Capabilities; then start
@@ -278,3 +283,11 @@ application, is what the vendors share.
 [30] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785) — full-text search for SCS, MSCS and "stream classification". Confirmed Dec. 23, 2026.
 
 [31] "Features and benefits," Wi-Fi 7, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/feature-benefit/ (accessed 2026-12-23). — "Key features" (triggered uplink access with SCS).
+
+[32] "Class of Service User Guide (EX Series Switches Except EX4600 Switches)," Junos OS, HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/cos-ex/cos-ex.pdf (accessed 2026-12-23) — Table 9, "Default BA Classification", and the note after it; "Understanding CoS on VXLAN Interfaces".
+
+[33] "HPE Mist Wired Assurance Configuration Guide," HPE Juniper Networking, published Dec. 16, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wired/mist-wired.pdf (accessed 2026-12-23) — "QoS Configuration" (classes and queues).
+
+[34] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23) — "Wireless QoS Priority Overrides"; full-text search for SCS and MSCS.
+
+[35] "Mist Wi-Fi 7 Guide," HPE Juniper Networking, published Aug. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/wi-fi-7-guide/wi-fi-7-guide.pdf (accessed 2026-12-23) — full-text search for SCS and MSCS.

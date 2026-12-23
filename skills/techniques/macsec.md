@@ -194,6 +194,12 @@ interface and asks for it on the member ports follows this model.
   - **With a Cisco device, Cisco must be the key server,** or all traffic is lost.
   - Port support varies by model; see
     [aruba-campus-switch.md](../vendor-matrix/hpe/aruba-campus-switch.md#link-encryption).
+- **HPE Juniper EX (Junos OS)** [7]:
+  - Keys: switch to switch with a pre-shared key (recommended) or EAP-TLS; switch to host from 802.1X with
+    EAP-TLS.
+  - Not on Virtual Chassis links; spanning tree frames stay in clear.
+  - None is listed for the EX4000, EX4100-F and EX4650; see
+    [juniper-campus-switch.md](../vendor-matrix/hpe/juniper-campus-switch.md#link-encryption).
 - **Cisco Secure Client Network Access Manager** is the host-side 802.1X supplicant with
   MACsec on wired links, on Windows; see [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md).
 
@@ -246,3 +252,5 @@ interface and asks for it on the member ports follows this model.
 [5] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > WLAN Security Configuration > Configuration Precautions for WLAN Security (Table 2, MACsec); > Configuring MACsec on AP Wired Interfaces. Confirmed Dec. 23, 2026.
 
 [6] "MACsec," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/macsec.html (accessed 2026-12-23). Verification: the note on series; "Multiple Cipher Suites". Same chapter: "MACsec best practices"; "Switch-to-Host MACsec Limitations".
+
+[7] "Security Services Administration Guide," Junos OS, HPE Juniper Networking, published Dec. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-services/security-services.pdf (accessed 2026-12-23). Verification: "Understanding Media Access Control Security (MACsec)"; "Configuring MACsec to Secure a Switch-to-Host Link".

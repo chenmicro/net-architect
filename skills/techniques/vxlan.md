@@ -126,10 +126,19 @@ in [cisco/aci.md](../vendor-matrix/cisco/aci.md).
   superset of GBP, not the same wire format — do not assume a switch uses it
   merely because the patent exists.
 
+### Juniper Junos — the group in the header or in EVPN
+
+- **Egress enforcement** (Junos default): the 16-bit Group Policy ID in the VXLAN header carries the source
+  group, as in the draft [9], [10].
+- **Ingress enforcement** (from 22.4R1): the group is an attribute of the EVPN routes, by a Juniper
+  extension. Campus fabrics built by HPE Mist use this mode, and the Group Policy ID in the header is then
+  always zero [10]. Another vendor's VTEP learns no group from such a fabric, although both support
+  VXLAN-GBP. Ask for the enforcement mode before counting on interoperability.
+
 ### Other implementations
 
 Most other vendor EVPN-VXLAN implementations use the RFC 7348 header; vendor
-header extensions are covered in the subsections above (ACI, Huawei), and
+header extensions are covered in the subsections above (ACI, Huawei, Juniper), and
 deployment-level differences (for example Huawei's Segment VXLAN for DCI) live
 in the vendor files:
 [arista.md](../vendor-matrix/arista.md),
@@ -237,3 +246,7 @@ identifier after the VNI, and reserved flag bits usable as indicator bits for
 their presence; the VXLAN header may omit the group identifier and use that
 location as reserved. A patent, not a product specification. Checked Oct. 19,
 2026.
+
+[9] "EVPN User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/evpn/evpn.pdf (accessed 2026-12-23). Verification: "GBP Policy Enforcement" (default at the egress); "Ingress GBP Policy Enforcement and Tag Propagation for EVPN-VXLAN" (release 22.4R1).
+
+[10] "Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," Juniper Validated Design Extension, HPE Juniper Networking, published June 5, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "GBP egress enforcement" and "GBP ingress enforcement".
