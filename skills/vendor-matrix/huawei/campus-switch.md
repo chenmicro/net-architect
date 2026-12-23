@@ -28,8 +28,8 @@ Fixed-switch names follow one scheme [1], for example S5735-L24P4X-A-V2:
 
 The S1731I naming table defines only the industrial (I) and lightweight (L) values [1].
 
-**The level letter ranks models only within one generation.** S3710-H is the least
-capable series in the library despite its H, and S5755-S outranks S5735-S-V2 (see the feature gates under
+**The level letter ranks models only within one generation.** S3710-H is the least capable series in
+the library despite its H, and S5755-S outranks S5735-S-V2 (see the feature gates under
 [Access](#access)).
 
 ## Chassis ladder
@@ -245,9 +245,9 @@ Notes [1]:
   and the ports it powers per class. The S5755-H48U4Y2CZ and -H48UN4Y2CZ pages give two port
   counts for the same budget in different power module rows (48 and 47 at 60 W; 32 and 31 at
   90 W); the table uses the lower, which matches budget ÷ class.
-- Every 10GE copper port is a multi-GE port (100M/1G/2.5G/5G/10G); no model has
-  fixed-rate 10GBASE-T ports. On S5732-H-V2 and S5755-H, 5GE or 10GE needs an RTU licence. On S5735-L-V2 and S5735R-L-V2 a few 16-port models have two of them, and those
-  two carry the 90 W PoE.
+- Every 10GE copper port is a multi-GE port (100M/1G/2.5G/5G/10G); no model has fixed-rate 10GBASE-T
+  ports. On S5732-H-V2 and S5755-H, 5GE or 10GE needs an RTU licence. On S5735-L-V2 and S5735R-L-V2
+  a few 16-port models have two of them, and those two carry the 90 W PoE.
 - 10GE SFP+ downlinks are secondary ports next to the main access ports, never the main
   ports, except on the hybrid model S5755-H24HB2Y2CZ (16 × 10GE SFP+ and 8 × 25GE SFP28,
   bundled with PoE++ connectors). S5755-H UTM models and S5755-S HT models have four. On
@@ -340,11 +340,12 @@ series [1].
 | Zero-Roaming Distributed Wi-Fi |  |  |  |  | ✓ | ✓ |
 | Monitoring interface |  |  |  |  |  | ✓ |
 
-Licences: VXLAN is not under licence control on the device [1], but the S5755-S and S5755-H
-datasheets list VXLAN, with free mobility and endpoint plug-and-play, under the N1 Advanced
-software package's NCE-Campus automation, not under N1 Basic or Foundation [13], [16]; open
-conflict. The library's multicast-over-VXLAN page also says a VXLAN licence is installed and
-activated before delivery [1].
+Licences: VXLAN is not under licence control on the device [1], but the enhanced VXLAN function
+works only after the iMaster NCE-Campus automatic virtual network management licence or an N1
+Advanced package is loaded [3]. The S5755-S and S5755-H datasheets likewise list VXLAN, with free
+mobility and endpoint plug-and-play, under N1 Advanced, not under N1 Basic or Foundation [13], [16].
+The switch library's multicast-over-VXLAN page also says a VXLAN licence is installed and activated
+before delivery [1].
 
 **Native AC.** The fixed series with AP Management, S5732-H-V2 and S5755-H here and
 S6730-H-V2, S6750-H and S6780-H in [Distribution and core](#distribution-and-core), each
@@ -379,8 +380,8 @@ two generations, S5735I and the newer S5755I [1].
 | H | S5735I-H-V2 | S5735I-S-V2 features plus HSR and TSN [1] |
 | H | S5755I-H | S5755I-S features plus HSR, TSN and PRP; the only series with PRP [1] |
 
-S1731I-L and S5731I-L appear in none of the library's per-feature tables [1]. S5755I models have GE RJ45 or GE SFP access ports with six or
-eight 10GE SFP+ ports; PoE models reach 802.3bt 90 W [1].
+S1731I-L and S5731I-L appear in none of the library's per-feature tables [1]. S5755I models have GE
+RJ45 or GE SFP access ports with six or eight 10GE SFP+ ports; PoE models reach 802.3bt 90 W [1].
 
 The industrial ladder joins the enterprise ladder at the S5735 generation: I-L equals
 S5735-L-V2, and S5735I-S-V2 and S5735I-H-V2 are supersets of S5735-S-V2 [1]. S5755I-S is
@@ -395,7 +396,7 @@ The CloudCampus solution adds these series rules [3]:
   tunnel-encapsulated packets, so experience visualization is unavailable for tunnel
   forwarding; use S5755-H, S5732-H-V2 or S5755-S, or local forwarding.
 - S5735-L-V2 and S5735-S-V2 do not support SAC; for application identification at the
-  access layer the guide advises S5755-S.
+  access layer the guide advises S5755-S. See [Application recognition](#application-recognition).
 - S5735-L-V2 and S5735-S-V2 acting as authentication access points do not support
   unauthorized access prevention.
 - Unauthorized access prevention is supported only on fixed switches, not modular ones.
@@ -405,9 +406,364 @@ The CloudCampus solution adds these series rules [3]:
 - On the H series fixed switches, M-LAG and the native AC are mutually exclusive [1]. Stack
   and M-LAG cannot be deployed together [1].
 
+## Wired policy enforcement
+
+The switch's part of micro segmentation (free mobility); how groups travel and where policy is
+enforced across products is in
+[campus-solution.md](campus-solution.md#wired-policy-enforcement).
+
+- **Free mobility** is not under licence control on the switch [1]; NCE-Campus needs its own
+  licence for it, see [nce-campus.md](nce-campus.md#licensing).
+- **No IP-Group subscription on the S5735 class.** S5735-L-V2, S5735-S-V2, their R and I variants,
+  S5735I-H-V2, S3710-H, S5755I-H and S5755I-S support only dynamic user groups; NCE-Campus cannot
+  deliver security groups to them by subscription (V600R026C00) [1]. They cannot enforce between
+  users they did not authenticate; an edge, aggregation or core switch does it.
+- **Policy association** (an extended node enforcing for the edge node that authenticates), series on
+  V600 [3]: S3710-H, S5735-L-V2, S5735-S-V2, S5735I-S-V2, S5735I-L-V2, S5732-H-V2, S5755-H, S6730-H-V2,
+  S6750-H, S6750-S, S8700 and S16700, among the series in this file. The list does not name
+  S5755-S, S6730-S-V2, S6780-H or S12700H. Its use in a VXLAN campus has an open conflict, see
+  [campus-solution.md](campus-solution.md#open-items).
+
+## Security
+
+The switch's part of the campus Security sections, for the CloudEngine S series on V600R026C00 [1]
+in the CloudCampus solution with iMaster NCE-Campus V300R026C00 [3]. None of the features below is
+under switch licence control [1]. For terminal identification, unauthorized access prevention and
+SmartAD, the switch reports to iMaster NCE-Campus, which shows the events and sends the blocking
+action back. The iMaster NCE-Campus side (client identification and anti-spoofing, unauthorized
+client handling, SmartAD deployment) is in [nce-campus.md](nce-campus.md#security), the AP side in
+[campus-wlan.md](campus-wlan.md#security).
+
+### Endpoint authentication
+
+All fixed and industrial series in this file support 802.1X, MAC address and Portal authentication; the
+RADIUS server is normally iMaster NCE-Campus ([nce-campus.md](nce-campus.md#endpoint-authentication)).
+
+**Methods on a port** [1]:
+- **802.1X with MAC address bypass.** The switch tries 802.1X first and falls back to the MAC
+  address after it times out: for ports that may see PCs or printers. On ports with printers only,
+  use MAC authentication alone, which is faster.
+- **802.1X and MAC together (wired).** Passing either one is enough.
+- **MAC-prioritized Portal.** The MAC address is tried first, then the login page.
+- **Where.** 802.1X works on Layer 2 ports and Eth-Trunks only, MAC and Portal also on VLANIF
+  interfaces. Never enable NAC on a port and on the VLANIF interface of its VLAN: users come online
+  without access.
+
+**Several hosts on one port** [1]:
+
+| Mode | Behaviour |
+|---|---|
+| multi-authen (default) | Each host authenticates and gets its own rights |
+| multi-share | The first host opens the port for all. No group, rate, voice VLAN, DSCP or redirect authorization, and not on VLANIF interfaces |
+| single-terminal, single-voice-with-data | One host, or one phone and one PC; required for host MACsec |
+
+A Layer 2 switch between the hosts and the port must tunnel the 802.1X packets [1].
+
+**Rights without a successful login** [1]. The switch holds a separate setting for each state, and
+falls back to the next when one is missing: server down, authentication failed, before
+authentication (pre-connection).
+- **Server down.** Users online keep their rights if reauthentication is disabled for that state;
+  users who return can get their last rights (*last-authorization*).
+- **For a rollout,** the pre-connection rights take the place of a monitor or low-impact mode: start
+  wide, then narrow them. The guide defines no named access modes.
+- **Wireless 802.1X** on the native WAC has none of this; see
+  [campus-wlan.md](campus-wlan.md#endpoint-authentication).
+
+**Authorization** [1]:
+- An ACL by number wins over a downloaded ACL; a downloaded ACL wins over a UCL group. A redirect ACL
+  wins over both for wired users.
+- 128 rules per ACL or downloaded ACL.
+- Do not authorize a VLAN to devices with a static address after MAC authentication: they do not ask
+  for a new address.
+
+**Transport and other vendors:**
+- **RADIUS over TLS** does not appear in the switch library, and iMaster NCE-Campus supports RadSec
+  only with WACs and APs [1], [3]. Protect RADIUS from switches with the management network, or
+  IPsec across a WAN.
+- **Cisco ISE or ClearPass as server.** For MAC authentication, set service-type 10 and the
+  calling-station-id format XX-XX-XX-XX-XX-XX. IPv6 users cannot use Cisco ISE central web
+  authentication [1].
+
+### Endpoint identification
+
+**Terminal identification** [1]:
+- **What it does.** The switch extracts passive fingerprints from endpoint traffic and
+  reports them to the controller; the identification result comes from the controller, not
+  from the switch.
+- **Series.** The per-feature table lists the fixed series S5735-L-V2, S5735-S-V2, S5755-S,
+  S5732-H-V2, S5755-H, S6730-S-V2, S6730-H-V2, S6750-S, S6750-H and S6780-H, and the
+  industrial S5735I-L-V2, S5735I-S-V2, S5735I-H-V2, S5755I-S and S5755I-H. The chassis
+  S8700, S12700H and S16700 support it too [2], [4], [5]. See the access [feature gates](#access).
+- **Limits.** The only PCs identified are Windows and Apple PCs. Endpoints with static
+  addresses give no DHCP fingerprint. The service stops
+  when CPU usage stays above 80% for one minute and resumes below 70%. On S5735-L-V2,
+  S5735-S-V2 and the S5735I and S5755I series, traffic that matches DHCP or HTTP
+  fingerprint collection loses the uplink CAR, uplink statistics and priority re-marking of its NAC
+  authorization; authentication itself is not affected.
+
+iMaster NCE-Campus identifies the clients from these fingerprints and runs client
+anti-spoofing on the result; see
+[nce-campus.md](nce-campus.md#endpoint-identification). A dumb endpoint cloned by one of
+the same type is caught by [SmartAD](#threat-containment) instead.
+
+### Infrastructure device authentication
+
+**Unauthorized access prevention (UAP)** [1]:
+- **What it detects.** Three types, on the access port:
+  - **Hub** (an unmanaged switch counts): several IP and MAC addresses on one port. In
+    enhanced mode the switch sends ARP probes and flags a port whose ARP replies reach
+    twice its requests, which catches cloned endpoints with the same IP, MAC and OS.
+  - **Router**: an initial TTL other than 128, 64, 255 or 32, several TTLs in one flow, or
+    an operating system that keeps changing in HTTP User-Agent and DNS.
+  - **Wi-Fi sharing**: the same User-Agent and DNS checks; a hotspot or proxy masks the TTL.
+- **Handling.** The switch reports to iMaster NCE-Campus, which blocks the client or shuts
+  the port; see [nce-campus.md](nce-campus.md#infrastructure-device-authentication).
+- **Series.** The per-feature table lists the same fixed and industrial series as terminal
+  identification and no chassis series [1]; the solution further excludes S5735-L-V2 and
+  S5735-S-V2 when they act as authentication points [3] (see
+  [Solution restrictions by series](#solution-restrictions-by-series)).
+- **Placement.** Enable it on the switch the endpoints connect to: hub detection raises
+  false alarms on a switch not directly connected to the endpoints, and router and Wi-Fi
+  sharing detection cannot work across a Layer 3 device [1]. The interfaces iMaster
+  NCE-Campus excludes from detection are in
+  [nce-campus.md](nce-campus.md#infrastructure-device-authentication).
+- **Ports facing APs.** With direct forwarding, do not enable hub detection on them (false
+  alarms); with tunnel forwarding, nothing behind the AP can be detected [1].
+- **Limits.** Only endpoints that send HTTP, TCP-SYN or DNS traffic are judged. Unauthorized
+  endpoints that run only Ubuntu or Android are not identified. Endpoints
+  running VMs or simulators can be misjudged, rooted or reflashed rogue routers can evade
+  detection, and a rogue router's own background traffic can show as Wi-Fi sharing. On
+  S5735-L-V2, S5735-S-V2 and the S5735I and S5755I series, traffic matching UAP loses the
+  uplink CAR, uplink statistics and priority re-marking of its NAC authorization, and
+  packet capture takes the traffic it matches out of UAP [1].
+
+### Link encryption
+
+MACsec needs no licence. From V600R024C10 it is in the base software; before that it is a separate
+package [1].
+
+**Hardware** [1], [2], [4], [5]. It is a property of the port, not of the optical module:
+
+| Series | MACsec ports |
+|---|---|
+| S5755-H, S5755-S, S6750-S, S5755I-H, S5755I-S | All or most panel ports; on several S5755-S models only six of the eight 25GE ports |
+| S5732-H-V2, S6730-H-V2 | Panel ports and cards, on most models; S6730-H6FX4Y2CZ-V2 on cards only |
+| S6750-H | Part of the ports; some 100GE ports exclude others |
+| S6780-H | Card ports; the working mode decides which slots get full coverage |
+| S5735-L-V2, S5735-S-V2, S5735I-S-V2 | A few models only: the compact 14- and 16-port ones and the multi-GE ones, not the common 24- and 48-port GE models |
+| S8700, S12700H | Main control or fabric board ports and X1E cards; some GE cards on part of the ports |
+| S16700 | One X1S, one X1E and the X2E cards, on part of the ports |
+
+S6730-S-V2, S3710-H, S5735I-L-V2 and S5735I-H-V2 are not in the table, so check the model before you
+plan encrypted uplinks from S5735 access switches.
+
+**Switch to switch** [1]:
+- **Keys.** A pre-shared CAK and CKN on both ends; the guide describes no EAP-based keying between
+  switches.
+- **Ciphers.** GCM-AES-128 and -256, with and without XPN. SM4 on S6750-H, S6780-H, S5755-S,
+  S5755I-H and S5755I-S.
+- **Failure behaviour.** Must-secure by default: no traffic until MKA succeeds. Use should-secure
+  while rolling out.
+- **Eth-Trunk.** The guide says that a MACsec port cannot join an Eth-Trunk, in its rules for links that
+  cross intermediate devices; see [Open items](#open-items) for direct links. Intermediate devices must
+  tunnel the MKA packets.
+- **On a live link,** set the encryption mode to none on both ends, bring up MKA, then change it to
+  normal: this shortens the interruption.
+
+**Host to switch** [1]:
+- **Keys** come from 802.1X. Only GCM-AES-128, in single-terminal or single-voice-with-data mode,
+  with the host directly connected or behind a phone.
+- **Client.** The guide recommends Cisco AnyConnect 5.1.2.42 or 4.6.02074;
+  [HiSec Endpoint](hisec-endpoint.md#endpoint-authentication) documents no MACsec.
+- **Series.** The S8700 lists it too [5]. The S12700H and S16700 precautions mention only device to
+  device [2], [4].
+
+**Switch to AP:** a static CAK, with should-secure on the switch; see
+[campus-wlan.md](campus-wlan.md#link-encryption).
+
+### First-hop security
+
+All fixed and industrial series support DHCP snooping (IPv4 and IPv6), dynamic ARP inspection (DAI),
+IP source guard (IPSG), ND snooping, IPv6 RA guard, SAVI and port security, without a licence [1].
+The mapping to the standards is in
+[first-hop-security.md](../../techniques/first-hop-security.md#cross-vendor--variants).
+
+- **One binding table.** DHCP snooping fills it; IPSG and DAI check against it. Hosts with a static
+  address need a static entry, or both drop their traffic [1].
+- **Trust.** All ports are untrusted by default. Mark the uplink toward the DHCP server as trusted;
+  ND snooping needs its own trusted port, and then drops RAs from all others [1].
+- **IPSG before the table exists** drops all forwarded IP traffic. Turn on DHCP snooping, wait for
+  the leases to renew, check the table, then turn on IPSG [1].
+
+**In a fabric** [1]:
+
+| Feature | VXLAN | M-LAG | VRRP |
+|---|---|---|---|
+| DHCP snooping | On the access side of the edge node, in the BD. With a distributed gateway, relay and snooping on the same device | Entries can be synchronized | Not supported |
+| DAI | Configure it in the BD; it does not check ARP inside the tunnel | — | — |
+| IPSG | — | IPv6 not supported | — |
+| ND snooping | Documented for the centralized gateway only; see [Open items](#open-items) | Not supported | Not supported |
+| Port security | Not on ports facing the VXLAN network | Works; the two members can hold different addresses | — |
+
+An empty cell means that the precautions state no limit. With VXLAN from core to aggregation, put
+these features on the Layer 2 access switches, the first device that sees the host.
+
+### Threat containment
+
+**SmartAD (Smart Anomaly Detection)** [1]:
+- **What it does.** For dumb IP endpoints only (printers, IP phones, cameras), not smart
+  terminals. The switch learns a traffic baseline (mean and variance of bytes up and down
+  and of flows) and an access-relationship baseline (destinations, ports, protocols). It
+  adopts a baseline when it scores above 95% against the last training day, then infers on
+  the switch and reports anomaly events by telemetry. iMaster NCE-Campus groups them as
+  DDoS, ransomware or malware, intranet penetration, or data leakage.
+- **Terminal anti-spoofing.** The solution's Terminal Anti-Spoofing concept describes this
+  switch-side function for a dumb terminal, such as a printer, whose MAC or IP address an
+  attacker has copied: the switch learns the real terminal's traffic, judges the copy's
+  traffic abnormal and isolates it [3]. The switch documents it in its SmartAD
+  Configuration chapter [1]. It differs from iMaster NCE-Campus
+  [client anti-spoofing](nce-campus.md#endpoint-identification), which compares identified
+  types.
+- **Handling.** From iMaster NCE-Campus the administrator sends an ACL block, port
+  shutdown, MAC blacklist or RADIUS CoA to the switch; marking a false positive corrects
+  the switch's baseline.
+- **Series.** S5755-S, S5755-H, S5755I-S, S5755I-H and S6750-S; the per-feature table lists
+  no other series. See the access [feature gates](#access).
+- **Licence.** None on the switch [1]; per-interface detection cannot be enabled without the
+  required licence on iMaster NCE-Campus [3]. That licence is the function item
+  "Management License, AI Terminal Abnormal Detecting, Per Device". It comes only inside the
+  N1 CloudCampus Advanced and Advanced non-VXLAN packages and the matching Foundation to
+  Advanced upgrades, for the S57XX-H, S57XX-S and S67XX-S series, not in Foundation; the
+  S57XX-S packages that carry it apply to S5755-S. N1 packages are activated on iMaster
+  NCE-Campus, not on the switch [1].
+- **Prerequisites.** SAC flow-table reporting every 10 s and ARP snooping [1]. The
+  iMaster NCE-Campus deployment (detection objects, address ranges, event handling) is in
+  [nce-campus.md](nce-campus.md#threat-containment).
+- **Limits.** No traffic inside tunnels (VXLAN, CAPWAP, L2TP, GRE); no load balancing
+  (M-LAG, ECMP); no wireless dumb endpoints that roam between access switches; no
+  time-of-day thresholds. A DHCP address change makes normal lateral traffic look abnormal.
+  Running it on access and aggregation switches gives an endpoint two models, of which
+  iMaster NCE-Campus keeps the lower-end switch's. A stack switchover loses up to 1 hour of
+  training data and a model migration up to 1 day [1].
+
+## Application experience
+
+The switch's part, for V600R026C00. None of it needs a licence on the switch [1].
+
+### Application recognition
+
+The switch compares traffic with a signature database (SA-SDB) and with your own applications, which
+win over the predefined ones [1].
+
+| Function | Fixed switches [1] | S8700 [5] | S12700H [4] | S16700 [2] |
+|---|---|---|---|---|
+| Application recognition | S5755-S, S5755-H, S5732-H-V2, S6730-S-V2, S6730-H-V2, S6750-S | S8700-6, S8700-10 with the experience assurance card | With the card | — |
+| iPCA 2.0, loss and delay by address and port | All series | ✓ | ✓ | ✓ |
+| iPCA 2.0 by application | The six series above | S8700-6, S8700-10, with SRUEX1, SRUEX5, SRUFX1 or SRUFX5 | ✓ | — |
+| iFlow, quality of TCP flows | S5755-H, S6750-S; S5755-S without the loss rate | S8700-6, S8700-10 | ✓ | — |
+| AQM, simulated tests to a server | — | S8700-6, S8700-10 with the card | With the card | — |
+| Packet Event, reasons for drops | The six series, S6750-H, S6780-H | ✓; S8700-4 needs SRUDX1 or SRUDX200 | ✓ | ✓ |
+
+How the methods differ is in [campusinsight.md](campusinsight.md#application-quality).
+
+- **Where to enable it.** On the ports towards the clients; enabled elsewhere, CampusInsight shows
+  the direction of the traffic reversed [1].
+- **Restart.** Recognition needs another resource mode: *large-flow* on S6730-H-V2, S5732-H-V2 and
+  S12700H, *large-route* on S5755-H and S5755-S, and by card on the S8700 [3]. The switch must
+  restart. Check the table sizes of that mode against the design.
+- **NetStream too.** S5732-H-V2, S6730-H-V2 and S6730-S-V2 count traffic per application only with
+  NetStream on the port [1]. NetStream and sFlow exclude each other on one switch [1].
+- **What it does not see** [1]: traffic inside tunnels (GRE, MPLS, SRv6, IPsec, CAPWAP with DTLS),
+  fragments, anything but TCP and UDP, and flows whose two directions take different paths. It is
+  made for internet applications, not for traffic between hosts on the LAN; define your own
+  applications for those, with one rule for the source and one for the destination.
+- **Not with M-LAG.** Experience assurance and M-LAG exclude each other [1], [4], [5]. A dual-homed
+  core that must recognise applications has to be a stack or CSS.
+- **Chassis.** One card per standalone chassis, and one in each member of a CSS; with one missing,
+  traffic passes without recognition [4]. Traffic sent through the card gets no iPCA loss or delay
+  figures [4], [5].
+- **Keep the database current.** Huawei advises weekly updates; databases from before Aug. 20, 2024
+  do not load [1].
+
+### Classification and marking
+
+Defaults of the fixed switches without any QoS configuration [1]:
+
+| Step | Default |
+|---|---|
+| Arriving, forwarded at Layer 2 | Trusts 802.1p; an untagged packet gets the port priority, 0 |
+| Arriving, forwarded at Layer 3 | Trusts DSCP |
+| Leaving | 802.1p rewritten from the internal priority; DSCP left as it is |
+| VXLAN encapsulation | Inner DSCP kept; **outer DSCP set to 0** |
+
+| DSCP | Internal priority | Queue |
+|---|---|---|
+| 0 to 7 | BE | 0 |
+| 8 to 15 | AF1 | 1 |
+| 16 to 23 | AF2 | 2 |
+| 24 to 31 | AF3 | 3 |
+| 32 to 39 | AF4 | 4 |
+| 40 to 47 | EF | 5 |
+| 48 to 55 | CS6 | 6 |
+| 56 to 63 | CS7 | 7 |
+
+- **PCs and phones on access ports.** An access switch forwards at Layer 2, so the DSCP of an
+  untagged packet has no effect until you set `trust dscp` on the port. On the S5735 class, S3710-H,
+  S5755I-H and S5755I-S, a port priority does not act on untagged packets either; they stay in queue
+  0 [1].
+- **Copy the DSCP into the VXLAN header.** With the default, the fabric nodes after the edge switch
+  queue all overlay traffic as best effort, since they trust the outer DSCP.
+  `qos phb marking dscp disable` on the NVE interface copies the original DSCP to the outer header. It exists on
+  S5732-H-V2, S5755-H, S5755-S, S6730-H-V2, S6730-S-V2, S6750-H, S6750-S, S6780-H [1] and on the
+  chassis [2], [4], [5]. Do not enable `qos phb marking dscp` on the outgoing interface at the same
+  time, since it changes the outer value again [1].
+- **Marking by application.** Experience assurance remarks the 802.1p or DSCP of a recognised
+  application [1].
+
+### Queuing and scheduling
+
+- **Eight queues per port, all strict priority by default** [1]. A busy high queue can then starve
+  the ones below. Huawei calls strict priority for some queues and weights (WDRR) for the rest the
+  common setup; for example queues 5 to 7 strict, and queues 0 to 4 weighted. Limit what may enter
+  the strict queues.
+- **S6750-H, S6780-H, S8700-6 with SRUEX5 and S8700-10 with SRUFX5**: bandwidth guaranteed to a
+  queue is always served with strict priority; weights share out the rest [1], [5].
+- **WRED is off** by default [1]. On S5755-H and S6750-S it cannot run together with burst buffering
+  [1].
+- **Bursts.** Where many ports send to one, change the burst mode from *standard*; the port then
+  copes better with bursts [1].
+- **Network slices** reserve bandwidth between switches for one application or VLAN [3]:
+  - Needs V600 on all switches. The bandwidth stays unused when the application is quiet, unless you set
+    preemptive mode.
+  - By application: only with Wi-Fi 6 APs and direct forwarding, not for IPv6, and with an S8700
+    with the experience assurance card as core for the downlink. On the chassis with the card,
+    slicing switches off application-based marking (SRUEX5, SRUFX5 and S12700H) [4], [5].
+  - For a fixed room or a few conference systems, VLAN-based slices are the simpler choice.
+
+### Application policy
+
+Application-based policies come from NCE-Campus; see [nce-campus.md](nce-campus.md#application-policy).
+
+## Open items
+
+- **SmartAD licence for the S5755I series.** The switches support SmartAD, but no N1 package
+  in the V600R026C00 licence control items names the S5755I-S or S5755I-H, so the licence that
+  enables it on iMaster NCE-Campus is not documented [1]. See
+  [Threat containment](#threat-containment).
+- **MKA version.** The library does not say which MKA version the switches run [1]. It matters
+  between vendors; see [macsec.md](../../techniques/macsec.md#cross-vendor--variants). POC check:
+  bring up MACsec with the other vendor's switch and read the version in the EAPOL-MKA packets.
+- **MACsec on Eth-Trunk members.** The rule against it is written for links across intermediate
+  devices, but ends with a general statement [1]. Uplinks of a stack are normally Eth-Trunks, so
+  test it before you plan encrypted uplinks: apply a MACsec profile to the members of a trunk
+  between two directly connected switches.
+- **ND snooping with a distributed gateway.** The precautions describe VXLAN support for the centralized
+  gateway scenario only [1]. POC check: send a forged RA and a forged NA from an edge node port and see
+  whether another host on the same subnet receives them.
+
 ## References
 
-[1] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Get to Know the Product > Hardware Description > Chassis > Naming Conventions; > Chassis Overview; port speeds and PoE: > [series] > [model] (Overview, Description row; and the PoE power table that gives ports per 802.3at/802.3bt level); > S5731I-L > S5731I-L8T2S2XN (98012423); > S5755I-H and > S5755I-S model pages. Get to Know the Product > Product Description > S3700 Product Description > Application Scenarios. Per-feature series lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > VXLAN Configuration > VXLAN Configuration > Configuration Precautions for VXLAN and > High Availability Configuration > M-LAG Configuration > Configuration Precautions for M-LAG; > Configuration Precautions for PRP. Native AC: Configuration > CLI Configuration Guide > WLAN-AC (Native AC) Configuration > AP Management Configuration > Configuration Precautions for AP Management (Hardware Requirements, Table 1); References > Command Reference > Command Reference > WLAN > AP Management Configuration Commands > ap-id (WLAN view), AP ID range; Installation > License Usage Guide > License Control Items > Conventional License Control Items (AP Resource License rows); > License FAQs > How Can I Expand the AP Management Capacity of a Device? and > How Many APs Can Connect to a Stack?. Confirmed Dec. 1, 2026; native AC items Dec. 5, 2026.
+[1] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Get to Know the Product > Hardware Description > Chassis > Naming Conventions; > Chassis Overview; port speeds and PoE: > [series] > [model] (Overview, Description row; and the PoE power table that gives ports per 802.3at/802.3bt level); > S5731I-L > S5731I-L8T2S2XN (98012423); > S5755I-H and > S5755I-S model pages. Get to Know the Product > Product Description > S3700 Product Description > Application Scenarios. Per-feature series lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > VXLAN Configuration > VXLAN Configuration > Configuration Precautions for VXLAN and > High Availability Configuration > M-LAG Configuration > Configuration Precautions for M-LAG; > Configuration Precautions for PRP. Native AC: Configuration > CLI Configuration Guide > WLAN-AC (Native AC) Configuration > AP Management Configuration > Configuration Precautions for AP Management (Hardware Requirements, Table 1); References > Command Reference > Command Reference > WLAN > AP Management Configuration Commands > ap-id (WLAN view), AP ID range; Installation > License Usage Guide > License Control Items > Conventional License Control Items (AP Resource License rows); > License FAQs > How Can I Expand the AP Management Capacity of a Device? and > How Many APs Can Connect to a Stack?. Security: Configuration > CLI Configuration Guide > User Access and Authentication Configuration > UAP Configuration > Understanding UAP; > Configuration Precautions for Unauthorized access prevention (Hardware Requirements, Feature Requirements); > Terminal Identification Configuration > Configuration Precautions for Terminal Identification; Configuration > CLI Configuration Guide > Security Configuration > SmartAD Configuration > Overview of SmartAD; > Understanding SmartAD > SmartAD Architecture and > Implementation; > Configuration Precautions for SmartAD; free mobility: Configuration > CLI Configuration Guide > User Access and Authentication Configuration > Free Mobility Configuration (note at the top of the chapter); > Configuration Precautions for Free Mobility; Installation > License Usage Guide > License Types > N1 License (Precautions for Using N1 Software Packages); > License Control Items > N1 License Control Items (function items and Applicable series of each package). Confirmed Dec. 1, 2026; native AC items Dec. 5, 2026; Security and free mobility items Dec. 17 and 23, 2026. Endpoint authentication, link encryption and first-hop security: Configuration > CLI Configuration Guide > User Access and Authentication Configuration > NAC Configuration > Understanding NAC (Pre-connection State, NAC Bypass Mechanism, Understanding Multi-mode Authentication); > Configuration Precautions for NAC (Tables 1 and 2); > Configuring Multi-mode Authentication; Security Configuration > MACsec Configuration (Configuration Precautions for MACsec, Table 1; Default Settings; Enabling Device-to-Client MACsec; Modifying MACsec Parameters); > IPSG Configuration, > Port Security Configuration, and, in the IP addresses and services chapters, DHCP Snooping, ND Snooping, ARP Security, IPv6 RA Guard and SAVI Configuration (Understanding and Configuration Precautions of each). Confirmed Dec. 23, 2026. Application experience: Configuration > CLI Configuration Guide > Security Configuration > Application Identification Configuration > Configuration Precautions for Application Identification; > QoS Configuration > Experience Assurance Configuration > Configuration Precautions for Experience Assurance; > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1 to Table 6) and Configuration Precautions for Priority Mapping; > Congestion Avoidance and Congestion Management > Default Settings and Configuration Precautions; > VXLAN Configuration > Understanding VXLAN > VXLAN QoS; > Native-IP IFIT, iFlow, Packet Event, NetStream and sFlow chapters > Configuration Precautions; Command Reference > QoS > qos phb marking dscp disable. Confirmed Dec. 23, 2026.
 
 
 
@@ -415,7 +771,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[2] "CloudEngine S16700 Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613065). Verify in: Get to Know the Product > Hardware Description > Cards > Card Introduction > Card Classification; > Card Naming Conventions. Get to Know the Product > Product Description > S16700 Product Description > Application Scenario. Per-feature chassis and card lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature]. Confirmed Dec. 1, 2026.
+[2] "CloudEngine S16700 Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613065). Verify in: Get to Know the Product > Hardware Description > Cards > Card Introduction > Card Classification; > Card Naming Conventions. Get to Know the Product > Product Description > S16700 Product Description > Application Scenario. Per-feature chassis and card lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature]. Confirmed Dec. 1, 2026; terminal identification Dec. 23, 2026. MACsec: > Security Configuration > MACsec Configuration > Configuration Precautions for MACsec (Table 1), confirmed Dec. 23, 2026. Application experience: > Native-IP IFIT and Packet Event chapters > Configuration Precautions; Command Reference > QoS > qos phb marking dscp disable. Confirmed Dec. 23, 2026.
 
 
 
@@ -423,7 +779,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[3] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: Solution Deployment Guide > High-Quality 10 Gbps Office Campus Network (VLAN Networking), (VXLAN Networking) and Cloud Managed Campus Network > Deployment Wizard > [networking baseline] > Recommended Models (Table 1) and its notes, for example > Distributed VXLAN Networking and Deployment Wizard > Deployment Wizard: Distributed Gateway + VXLAN Deployed Across Core and Aggregation Layers (Stacking) > [V600-Basic] 5K Clients: S67 + S67 + S57 + Native WAC + Wi-Fi 6/7. Confirmed Dec. 1, 2026.
+[3] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: Solution Deployment Guide > High-Quality 10 Gbps Office Campus Network (VLAN Networking), (VXLAN Networking) and Cloud Managed Campus Network > Deployment Wizard > [networking baseline] > Recommended Models (Table 1) and its notes, for example > Distributed VXLAN Networking and Deployment Wizard > Deployment Wizard: Distributed Gateway + VXLAN Deployed Across Core and Aggregation Layers (Stacking) > [V600-Basic] 5K Clients: S67 + S67 + S57 + Native WAC + Wi-Fi 6/7. Security: Learn About Solutions > Knowledge and Concepts > Terminal Anti-Spoofing > Interaction Process for Terminal Anti-Spoofing?; Solution Deployment Guide > Cloud Managed Campus Network > Deployment Guide > Security Deployment > Deploying SmartAD > Configuring SmartAD > Deployment Process of SmartAD (Table 1). VXLAN licence: License Usage Guide > Commercial License > Global Perpetual License Usage Guide in the On-Premises Scenario (N1 Mode) > License Control Item (Basic software). Policy association: NCE Function Configuration Guide > VXLAN Fabric Network Management > Managing VXLAN Fabric Networks > Configuring Access Management (Feature Requirements). Confirmed Dec. 1, 2026; Security items Dec. 17, 2026; VXLAN licence and policy association Dec. 23, 2026. RadSec: NCE Function Configuration Guide > Admission Management > Access Authentication Networking (Tables 1 and 2), confirmed Dec. 23, 2026. Application experience: Solution Deployment Guide > High-Quality 10 Gbps Office Campus Network (VXLAN Networking) > Deployment Guide > Experience Assurance Deployment > Configuring Application Identification (resource modes); > Configuring Application Analysis > Configuring VLAN-based Network Slicing (V600) and Configuring Application Identification-based Network Slicing (V600) (Precautions). Confirmed Dec. 23, 2026.
 
 
 
@@ -431,7 +787,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[4] "CloudEngine S12700H Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613062). Verify in: Get to Know the Product > Product Description > S12700H Product Description > Product Characteristics; > Application Scenarios. Get to Know the Product > Hardware Description > Chassis > Chassis Naming Conventions; > Cards > Card Introduction > Card Classification; > Card Naming Conventions; > Value-added service card; > PEN Interface Card. Per-feature chassis and card lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1). Confirmed Dec. 1, 2026.
+[4] "CloudEngine S12700H Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613062). Verify in: Get to Know the Product > Product Description > S12700H Product Description > Product Characteristics; > Application Scenarios. Get to Know the Product > Hardware Description > Chassis > Chassis Naming Conventions; > Cards > Card Introduction > Card Classification; > Card Naming Conventions; > Value-added service card; > PEN Interface Card. Per-feature chassis and card lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1). Confirmed Dec. 1, 2026; terminal identification Dec. 23, 2026. MACsec: > Security Configuration > MACsec Configuration > Configuration Precautions for MACsec (Table 1), confirmed Dec. 23, 2026. Application experience: > Application Identification, Experience Assurance, AQM, iFlow, Packet Event, Native-IP IFIT and Congestion Management chapters > Configuration Precautions; Command Reference > QoS > qos phb marking dscp disable. Confirmed Dec. 23, 2026.
 
 
 
@@ -439,7 +795,7 @@ The CloudCampus solution adds these series rules [3]:
 
 
 
-[5] "CloudEngine S8700 Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613066). Verify in: Get to Know the Product > Product Description > S8700 Product Description > Product Characteristics; > Application Scenarios. Get to Know the Product > Hardware Description > Chassis > Chassis Naming Conventions; > Cards > Card Introduction > Card Classification; > Card Naming Conventions; > MPU; > Value-added service card; > PEN Interface Card. Per-feature chassis and SRU lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > Configuration Precautions for Application Identification, for M-LAG and for Segment Routing IPv6. Confirmed Dec. 1, 2026.
+[5] "CloudEngine S8700 Product Documentation," Huawei, V600R026C00, Library Version 02, Nov. 20, 2026 (HedEx library EDOC1100613066). Verify in: Get to Know the Product > Product Description > S8700 Product Description > Product Characteristics; > Application Scenarios. Get to Know the Product > Hardware Description > Chassis > Chassis Naming Conventions; > Cards > Card Introduction > Card Classification; > Card Naming Conventions; > MPU; > Value-added service card; > PEN Interface Card. Per-feature chassis and SRU lists: Configuration > CLI Configuration Guide > [feature chapter] > Configuration Precautions for [feature] (Hardware Requirements, Table 1), for example > Configuration Precautions for Application Identification, for M-LAG and for Segment Routing IPv6. Confirmed Dec. 1, 2026; terminal identification Dec. 23, 2026. MACsec: > Security Configuration > MACsec Configuration > Configuration Precautions for MACsec (Table 1), confirmed Dec. 23, 2026. Application experience: > Application Identification, Experience Assurance, AQM, iFlow, Packet Event, Native-IP IFIT and Congestion Management chapters > Configuration Precautions; Command Reference > QoS > qos phb marking dscp disable. Confirmed Dec. 23, 2026.
 
 
 

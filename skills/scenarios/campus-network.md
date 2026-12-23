@@ -51,8 +51,11 @@ holds the design rules.
    [cisco/spaces.md](../vendor-matrix/cisco/spaces.md),
    [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md),
    [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md) and
-   [cisco/secure-network-analytics.md](../vendor-matrix/cisco/secure-network-analytics.md):
-   the vendors' campus
+   [cisco/secure-network-analytics.md](../vendor-matrix/cisco/secure-network-analytics.md),
+   and [huawei/campus-solution.md](../vendor-matrix/huawei/campus-solution.md) with
+   [huawei/nce-campus.md](../vendor-matrix/huawei/nce-campus.md),
+   [huawei/campusinsight.md](../vendor-matrix/huawei/campusinsight.md) and
+   [huawei/hisec-endpoint.md](../vendor-matrix/huawei/hisec-endpoint.md): the vendors' campus
    solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
    [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,

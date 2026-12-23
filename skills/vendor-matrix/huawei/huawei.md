@@ -6,8 +6,8 @@ and device detail live in the linked files.
 | Domain | Device line | Current software | Legacy (do not reference) | Solution / controller |
 |---|---|---|---|---|
 | Data center fabric | [CloudEngine (CE series)](cloudengine.md) | V300 (V300R026C00 for the CE9800/8800/6800 and CE16800 families) | V200 | [CloudFabric](cloudfabric.md) with iMaster NCE-Fabric |
-| Campus | [CloudEngine S series](campus-switch.md) | V600 (V600R026C00) | V200 | iMaster NCE-Campus (CloudCampus) |
-| Campus WLAN | [AirEngine controllers and access points](campus-wlan.md) | V600 (V600R026C00) for Wi-Fi 7; V200 (V200R026C00) for Wi-Fi 6 | — | AirEngine controllers, native AC on S switches, or iMaster NCE-Campus |
+| Campus | [CloudEngine S series](campus-switch.md) | V600 (V600R026C00) | V200 | [CloudCampus](campus-solution.md) with [iMaster NCE-Campus](nce-campus.md), [iMaster NCE-CampusInsight](campusinsight.md) and the [HiSec Endpoint](hisec-endpoint.md) agent |
+| Campus WLAN | [AirEngine controllers and access points](campus-wlan.md) | V600 (V600R026C00) for Wi-Fi 7; V200 (V200R026C00) for Wi-Fi 6 | — | AirEngine controllers, native AC on S switches, or [iMaster NCE-Campus](nce-campus.md) |
 | WAN | NetEngine (NE series) | — | — | iMaster NCE-IP |
 | Security | [HiSecEngine USG6000F / USG6000G firewalls](hisecengine-usg.md) | V600 (V600R026C00) | — | [Xinghe AI Network Security](xinghe-security.md) (solution V100R026C00) |
 | Enterprise wireless | eLTE base stations (BBU3910 / BBU5900) | Core: UEN 25.1.0; eCore (eLTE 6.0) | — | [eLTE Industry Solution 6.0](enterprise-wireless.md) with eCore / UEN, eAPP, eOMC |
@@ -146,12 +146,13 @@ The forms, by kind of source:
   intent-based fabric provisioning, telemetry, and closed-loop automation,
   broadly playing the same role Cisco ACI/APIC or Juniper Apstra play for
   their respective DC fabrics, with additional variants/modules extending into
-  campus (NCE-Campus) and WAN (NCE-IP) domains. The data center variant,
+  campus ([NCE-Campus](nce-campus.md)) and WAN (NCE-IP) domains. The data center variant,
   NCE-Fabric, is covered in [cloudfabric.md](cloudfabric.md). Digital Map data sources are
   covered in [digital-map.md](digital-map.md), its third-party device drivers in
   [digital-map-driver.md](digital-map-driver.md), and Runbook workflow orchestration in
   [digital-map-runbook.md](digital-map-runbook.md).
-- FabricInsight, the NCE analyzer, is a separate product with its own documentation and
+- FabricInsight, the NCE analyzer for the data center (for the campus it is
+  [CampusInsight](campusinsight.md)), is a separate product with its own documentation and
   its own release line. It owns the O&M claims in [nof-plus.md](nof-plus.md): read it for
   what the analyzer reports, and the switch documentation for what the switch measures and
   exports.

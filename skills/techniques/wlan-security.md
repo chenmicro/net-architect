@@ -84,6 +84,16 @@ From the WPA3 specification [1]:
   Disable, Suite-B-192 with GCMP-256 and SAE-EXT-KEY; identity PSK per client from RADIUS, also
   with SAE from 17.9.2; IOS APs do not support WPA3. See
   [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#wlan-security).
+- **Huawei WAC (V600R026C00)** [4]. WPA3-SAE and its transition mode, WPA3-Enterprise including 192-bit
+  mode, and OWE. Keys per client come from PPSK (on the WAC), DPSK (from RADIUS, by MAC address) or
+  RPSK (from RADIUS, bound to the client at its first join). What to check in a design:
+  - **6 GHz** accepts only WPA3 and OWE, as in the specification.
+  - **Wi-Fi 7 on a Personal network.** SAE AKM 24 and 25 cannot be enabled, because clients had
+    compatibility problems. The specification requires AKM 24 there [1], so a client that follows
+    it should fall back to Wi-Fi 6. Use WPA3-Enterprise for Wi-Fi 7, or test; the open item is in
+    [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#open-items).
+  - **PMF turns functions off.** AI roaming, ASFN zero roaming and the containment of rogue devices do not
+    work with PMF, which WPA3 requires.
 
 ## Design considerations
 
@@ -114,3 +124,5 @@ From the WPA3 specification [1]:
 [2] D. Harkins, Ed., "Dragonfly Key Exchange," RFC 7664, November 2015; Informational (IRTF CFRG). [Online]. Available: https://www.rfc-editor.org/rfc/rfc7664 — Abstract (password-authenticated discrete-log key exchange resistant to active, passive and offline dictionary attack).
 
 [3] D. Harkins, Ed., and W. Kumari, Ed., "Opportunistic Wireless Encryption," RFC 8110, March 2017; Informational. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8110 — Abstract (unauthenticated encryption for IEEE 802.11); §7 (no authentication, air link only, active impersonation attack).
+
+[4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > WLAN Security Configuration > Configuration Precautions for WLAN Security (Table 2: 6 GHz, SAE AKM 24 and 25, containment with PMF); … > Configuring Security Policies > Understanding Security Policies (WPA3, PPSK, DPSK, RPSK); … > Roaming Configuration > Configuration Precautions for Roaming (AI roaming and ASFN with PMF). Confirmed Dec. 23, 2026.

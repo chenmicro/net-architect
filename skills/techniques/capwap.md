@@ -212,6 +212,15 @@ faster heartbeats and avoid the new join with stateful controller pairs:
     client databases, so APs do not go back to discovery.
   - The details are in
     [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#high-availability).
+- **Huawei WAC (V600R026C00)** [4]:
+  - **Detection.** A 25-second heartbeat, six attempts: about 150 seconds with the defaults.
+  - **One tunnel or two.** A VRRP hot standby pair shares one address and synchronizes AP, client
+    and CAPWAP state, so the AP keeps its tunnel. In the dual-link modes the AP holds a second
+    CAPWAP tunnel to the standby WAC. With N+1 backup it builds a new one after the failure.
+  - **When no controller is left.** With direct forwarding, a survival policy lets the AP keep its
+    clients and, for some authentication methods, admit new ones.
+  - The details are in
+    [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#high-availability).
 
 ## Security (DTLS)
 
@@ -367,7 +376,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 [3] P. Calhoun, "Control And Provisioning of Wireless Access Points (CAPWAP) Access Controller DHCP Option," RFC 5417, March 2009. [Online]. Available: https://www.rfc-editor.org/rfc/rfc5417 — §2 (OPTION_CAPWAP_AC_V4, code 138); §3 (OPTION_CAPWAP_AC_V6, code 52). Standards track.
 
-[4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > CAPWAP Configuration > Understanding CAPWAP (discovery modes, DNS prefix huawei-wlan-controller with DHCP option 15 or DHCPv6 option 24, WAC selection order, AP as DTLS client, keepalives on UDP 5247 and echo on UDP 5246, 1456-byte payload, inner fragmentation); … > Configuration Precautions for CAPWAP (path MTU, DTLS with APs before V200R021C00, Fit APs without data DTLS); … > Default Settings for CAPWAP (control DTLS enabled adaptively, data DTLS disabled, heartbeat 25 seconds, 6 times); Configuration > CLI Configuration Guide > WLAN Configuration > WLAN STA Management Configuration > Understanding WLAN STA Management > Data Forwarding Mode (tunnel and direct forwarding, Table 1); Configuration > Security Hardening Guide > Security Hardening > (Optional) Level-2 Security Hardening Policies > Forwarding Plane Security (Level-2) > CAPWAP Data Tunnel Encryption (WAC performance). Confirmed Dec. 11, 2026.
+[4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > CAPWAP Configuration > Understanding CAPWAP (discovery modes, DNS prefix huawei-wlan-controller with DHCP option 15 or DHCPv6 option 24, WAC selection order, AP as DTLS client, keepalives on UDP 5247 and echo on UDP 5246, 1456-byte payload, inner fragmentation); … > Configuration Precautions for CAPWAP (path MTU, DTLS with APs before V200R021C00, Fit APs without data DTLS); … > Default Settings for CAPWAP (control DTLS enabled adaptively, data DTLS disabled, heartbeat 25 seconds, 6 times); Configuration > CLI Configuration Guide > WLAN Configuration > WLAN STA Management Configuration > Understanding WLAN STA Management > Data Forwarding Mode (tunnel and direct forwarding, Table 1); … > WLAN Reliability Configuration > Understanding WLAN Reliability > Comparison of WAC Backup Modes (Table 1); … > WLAN Service Survival Configuration > Understanding WLAN Service Survival > WLAN Service Survival Policy; Configuration > Security Hardening Guide > Security Hardening > (Optional) Level-2 Security Hardening Policies > Forwarding Plane Security (Level-2) > CAPWAP Data Tunnel Encryption (WAC performance). Confirmed Dec. 11, 2026; reliability and service survival Dec. 23, 2026.
 
 [5] "Understand CAPWAP AP PMTU Discovery," Cisco, Doc ID 225437, updated Jan. 22, 2026. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/225437-understand-capwap-ap-pmtu-discovery.html (accessed 2026-12-11). Verification: "Scenario and Scope" (WAN, VPN, GRE, EAP-TLS; logs from 17.9.3); "Three-Stage PMTU Checks" (576, 1005, 1485); "IOS AP Behavior", "AP Join Phase" (DF set, 5-second wait, fallback to 576) and "RUN State Phase" (30-second steps, ICMP next-hop MTU).
 

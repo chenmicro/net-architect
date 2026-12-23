@@ -105,12 +105,12 @@ enhanced ranging of 802.15.4z [3].
 
 ## Cross-vendor / variants
 
-| | Cisco Catalyst 9800 (IOS XE 26.x) with Cisco Spaces |
-|---|---|
-| RSSI | Probe requests heard by several APs; FastLocate also uses data packets, for more frequent updates [4]. Spaces names 10 m as a good accuracy test result for an RSSI deployment; FastLocate updates more often than once every 30 seconds for active devices and then improves on it [5] |
-| FTM | AP support on the Catalyst 9120 and 9130, the Wi-Fi 6E and the Wi-Fi 7 APs. Client FTM from unassociated clients through designated WLANs on 5 and 6 GHz; APs range to each other with FTM, GNSS and, on some Wi-Fi 7 models, UWB, to locate themselves on the map [4] |
-| UWB | Radios on the 9176, 9178 and 9179 APs, active only in listed countries. Downlink TDOA, for indoor wayfinding computed on the client; uplink TDOA, for asset tags located by the infrastructure (from IOS XE 17.18.4) [4] |
-| BLE | The APs' BLE radios act as gateways for tags and beacons through Cisco Spaces; see [cisco/spaces.md](../vendor-matrix/cisco/spaces.md) |
+| | Cisco Catalyst 9800 (IOS XE 26.x) with Cisco Spaces | Huawei WAC, V600R026C00 [6] |
+|---|---|---|
+| RSSI | Probe requests heard by several APs; FastLocate also uses data packets, for more frequent updates [4]. Spaces names 10 m as a good accuracy test result for an RSSI deployment; FastLocate updates more often than once every 30 seconds for active devices and then improves on it [5] | At least three APs report to a location server. APs at most 4 m high and 15 m apart, omnidirectional antennas only. No accuracy stated |
+| FTM | AP support on the Catalyst 9120 and 9130, the Wi-Fi 6E and the Wi-Fi 7 APs. Client FTM from unassociated clients through designated WLANs on 5 and 6 GHz; APs range to each other with FTM, GNSS and, on some Wi-Fi 7 models, UWB, to locate themselves on the map [4] | Some APs. Between APs to place them on the map, from four anchor APs; or toward FTM tags and badges, started by the AP. Not at 320 MHz, and poor above 70 percent channel use |
+| UWB | Radios on the 9176, 9178 and 9179 APs, active only in listed countries. Downlink TDOA, for indoor wayfinding computed on the client; uplink TDOA, for asset tags located by the infrastructure (from IOS XE 17.18.4) [4] | Not in the guide |
+| BLE | The APs' BLE radios act as gateways for tags and beacons through Cisco Spaces; see [cisco/spaces.md](../vendor-matrix/cisco/spaces.md) | By signal strength: terminals (iBeacon) and tags, computed by a location server or an app |
 
 The other campus vendors are not yet covered here. Cisco's downlink and uplink TDOA are the
 two TDOA cases of 802.15.4 [3], [4].
@@ -146,7 +146,8 @@ two TDOA cases of 802.15.4 [3], [4].
 - [scenarios/campus-network.md](../scenarios/campus-network.md): WLAN.8 Location and WLAN.9
   IoT in the solution file layout.
 - Vendor location: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#location),
-  [cisco/spaces.md](../vendor-matrix/cisco/spaces.md#location).
+  [cisco/spaces.md](../vendor-matrix/cisco/spaces.md#location),
+  [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#location).
 
 ## References
 
@@ -163,3 +164,4 @@ two TDOA cases of 802.15.4 [3], [4].
 
 [5] "Cisco Spaces: Detect and Locate Configuration Guide," chapter "Configure Cisco FastLocate," Cisco, updated Jul. 14, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/spaces/detect-and-locate/b-cisco-cle/m_fastlocate.html (accessed 2026-12-22). Verification: "Configuring Cisco FastLocate" (10 m good RSSI test result; FastLocate does not improve accuracy itself, updates more often than once in 30 seconds improve it; central and FlexConnect WLANs; supported APs).
 
+[6] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > Wireless Location Configuration > Understanding Wireless Location (Overview of Wireless Location Technologies, Table 1; Wi-Fi Terminal Location; FTM AP Self-Calibration; Network-side FTM Location; Bluetooth Terminal Location; Bluetooth Tag Location); … > Configuration Precautions for Wireless Location (Table 2). Confirmed Dec. 23, 2026.

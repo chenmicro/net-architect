@@ -179,6 +179,15 @@ interface and asks for it on the member ports follows this model.
   - No switch-to-host MACsec in SD-Access.
   - Details in
     [cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md#link-encryption).
+- **Huawei CloudEngine S and AirEngine (V600R026C00)** [4], [5]:
+  - Keys: switch to switch with a static CAK; host to switch from 802.1X; switch to AP with a static CAK on some
+    Wi-Fi 7 APs.
+  - Ciphers: GCM-AES-128 and -256 with and without XPN, SM4 on some series; host to switch GCM-AES-128 only.
+  - The MKA version is not documented.
+  - Must-secure by default; the AP needs should-secure.
+  - The replay window is 0 on the switch and 1024 on the AP.
+  - Port support varies within a series; see
+    [huawei/campus-switch.md](../vendor-matrix/huawei/campus-switch.md#link-encryption).
 - **Cisco Secure Client Network Access Manager** is the host-side 802.1X supplicant with
   MACsec on wired links, on Windows; see [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md).
 
@@ -225,3 +234,7 @@ interface and asks for it on the member ports follows this model.
 [2] "IEEE Standard for Local and Metropolitan Area Networks—Port-Based Network Access Control," IEEE Std 802.1X-2020 (Revision of IEEE Std 802.1X-2010, incorporating IEEE Std 802.1Xbx-2014 and IEEE Std 802.1Xck-2018), approved Jan. 30, 2020; ISBN 978-1-5044-6440-6. doi: 10.1109/IEEESTD.2020.9018454. [Online]. Available: https://doi.org/10.1109/IEEESTD.2020.9018454 — §5.10 to §5.12 (MKA requirements and options, 128- and 256-bit CAKs, PSKs, group CAs, in-service upgrades, virtual ports); §6.2 (key hierarchy CAK, CKN, ICK, KEK, SAK; EAP-derived CAK and CKN; group CAK rules); §6.3.3 (PSKs); §6.5 (link aggregation); Clause 7 (deployment models 7.1 to 7.7; 7.3.1 no interruption on reauthentication); §9.5 and Table 9-2 (key server election and priorities); §9.6 to §9.8 (MACsec desired and protect, cipher suite and offset selection, Null cipher suite, SAK distribution, PendingPNExhaustion 0xC000 0000); Table 9-3 (MKA timers); §11.1.1, Table 11-1 and §11.1.4 (EAPOL group addresses, EtherType 88-8E); §11.11 (EAPOL-MKA, MKA versions 1 to 3).
 
 [3] "Security Configuration Guide, Cisco IOS XE 26.x.x (Catalyst 9300 Switches)," Cisco, PDF modified Dec. 3, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/26-x/configuration_guide/sec/b_26x_sec_9300_cg.html (accessed 2026-12-12). Verification: "Configuring MACsec Encryption" (restrictions: EtherChannel, MKA version 1 only, Network Advantage ciphers, XPN not switch-to-host, no switch-to-host in SD-Access or overlays, should-secure PSK switch-to-switch only; MKA and SAP).
+
+[4] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > Security Configuration > MACsec Configuration (Configuration Precautions for MACsec, Table 1; Default Settings for MACsec; Enabling Device-to-Device MACsec; Enabling Device-to-Client MACsec; Modifying MACsec Parameters). Confirmed Dec. 23, 2026.
+
+[5] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > WLAN Security Configuration > Configuration Precautions for WLAN Security (Table 2, MACsec); > Configuring MACsec on AP Wired Interfaces. Confirmed Dec. 23, 2026.

@@ -120,6 +120,17 @@ What an interface does with arriving markings when no QoS policy is configured:
 | HPE Aruba CX 5420/6200/6300/6400 (AOS-CX 10.19) | Trust none | Ignores all packet headers and gives every packet the local priority of CoS map entry 0 [21] |
 | Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22] |
 
+### Tunnel and Wi-Fi defaults
+
+| Platform (release) | Mapping | Default | Against the standard |
+|---|---|---|---|
+| Huawei CloudEngine S (V600R026C00) | DSCP to VXLAN outer header | Outer DSCP 0; a command on the VXLAN interface copies the inner DSCP [19] | The underlay does not see the class; the uniform model would copy it [14] |
+| Huawei AirEngine APs (V200R026C00) | Client to network | DSCP = UP × 8 [23] | RFC 8325 forbids deriving the DSCP from the UP [8] |
+| Huawei AirEngine APs (V200R026C00) | Network to client | UP = DSCP ÷ 8, so EF goes to UP 5, video [23] | RFC 8325 maps EF to UP 6 [8] |
+
+Both AP mappings can be changed; see
+[campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking).
+
 ### Application recognition
 
 Each vendor's recognition engine has its own application list and IDs [9]; a multi-vendor
@@ -140,7 +151,8 @@ application, is what the vendors share.
 4. **Wi-Fi upstream: pass DSCP, not UP.** Do not let the AP derive DSCP from the client's UP;
    pass the client DSCP through where it is trusted, or re-mark it [8].
 5. **Check every tunnel.** VXLAN, CAPWAP and WAN tunnels each decide whether the outer DSCP
-   follows the inner one [14]; the underlay queues on the outer DSCP only.
+   follows the inner one [14]; the underlay queues on the outer DSCP only. The default can be to send
+   everything as best effort ([Tunnel and Wi-Fi defaults](#tunnel-and-wi-fi-defaults)).
 6. **Data center versus campus.** A data center fabric usually has few classes and a lossless
    class for RoCEv2 ([roce.md](roce.md)); a campus has more classes, trust boundaries at the
    access ports, and shaping at the WAN edge.
@@ -196,10 +208,12 @@ application, is what the vendors share.
 
 [18] "Cisco Nexus 9000 Series NX-OS Quality of Service Configuration Guide, Release 10.6(x)," Cisco, PDF modified Nov. 23, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/106x/configuration/qos/cisco-nexus-9000-series-nx-os-quality-of-service-configuration-guide-106x.html (accessed 2026-12-11). Verification: Configuring Marking > About Marking > Trust Boundaries; Configuring Marking > Configuring DSCP Port Marking ("The default behavior of the device is to preserve the DSCP value or to trust DSCP"; DSCP trusted on Layer 3 ports).
 
-[19] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > QoS Configuration > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1: trusted priority in Layer 2 and Layer 3 mode, PHB-to-DSCP mapping of outgoing packets disabled, interface priority 0; Table 4: internal priority to queue); > Configuring DiffServ Domain-based Priority Mapping > Specifying the Packet Priority Trusted on an Interface. Confirmed Dec. 11, 2026.
+[19] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > QoS Configuration > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1: trusted priority in Layer 2 and Layer 3 mode, PHB-to-DSCP mapping of outgoing packets disabled, interface priority 0; Table 4: internal priority to queue); > Configuring DiffServ Domain-based Priority Mapping > Specifying the Packet Priority Trusted on an Interface. Confirmed Dec. 11, 2026. VXLAN: > VXLAN Configuration > Understanding VXLAN > VXLAN QoS (outer DSCP value 0 by default); Command Reference > QoS > qos phb marking dscp disable. Confirmed Dec. 23, 2026.
 
 [20] "CloudEngine 9800, 8800, and 6800 Series Switches Product Documentation," Huawei, V300R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100611778). Verify in: Configuration > Configuration Guide > QoS Configuration > Priority Mapping Configuration > Default Settings for Priority Mapping (Table 1); > Configuring DiffServ Domain-based Priority Mapping > Specifying the Packet Priority Trusted on an Interface. Confirmed Dec. 11, 2026.
 
 [21] "Quality of Service Guide, AOS-CX 10.19, 5420, 6200, 6300, 6400 Switch Series," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-commands/qos-trust.html (accessed 2026-12-11). Verification: QoS commands > qos trust (parameter `none`: "Ignores all packet headers ... CoS map entry 0. Default."); QoS overview > QoS on the switch > QoS trust.
 
 [22] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-11). Verification: Quality of Service > Configuring Traffic Groups > Enabling and Disabling 802.1p Examination ("enabled by default"); > Enabling and Disabling Diffserv Examination ("disabled by default"), pp. 1452–1453.
+
+[23] "WLAN Product Documentation," Huawei, V200R026C00, Issue 02, Nov. 6, 2026 (HedEx library EDOC1100608660). Verify in: Configuration > Configuration Guide > QoS Configuration Guide > WLAN QoS Configuration > Configuring WLAN QoS > Configuring Priority Mapping (Table 1, Table 5; default trust dot11e upstream and DSCP downstream). Confirmed Dec. 23, 2026.

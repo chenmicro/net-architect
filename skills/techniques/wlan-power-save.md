@@ -86,12 +86,12 @@ their frame exchanges into service periods [1].
 
 ## Cross-vendor / variants
 
-| | Cisco Catalyst 9800, IOS XE 26.x [2] |
-|---|---|
-| U-APSD | Active automatically when WMM is enabled |
-| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) |
-| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients |
-| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) |
+| | Cisco Catalyst 9800, IOS XE 26.x [2] | Huawei WAC, V600R026C00 [4] |
+|---|---|---|
+| U-APSD | Active automatically when WMM is enabled | On by default, needs WMM; can be turned off per SSID |
+| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) | Off by default, enabled per SSID |
+| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients | Not studied |
+| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) | AP sleep in hours recommended by iMaster NCE-CampusInsight; see [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#power-saving) |
 
 The other campus vendors are not yet covered here.
 
@@ -127,3 +127,5 @@ The other campus vendors are not yet covered here.
 [2] "Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide, Cisco IOS XE 26.x," Cisco, updated Oct. 7, 2026 (PDF modified Dec. 8, 2026). [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/26-1/configuration-guide/wl-26-1-cg.html (accessed 2026-12-22). Verification: "Unscheduled Automatic Power Save Delivery" (automatic with WMM); "Target Wake Time" (feature history 17.2.1, disabled by default, individual, solicited, unsolicited and broadcast TWT, per-band and per-WLAN commands); "802.11v" (BSS max idle period, protected mode, DMS, Apple iOS 7 prerequisite); "AP Power Save" (calendar profiles, client wakeup threshold, spatial streams, PoE power policies).
 
 [3] "IEEE Standard for Information Technology—Telecommunications and Information Exchange between Systems—Local and Metropolitan Area Networks—Specific Requirements—Part 11: Wireless LAN Medium Access Control (MAC) and Physical Layer (PHY) Specifications—Amendment 2: Enhancements for Extremely High Throughput (EHT)," IEEE Std 802.11be-2024 (Amendment to IEEE Std 802.11-2024 as amended by IEEE Std 802.11bh-2024), approved Sept. 26, 2024; ISBN 979-8-8557-1956-7 (PDF). [Online]. Available: https://ieeexplore.ieee.org/document/11090080 — §35.3.1 (operating parameters selected at the MLD level: listen interval, WNM sleep interval). Standard.
+
+[4] "WLAN AC, Fit AP AirEngine X700 Product Documentation," Huawei, V600R026C00, Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608785). Verify in: Configuration > CLI Configuration Guide > WLAN Configuration > SSID Management Configuration > Configuring an SSID Profile (U-APSD enabled, TWT disabled by default); … > AP Management Configuration > Waking Up APs in Sleep State; References > Command Reference > twt enable, u-apsd disable. Confirmed Dec. 23, 2026.

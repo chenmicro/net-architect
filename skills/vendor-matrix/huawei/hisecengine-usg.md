@@ -1,7 +1,8 @@
 # Huawei HiSecEngine USG Firewalls
 
 **Scope: HiSecEngine USG6000F and USG6000G, V600R026C00** [1]. This file records what the
-product documentation says about two-device hot standby and the inter-DC cluster. See the
+product documentation says about two-device hot standby, the inter-DC cluster and zero trust
+(ZTNA). See the
 [Huawei hub](huawei.md) for other product lines.
 
 ## Version and models
@@ -157,6 +158,48 @@ when a cluster is unavailable [1]:
   example during the first batch backup or a CPU fault.
 - **Dynamic routes:** the cluster raises its route cost or MED while unavailable.
 
+## Zero trust (ZTNA)
+
+In V600R026C00 the firewall serves as the Software Defined Perimeter (SDP) gateway of
+Huawei's zero-trust solution: it does not authenticate users itself but works with other
+components [1]. The solution's own component list (SDP controller = iMaster NCE-Campus and
+iMaster NCE-HisecInsight, SDP client = HiSec Endpoint) is in
+[xinghe-security.md](xinghe-security.md#zero-trust-campus-guide).
+
+- **SDP controller:** the SDP client on the endpoint authenticates to the SDP controller,
+  which checks the user against the identity server and delivers trusted user
+  information (source IP, device ID, user and user group) to the gateway. The gateway
+  receives it through the change notification service (`notify-server enable`) [1].
+- **Identity server (conflict):** the firewall documentation names an AAD or ISE server [1];
+  the solution documentation, which takes precedence, allows only AD/LDAP and Google LDAP as
+  external sources (see [xinghe-security.md](xinghe-security.md#zero-trust-campus-guide)).
+- **SecoManager:** delivers the user-based security policies and user information that the
+  gateway enforces [1].
+- **Access to applications:** application-layer proxy tunnels (fixed TCP/UDP ports; not
+  multi-channel protocols such as FTP, nor ping) or network extension tunnels carrying the
+  original IP packets; the proxy gateway is the recommended form of the application proxy.
+  The gateway applies network access control and security policy while the tunnel is set
+  up [1].
+- **SDP network access:** at a campus ingress the gateway can check all traffic other than
+  SDP tunnel-proxy traffic (trusted proxy traffic that supports SPA) and permit only
+  authenticated users or whitelisted traffic [1].
+
+Precautions [1]:
+
+- **Licence:** zero trust is not under licence control.
+- **Models:** USG6800G (USG-AR8720F-H32Y4C4D, USG6855G, USG6875G, USG6885G), USG6500F
+  (USG6525F, USG6555F, USG6565F, USG6585F, USG6585F-B), USG6500G (USG6570G-D, USG6590G-D),
+  USG6600F (USG6615F, USG6625F, USG6635F, USG6636F, USG6655F, USG6656F, USG6685F,
+  USG6686F) and USG6700F (USG6710F, USG6715F, USG6725F).
+- **Interfaces:** the management interface can't carry zero-trust proxy traffic; use two
+  service interfaces, one towards users and one towards the zero-trust proxy service.
+- **Sessions:** enabling zero trust affects only new sessions.
+- **Proxy service failure:** `iam-down action permit` lets user traffic through while the
+  zero-trust proxy service is unavailable.
+- **Virtual systems:** zero-trust functions other than SDP work only in the public system.
+- **Hot standby:** if the virtual server IP is in the VRRP group's subnet, bind the virtual
+  server to that VRRP group.
+
 ## References
 
 [1] "HiSecEngine USG6000F, USG6000G Product Documentation," Huawei, V600R026C00, Issue 01,
@@ -171,6 +214,10 @@ when a cluster is unavailable [1]:
     Overview of the Inter-DC Cluster; > Understanding the Inter-DC Cluster > Basic Concepts,
     Cluster Heartbeat Interface, Cluster Networking, Status Information Backup > Session
     Backup When Forward and Return Paths Are Different, Cluster Traffic Diversion > Traffic
-    Diversion Between Clusters, Feature List; > Configuration Precautions for CSS.
+    Diversion Between Clusters, Feature List; > Configuration Precautions for CSS; zero
+    trust: Configuration > Configuration Guide > Security Protection Configuration > Zero
+    Trust Configuration > Understanding Zero Trust; > Configuration Precautions for Zero
+    Trust; > Configuring the SDP Gateway Globally; > Configuring an Application Service
+    Proxy Based on a Proxy Gateway (zero trust confirmed Dec. 22, 2026).
 
 Confirmed Nov. 13, 2026.

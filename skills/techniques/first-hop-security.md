@@ -80,17 +80,18 @@ the DHCP snooping bindings, on untrusted ports. The ARP mechanism itself is in
 
 ## Cross-vendor / variants
 
-| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) |
-|---|---|
-| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN |
-| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) |
-| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings |
-| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN |
-| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard |
-| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) |
+| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) | Huawei CloudEngine S (V600R026C00) [8] |
+|---|---|---|
+| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN | DHCP snooping table and a separate ND snooping table; static entries by hand |
+| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) | DHCP snooping, with IPSG (any mix of IP, MAC, interface and VLAN, on ports or VLANs) |
+| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings | ND snooping: binds an address from its DAD message, if the prefix was announced on a trusted port; SAVI |
+| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN | IPv6 RA guard; ND snooping also drops RAs on untrusted ports |
+| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard | DHCPv6 snooping with trusted interfaces |
+| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) | Dynamic ARP inspection against the DHCP snooping table |
 
-The Cisco facts and limits are in
-[cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md#first-hop-security).
+The facts and limits are in [cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md#first-hop-security)
+and [huawei/campus-switch.md](../vendor-matrix/huawei/campus-switch.md#first-hop-security), with Huawei's limits in
+a VXLAN fabric, M-LAG and VRRP.
 
 ## Design considerations
 
@@ -131,3 +132,5 @@ The Cisco facts and limits are in
 [6] F. Gont, "Implementation Advice for IPv6 Router Advertisement Guard (RA-Guard)," RFC 7113, February 2014; Informational, updates RFC 6105. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7113 — §2 (evasion with extension headers and fragmentation); §3 (rules: pass non-link-local sources and hop limit other than 255, parse the whole header chain without a byte limit, drop first fragments without the full chain).
 
 [7] F. Gont, W. Liu, and G. Van de Velde, "DHCPv6-Shield: Protecting against Rogue DHCPv6 Servers," RFC 7610, August 2015; BCP 199. [Online]. Available: https://www.rfc-editor.org/rfc/rfc7610 — Abstract (filtering DHCPv6 server messages at the Layer 2 device, analogous to IPv4 DHCP snooping); §4 (ports explicitly configured to receive server messages); §5 (parse the whole header chain, drop incomplete first fragments).
+
+[8] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > IP Addresses and Services Configuration > DHCP Snooping Configuration (Understanding DHCP Snooping), > ND Snooping Configuration (Understanding ND Snooping; Defense Against RA Attacks), > ARP Security Configuration (Understanding Dynamic ARP Inspection), > IPv6 RA Guard Configuration, > SAVI Configuration; > Security Configuration > IPSG Configuration (Understanding IPSG, Tables 1 and 2); Configuration Precautions of each. Confirmed Dec. 23, 2026.

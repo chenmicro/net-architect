@@ -8,7 +8,8 @@ cannot run a supplicant fall back to MAC authentication or a web portal, which n
 defines. The server can change or end a session later with RADIUS Change of Authorization.
 A group tag (SGT in Cisco's implementation) takes policy away from IP addresses and VLANs;
 its transport is below. NAC products: Cisco ISE in
-[cisco/ise.md](../vendor-matrix/cisco/ise.md).
+[cisco/ise.md](../vendor-matrix/cisco/ise.md) and Huawei iMaster NCE-Campus in
+[huawei/nce-campus.md](../vendor-matrix/huawei/nce-campus.md).
 
 ## 802.1X and EAP
 
@@ -154,6 +155,16 @@ part in group policy [1]:
 - **Cisco TrustSec** defines all three transports above [1].
 - Other vendors' implementations of the VXLAN group policy header (for example Huawei
   CloudEngine) are compared in [vxlan.md](vxlan.md).
+- **Huawei CloudCampus** (NCE-Campus V300R026C00) does not use CMD or SXP [19]:
+  - The group (security group, *UCL group* on the device) is assigned with Huawei RADIUS attribute 26-160.
+  - Between VXLAN edge nodes it travels in the VXLAN header.
+  - A device that did not authenticate the client learns address-to-group entries from the controller
+    over the IP-Group channel, IPv4 only.
+  - With Cisco ISE as the NAC server, NCE-Campus reads SGTs and sessions over pxGrid and converts them to
+    IP-Group entries.
+- **RadSec differs by product.** Huawei supports RADIUS over TLS on V600R026C00 WACs and APs, and names no switch
+  [19]; Cisco ISE 3.5 documents DTLS only ([cisco/ise.md](../vendor-matrix/cisco/ise.md#endpoint-authentication)).
+  The two do not meet, so plan another protection between them.
 - What ISE sends to network devices (SGTs, SGACLs, IP-SGT bindings over SXP) is in
   [cisco/ise.md](../vendor-matrix/cisco/ise.md).
 
@@ -243,3 +254,5 @@ part in group policy [1]:
 [17] A. DeKok, "RADIUS/1.1: Leveraging Application-Layer Protocol Negotiation (ALPN) to Remove MD5," RFC 9765, April 2025; Experimental, updates RFCs 2865, 2866, 5176, 6613, 6614, 7360. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9765 — Abstract (ALPN for RADIUS over (D)TLS; no shared secret, no MD5 packet authentication or attribute obfuscation; RADIUS/UDP and RADIUS/TCP unchanged).
 
 [18] A. DeKok, "Deprecating Insecure Practices in RADIUS," IETF Internet-Draft draft-ietf-radext-deprecating-radius-10, July 3, 2026; intended Standards Track. [Online]. Available: https://datatracker.ietf.org/doc/draft-ietf-radext-deprecating-radius/ — Abstract (BlastRADIUS, MD5 no longer acceptable); §3.3 (MS-CHAP and EAP-MSCHAPv2 equivalent to clear-text passwords, not to be used outside RadSec or a TLS tunnel such as PEAP or TTLS); Appendix B.1 (Message-Authenticator in all Access-Request packets, "require Message-Authenticator" flag). Datatracker checked 2026-12-12: no RFC number.
+
+[19] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: NCE Function Configuration Guide > Admission Management > Free Mobility (Free Mobility Fundamentals; Device and Feature Requirements of Free Mobility; Configuring a Security Group); > Access Authentication Networking (Tables 1 and 2, RadSec notes); > Admission Resource > Passive Identity Service > Configuring a pxGrid Connection. Confirmed Dec. 23, 2026.
