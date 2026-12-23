@@ -82,6 +82,50 @@ sold on their own; Secure Client is not bundled. The details are in each service
 | Cisco Secure Client | Endpoint agent: 802.1X supplicant (Network Access Manager) and ISE posture | Secure Client 5.1 | [secure-client.md](secure-client.md) |
 | Cisco Secure Network Analytics | Flow analytics: identifies users and devices behind flows through ISE, and quarantines through ISE ANC | 7.6.1; hardware or Virtual Edition appliances | [secure-network-analytics.md](secure-network-analytics.md) |
 
+## Feature names
+
+The vendor's own names for its features, so that a name from a brochure or a tender can be found.
+The sources are in the linked sections.
+
+| Area | Name | What it is | Where |
+|---|---|---|---|
+| LAN | SD-Access | The fabric: LISP, VXLAN and group policy, run by Catalyst Center | [Overlay](#overlay) |
+| LAN | TrustSec, SGT, SGACL | Policy by group: the tag of a group, and the rules between groups | [Wired policy enforcement](#wired-policy-enforcement) |
+| LAN | Fabric in a Box | Border, control plane and edge on one switch or stack | [Fabric roles by level](#fabric-roles-by-level) |
+| LAN | Extended node | Layer 2 switch attached to a fabric edge node | [Fabric roles by level](#fabric-roles-by-level) |
+| LAN | SD-Access transit | Joins fabric sites and keeps the group tag | [Transits](#transits) |
+| LAN | Common Policy | Exchange of groups between ISE and Cisco ACI | [ACI integration (Common Policy)](ise.md#aci-integration-common-policy) |
+| LAN | StackWise, StackWise Virtual | Stacking of access switches; two larger switches run as one | [Access](campus-switch.md#access) |
+| LAN | StackPower | Shares power supplies in a stack | [Access](campus-switch.md#access) |
+| LAN | UPOE, UPOE+ | PoE of 60 W and 90 W per port | [Ports and PoE](campus-switch.md#ports-and-poe) |
+| WLAN | FlexConnect | The access point switches traffic locally | [Forwarding](campus-wlan.md#forwarding) |
+| WLAN | RRM, AI-enhanced RRM | Channel, width and power, on the controller or computed in Cisco's cloud | [RF optimization](campus-wlan.md#rf-optimization) |
+| WLAN | Flexible radio assignment (FRA) | Moves a redundant radio to another band or task | [RF optimization](campus-wlan.md#rf-optimization) |
+| WLAN | CleanAir, event-driven RRM | Detects interference and changes the channel within 30 seconds | [RF optimization](campus-wlan.md#rf-optimization) |
+| WLAN | FastLocate | Locates clients from data packets, not only probes | [Location](campus-wlan.md#location) |
+| WLAN | Cisco Spaces | Cloud service for location and IoT | [spaces.md](spaces.md) |
+| Security | Easy Connect (PassiveID) | Learns the wired user from the Active Directory login | [Endpoint authentication](ise.md#endpoint-authentication) |
+| Security | IBNS 2.0 | Port authentication framework of the switches | [Endpoint authentication](campus-switch.md#endpoint-authentication) |
+| Security | Identity PSK | One Wi-Fi key per device or group | [Endpoint authentication](campus-wlan.md#endpoint-authentication) |
+| Security | NEAT | A compact switch authenticates to the switch above | [Infrastructure device authentication](campus-switch.md#infrastructure-device-authentication) |
+| Security | SISF | Device tracking on switches, the basis of first-hop security | [First-hop security](campus-switch.md#first-hop-security) |
+| Security | AI Endpoint Analytics | Classifies endpoints and detects spoofing, in Catalyst Center | [Endpoint identification](catalyst-center.md#endpoint-identification) |
+| Security | Multi-factor classification (MFC) | Endpoint attributes of ISE for authorization rules | [Endpoint identification](ise.md#endpoint-identification) |
+| Security | pxGrid | Shares sessions and groups of ISE with other products | [pxGrid](ise.md#pxgrid) |
+| Security | Adaptive Network Control (ANC) | Quarantines an endpoint from ISE | [Threat containment](ise.md#threat-containment) |
+| Security | aWIPS | Detects wireless attacks | [WLAN security](campus-wlan.md#wlan-security) |
+| Application | NBAR2, AVC | Recognises applications | [Application recognition](campus-switch.md#application-recognition) |
+| Application | Fastlane+ | Schedules the uplink of clients that report their buffers | [Queuing and scheduling](campus-wlan.md#queuing-and-scheduling) |
+| Application | Air Time Fairness | Shares airtime by percentage | [Queuing and scheduling](campus-wlan.md#queuing-and-scheduling) |
+| O&M | Plug and Play (PnP) | First configuration of a new device | [Zero-touch onboarding](catalyst-center.md#zero-touch-onboarding) |
+| O&M | Catalyst Assurance | Health of clients, devices and applications | [Monitoring and troubleshooting](catalyst-center.md#monitoring-and-troubleshooting) |
+| O&M | Tracked clients | Reports when a listed client connects or disconnects | [Client health](catalyst-center.md#client-health) |
+| O&M | Intelligent Capture | Packet and spectrum capture by access points | [Intelligent Capture](catalyst-center.md#intelligent-capture) |
+| O&M | AI Network Analytics | Baselines and comparisons from Cisco's cloud | [AI Network Analytics](catalyst-center.md#ai-network-analytics) |
+| O&M | Machine Reasoning Engine | Works through the cause of an issue | [Issues and events](catalyst-center.md#issues-and-events) |
+| O&M | ThousandEyes | Tests from agents on switches | [thousandeyes.md](thousandeyes.md) |
+| O&M | Cisco AI Assistant | The assistant in Catalyst Center | [AI assistant](#ai-assistant) |
+
 ## LAN
 
 ### Overlay
@@ -482,6 +526,17 @@ and SSID for the wireless, and turns it into each device's QoS configuration [13
 it pushes the marking policy only [13]. See
 [catalyst-center.md](catalyst-center.md#application-policy).
 
+**Priority users (VIPs).** The documents read have no VIP type. The parts are:
+
+- **Priority.** ISE returns a QoS policy or rate limit for the user, which the controller applies to
+  that client. The limits, such as dropped TCP packets on some SSIDs and rules per flow instead of
+  per client in the fabric, are in [campus-wlan.md](campus-wlan.md#application-policy) and
+  [campus-wlan.md](campus-wlan.md#queuing-and-scheduling). It raises priority and reserves no
+  airtime.
+- **Watching.** Catalyst Assurance keeps a list of tracked clients. It reports when one connects or
+  disconnects, not when its experience is poor; see
+  [catalyst-center.md](catalyst-center.md#client-health).
+
 ## O&M
 
 ### Management platform
@@ -502,6 +557,27 @@ services and the fabric; see
 [catalyst-center.md](catalyst-center.md#monitoring-and-troubleshooting). ThousandEyes agents on
 the switches add network, DNS and BGP tests, with or without Catalyst Center; see
 [thousandeyes.md](thousandeyes.md#monitoring-and-troubleshooting).
+
+### AI assistant
+
+Catalyst Center has its own AI Assistant; AI Canvas in Cisco Cloud Control works across Cisco's
+products.
+
+| Question for the design | Answer |
+|---|---|
+| What does it do? | Answers questions, investigates faults and recommends the next steps |
+| Does it change the network? | The AI Assistant recommends; AI Canvas can run a workflow once an operator confirms it |
+| Cloud or on premises? | Both need Cisco's cloud, also with an on-premises Catalyst Center |
+| Where does the data go? | Mainly to the United States, for the AI Assistant wherever the customer is |
+| What does it cost? | No licence of its own; the answers depend on the tier of the features behind them |
+
+- **Ask the customer about the data location first.** Where network data may not leave the country,
+  leave both out; Catalyst Assurance on site does the analysis.
+- **Do not plan AI Canvas outside the United States** until Cisco releases it there.
+- **Opt out of training in writing** if the customer wants it: the permission is on by default,
+  although Cisco does not use it today.
+
+Details and sources are in [catalyst-center.md](catalyst-center.md#ai-assistant).
 
 ## Sizing
 

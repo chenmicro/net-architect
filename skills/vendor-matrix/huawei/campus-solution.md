@@ -59,6 +59,47 @@ counting every member of a stack [1].
 DHCP is not among them: neither the controller nor the analyzer provides a DHCP server, so the
 campus needs its own [1].
 
+## Feature names
+
+The vendor's own names for its features, so that a name from a brochure or a tender can be found.
+The sources are in the linked sections.
+
+| Area | Name | What it is | Where |
+|---|---|---|---|
+| Licensing | N1 mode | Licence packages for devices, controller and analyzer | [Business model](#business-model) |
+| LAN | Free mobility | Policy by security group instead of address | [Wired policy enforcement](#wired-policy-enforcement) |
+| LAN | IP-Group | Address-to-group entries for a device that did not authenticate the user | [Wired policy enforcement](#wired-policy-enforcement) |
+| LAN | Policy association | An extended node enforces admission for the edge node above | [Wired policy enforcement](#wired-policy-enforcement) |
+| LAN | CSS, M-LAG | Two switches run as one; two switches share link aggregations | [Chassis ladder](campus-switch.md#chassis-ladder) |
+| LAN | Remote unit (RU) | Port extension of a central switch | [Access](campus-switch.md#access) |
+| WLAN | Native WAC | WLAN controller inside a switch | [Control model](#control-model) |
+| WLAN | Leader AP | An access point that controls a small site | [Access controllers](campus-wlan.md#access-controllers) |
+| WLAN | Navi AC | A central controller that takes the guest traffic | [Forwarding](campus-wlan.md#forwarding) |
+| WLAN | Smart roaming, AI roaming | Moves sticky clients; predicts the move from the client's profile | [Roaming](campus-wlan.md#roaming) |
+| WLAN | ASFN | All access points look like one, so clients never roam | [Roaming](campus-wlan.md#roaming) |
+| WLAN | Zero-roaming systems | One radio set feeds many rooms | [Zero-roaming systems](campus-wlan.md#zero-roaming-systems) |
+| WLAN | Radio calibration, big-data calibration | Channel, width and power, with a forecast from CampusInsight | [RF optimization](campus-wlan.md#rf-optimization) |
+| WLAN | iCSSR | Access points on one channel coordinate, for wide channels in dense sites | [RF optimization](campus-wlan.md#rf-optimization) |
+| WLAN | Wi-Fi optimization agent | Tunes the radio network, with or without approval | [AI assistant](campusinsight.md#ai-assistant) |
+| WLAN | CSI sensing | Detects people from the Wi-Fi channel | [Power saving](campus-wlan.md#power-saving) |
+| Security | PPSK, DPSK, RPSK | One Wi-Fi key per device, kept on the WAC or on the RADIUS server | [WLAN security](campus-wlan.md#wlan-security) |
+| Security | Wi-Fi Shield | Jamming signal that stops eavesdropping | [WLAN security](campus-wlan.md#wlan-security) |
+| Security | iGuard | An access point model with Wi-Fi Shield | [WLAN security](campus-wlan.md#wlan-security) |
+| Security | Terminal identification | Classifies endpoints | [Endpoint identification](campus-switch.md#endpoint-identification) |
+| Security | SmartAD, terminal anti-spoofing | Learns the traffic of simple endpoints and reports what departs from it | [Threat containment](campus-switch.md#threat-containment) |
+| Security | HiSec Endpoint | Endpoint agent: 802.1X, compliance check, antivirus | [hisec-endpoint.md](hisec-endpoint.md) |
+| Application | SAC | Recognises applications | [Application recognition](campus-switch.md#application-recognition) |
+| Application | Intelligent multimedia scheduling | Sends voice and video first on Wi-Fi | [Queuing and scheduling](campus-wlan.md#queuing-and-scheduling) |
+| Application | VIP users, FastPass | Reserved airtime and time slices for named users | [Queuing and scheduling](campus-wlan.md#queuing-and-scheduling) |
+| Application | Intelligent HQoS | Scheduling template per user group | [Application policy](nce-campus.md#application-policy) |
+| Application | Key Service Assurance | One page for recognition, policy and measurement | [Application policy](nce-campus.md#application-policy) |
+| O&M | iPCA 2.0 | Measures loss and delay of real packets, hop by hop | [Application quality](campusinsight.md#application-quality) |
+| O&M | iFlow | Quality of TCP flows, measured on the switch | [Application recognition](campus-switch.md#application-recognition) |
+| O&M | AQM | Simulated tests from the switch to a server | [Application recognition](campus-switch.md#application-recognition) |
+| O&M | Packet Event | Gives the reason for a drop on the switch | [Application recognition](campus-switch.md#application-recognition) |
+| O&M | Digital map | Sites, devices, links and users on one map | [Features](nce-campus.md#features) |
+| O&M | Network O&M Copilot, Aico, NetMaster | The assistant, its name on screen, and its server | [AI assistant](#ai-assistant) |
+
 ## LAN
 
 ### Overlay
@@ -443,6 +484,18 @@ NCE-Campus sends the policy for the switches; for Fit APs it is set on the WAC. 
 therefore entered twice, and the two have to be compared by hand; see
 [nce-campus.md](nce-campus.md#application-policy).
 
+**Priority users (VIPs)** are a function of the solution:
+
+- **Recognized** by an authorization result of their own on NCE-Campus, for a user, guest or MAC
+  address ([nce-campus.md](nce-campus.md#application-policy)).
+- **In the air** they share reserved airtime and can join a full SSID. The guaranteed time slices
+  cover five users, on one AP per channel and area, so plan them for a boardroom, not a floor
+  ([campus-wlan.md](campus-wlan.md#queuing-and-scheduling)).
+- **Watched** in CampusInsight, with a list and alarms of their own
+  ([campusinsight.md](campusinsight.md#clients)).
+- **Not for devices managed through SNMP**
+  ([nce-campus.md](nce-campus.md#device-support)).
+
 ## O&M
 
 ### Management platform
@@ -489,6 +542,28 @@ through option 43. Import the serial numbers in advance; see
 
 See [campusinsight.md](campusinsight.md#monitoring-and-troubleshooting) and
 [nce-campus.md](nce-campus.md#monitoring-and-troubleshooting).
+
+### AI assistant
+
+The Network O&M Copilot answers questions; the Wi-Fi optimization agent of CampusInsight changes
+radio settings.
+
+| Question for the design | Answer |
+|---|---|
+| What does it do? | Answers questions on network data and the customer's own documents |
+| Does it change the network? | The Copilot does not; the Wi-Fi optimization agent does, with or without approval |
+| Cloud or on premises? | On premises, on a NetMaster server of its own |
+| Where does the data go? | It can stay on site with the built-in model; with the customer's own model, to where that model runs |
+| What does it cost? | A value-added licence, a server, and NCE-Campus as a cluster |
+
+- **It is the option to check where data may not leave the site.** The model can run there, on a
+  server of 1,200 to 5,000 W. Settle two points with Huawei first: the use policy allows it to
+  collect usage data, and the documents do not say whether an on-premises server sends any.
+- **Not for a small campus.** NCE-Campus on a single node cannot run it.
+- **Plan upgrades as one step** for NCE-Campus, CampusInsight and NetMaster; with different versions
+  the Copilot stops working.
+
+Details and sources are in [campusinsight.md](campusinsight.md#ai-assistant).
 
 ## Sizing
 

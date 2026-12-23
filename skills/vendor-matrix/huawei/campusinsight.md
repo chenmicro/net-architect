@@ -5,7 +5,8 @@ CloudCampus Solution V100R026C00, in the on-premises form integrated with iMaste
 It collects metrics, logs and flow data from switches, WACs and APs, and turns them into health
 scores, issues with likely causes, client history and application quality. The file covers how it
 attaches, platforms, scale, placement, high availability, licensing, and its part in the solution's
-RF optimization and Monitoring and troubleshooting sections. It follows the product file layout in
+RF optimization, Monitoring and troubleshooting and AI assistant sections. It follows the product
+file layout in
 [campus-network.md](../../scenarios/campus-network.md#product-files).
 
 The controller is in [nce-campus.md](nce-campus.md), the solution as a whole in
@@ -219,7 +220,7 @@ iPCA 2.0 by application the guides disagree, see [Open items](#open-items).
 | Terminal dialing test | Wi-Fi test from a phone: signal, speed, ping, web access | CloudCampus APP on Android, which can be downloaded only in China |
 | Spectrum analysis | Non-Wi-Fi interference sources per floor | APs with spectrum analysis |
 | Dashboards and reports | Own charts, scores and scheduled export | — |
-| Network O&M Copilot | Answers questions about the network in plain language | NetMaster server or a customer's own model |
+| Network O&M Copilot | Answers questions about the network in plain language | See [AI assistant](#ai-assistant) |
 
 - **No sensor hardware.** Tests come from switches and phones; the library describes no dedicated
   Wi-Fi sensor.
@@ -256,6 +257,79 @@ All from [1], [2]. What to enable beyond the switch for reporting [2]:
   it works from V600R022C10 [1].
 - The model list per function is in Huawei's Info-Finder and changes with each release [1].
 
+## AI assistant
+
+Huawei's assistant is the **Network O&M Copilot**, called Aico on screen. It runs on a server of its
+own, **NetMaster** (NCE-NetMaster), and is opened from NCE-Campus [2]. It needs CampusInsight for
+its data.
+
+### Functions
+
+| Function | What it does | Starts |
+|---|---|---|
+| Questions in plain language | Queries network data, finds menus and functions, and shows its reasoning with the answer [2] | When asked |
+| Own knowledge | Answers from documents the customer imports: Word, Excel, PDF, Markdown or JSON, up to 1,000 files [2] | When asked |
+| Wi-Fi optimization agent | Watches an area against a target and corrects channel, width and power [1], [2] | By itself |
+
+**The Copilot answers; the agent acts.**
+
+- **Copilot.** The controller guide counts it among the functions that send no configuration to
+  devices [2].
+- **Wi-Fi optimization agent.** It is a function of CampusInsight and works without NetMaster; it
+  can also be linked to the Copilot [2]. It has three modes, from approval of every change to fully
+  automatic, and some changes can be rolled back with one click [1]. Details are in
+  [RF optimization](#rf-optimization).
+
+### Data
+
+| Form | Where the model runs | What leaves the site |
+|---|---|---|
+| Built-in model | On Huawei servers at the customer's site, one node or a cluster [2] | Nothing is needed outside for the answer |
+| Customer's own model | Wherever the customer runs it, reached over its API [2] | Questions and the data for the answer, if the model is in a cloud |
+
+- **Secure the link to an own model.** NCE-Campus also accepts plain HTTP and an API without
+  authentication, and warns against both [2]. Use HTTPS with a key.
+- **Quality.** Huawei recommends its built-in model and says that results with another model may
+  differ [2].
+- **What is kept.** The Copilot stores conversations, to show the history and "to improve subsequent
+  capabilities" [2]. No period is given.
+- **What Huawei may use.** Under the use policy the customer agrees that Huawei may collect, store
+  and analyze data from the use of the AI services, among others to optimize algorithms and develop
+  new functions [2]. It does not say how this works on an on-premises NetMaster; see
+  [Open items](#open-items).
+- **Masking and filters.** Default rules mask private data in the answers and are on from the start;
+  own rules, blacklists and whitelists can be added. Only the administrator and security
+  administrator roles may set them [2]. They check the answer, so they do not keep private data out
+  of the questions; tell users not to enter it.
+
+### Conditions
+
+- **Licence.** The CampusInsight Network O&M Copilot value-added package, and the package of each
+  function it is asked about [2]. The Wi-Fi optimization agent has its own package. The licence
+  guide does not list the Copilot in the on-premises licence models; see [Open items](#open-items).
+- **NCE-Campus as a cluster.** The Smart Agent feature it needs cannot be installed on a single
+  node, nor on Azure or AWS [2]. A small campus on one node therefore has no Copilot.
+- **CampusInsight** in integrated deployment, also with the Smart Agent feature [1], [2].
+- **Same version** of NCE-Campus, CampusInsight and NetMaster, or the Copilot does not work [2].
+  Upgrade them together.
+- **Not in multi-cluster systems.** A regional cluster connected to a global cluster cannot use
+  NetMaster [2].
+- **Server.** NetMaster comes on top of the nodes in [Platforms](#platforms):
+
+  | Form | Server [2] |
+  |---|---|
+  | Built-in model | Huawei TaiShan with inference cards, about 1,200 W; the TaiShan 260 about 5,000 W |
+  | Own model, physical server | 32 x86 or 64 Arm cores, 128 GB memory, 1,920 GB SSD; Huawei EulerOS |
+  | Own model, VM | 64 vCPUs and 128 GB, reserved; FusionCompute only |
+
+  The two guides list different servers for the built-in model: the CampusInsight guide only the
+  TaiShan 260, also for delivery outside China [1]; the controller guide also the 1,200 W models
+  [2]. Plan with 5,000 W until Huawei confirms the model. The distance to it is in
+  [Placement](#placement).
+- **User.** A tenant administrator opens it in NCE-Campus [2].
+- **The customer's own assistant.** The topics read describe connecting the customer's own model,
+  not access for an outside assistant.
+
 ## Open items
 
 - **Application-based iPCA 2.0 on V600 switches.** The CampusInsight guide says that V600 switches
@@ -269,11 +343,19 @@ All from [1], [2]. What to enable beyond the switch for reporting [2]:
   and look for its traffic in CampusInsight.
 - **Latency from devices.** No figure for the path between devices and CampusInsight [1], [2]. It is
   reporting traffic, so delay matters little; check loss and bandwidth on WAN sites.
+- **Copilot: data that Huawei receives.** The use policy allows Huawei to collect and use data from
+  the AI services, but does not say whether an on-premises NetMaster sends any, or how long
+  conversations are kept [2]. Ask Huawei in writing. POC check: block NetMaster's way to the
+  internet, check that it still answers, and look in the firewall log for what it tried to reach.
+  See [AI assistant](#ai-assistant).
+- **Copilot: what to order.** The function's own page requires its value-added package [2]. The
+  licence guide names NetMaster only in the add-on package of the points-based cloud models [2], and
+  not in the on-premises N1 or a-la-carte mode. Ask Huawei for the item to order.
 
 ## References
 
-[1] "iMaster NCE-CampusInsight Product Documentation (Integrated with iMaster NCE-Campus)," Huawei, V100R026C00, Library Version 02, Dec. 15, 2026 (HedEx library EDOC1100609381). Verify in: Precautions (Network Requirements); Product Description > Product Architecture > Logical Architecture; > External Interfaces; > Application Scenarios > On-Premises Scenario; > Features > Network, Clients, Application and Inventory; > Deployment Scheme > Software and Hardware Configurations (server, VM and package tables, and the deployment specifications table); > Software and Hardware Configurations of NetMaster; > Software and Hardware Configurations (DR); > High Reliability > Requirements for High Reliability; > Cluster-based High Reliability of a Single Site > Management Specification Requirements (Table 1); > DR-based High Reliability of Dual Sites > Principles; > Technical Specifications (Table 1). Operation Guide > Performing Configurations for New Tenants and Devices > Performing Configurations for the Wired Access Scenario > Configuring Packet Loss Visualization; > Configuring Application Analysis > Configuring Packet Loss and Delay Measurement Result Reporting on Switches; > Network > Network Experience > Wireless Network Health Overview and Wired Network Health Overview; > Issue Analysis; > Intelligent Calibration > Roaming Calibration; > Clients > Client Overview; > Viewing the Client Journey; > Viewing Protocol Trace; > Application > Application Visibility Overview (Table 2); > Network Traffic Analysis Overview; > Inventory > Network Analysis Tool (Terminal Dialing Test, Network Dialing Test and Packet Event overviews); > Wi-Fi Optimization Agent > Usage Guide. Confirmed Dec. 23, 2026.
+[1] "iMaster NCE-CampusInsight Product Documentation (Integrated with iMaster NCE-Campus)," Huawei, V100R026C00, Library Version 02, Dec. 15, 2026 (HedEx library EDOC1100609381). Verify in: Precautions (Network Requirements); Product Description > Product Architecture > Logical Architecture; > External Interfaces; > Application Scenarios > On-Premises Scenario; > Features > Network, Clients, Application and Inventory; > Deployment Scheme > Software and Hardware Configurations (server, VM and package tables, and the deployment specifications table); > Software and Hardware Configurations of NetMaster; > Software and Hardware Configurations (DR); > High Reliability > Requirements for High Reliability; > Cluster-based High Reliability of a Single Site > Management Specification Requirements (Table 1); > DR-based High Reliability of Dual Sites > Principles; > Technical Specifications (Table 1). Operation Guide > Performing Configurations for New Tenants and Devices > Performing Configurations for the Wired Access Scenario > Configuring Packet Loss Visualization; > Configuring Application Analysis > Configuring Packet Loss and Delay Measurement Result Reporting on Switches; > Network > Network Experience > Wireless Network Health Overview and Wired Network Health Overview; > Issue Analysis; > Intelligent Calibration > Roaming Calibration; > Clients > Client Overview; > Viewing the Client Journey; > Viewing Protocol Trace; > Application > Application Visibility Overview (Table 2); > Network Traffic Analysis Overview; > Inventory > Network Analysis Tool (Terminal Dialing Test, Network Dialing Test and Packet Event overviews); > Wi-Fi Optimization Agent > Usage Guide; Product Description > Features > Wi-Fi Optimization Agent (one-click rollback); Installation Guide > NetMaster (Network O&M Copilot) Installation Guide > Before You Start. Confirmed Dec. 23, 2026.
 
-[2] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: Solution Deployment Guide > High-Quality 10 Gbps Office Campus Network (VXLAN Networking) > Deployment Guide > O&M Deployment > Configuring Campus Network Devices to Report Data to iMaster NCE-Campus (Table 1 to Table 3); > Configuring Intelligent O&M > Configuring Interconnection Between CampusInsight and iMaster NCE-Campus; > Configuring Campus Network Devices to Report Data to CampusInsight > Enabling WACs and Fit APs, and Enabling Switches, to Report Data to iMaster NCE-CampusInsight (Feature Requirements, Table 1 to Table 3); > Experience Assurance Deployment > Configuring Application Fault Demarcation > Example for Configuring Experience Assurance (V600) (Precautions); > Configuring the Intelligent Dialing Test; Learn About Solutions > Knowledge and Concepts > iFlow > Why Do We Need iFlow?; License Usage Guide > License Definition; > Commercial License > Global Perpetual License Usage Guide in the On-Premises Scenario (N1 Mode) > License Control Item. Confirmed Dec. 23, 2026.
+[2] "High-Quality 10 Gbps CloudCampus Solution and iMaster NCE-Campus Product Documentation," Huawei, V300R026C00 (solution V100R026C00), Issue 01, Sep. 30, 2026 (HedEx library EDOC1100608669). Verify in: Solution Deployment Guide > High-Quality 10 Gbps Office Campus Network (VXLAN Networking) > Deployment Guide > O&M Deployment > Configuring Campus Network Devices to Report Data to iMaster NCE-Campus (Table 1 to Table 3); > Configuring Intelligent O&M > Configuring Interconnection Between CampusInsight and iMaster NCE-Campus; > Configuring Campus Network Devices to Report Data to CampusInsight > Enabling WACs and Fit APs, and Enabling Switches, to Report Data to iMaster NCE-CampusInsight (Feature Requirements, Table 1 to Table 3); > Experience Assurance Deployment > Configuring Application Fault Demarcation > Example for Configuring Experience Assurance (V600) (Precautions); > Configuring the Intelligent Dialing Test; Learn About Solutions > Knowledge and Concepts > iFlow > Why Do We Need iFlow?; NCE Function Configuration Guide > iMaster NCE-Campus Initial Configuration > Initial Configurations by a Tenant Administrator > Configuration Methods Supported by iMaster NCE-Campus (network Copilot among the features that deliver no configuration); Installation > NCE-NetMaster > NCE-NetMaster Software and Hardware Configuration Requirements; > Deployment Precautions; > (Optional) Configuring Interconnection Between NCE-NetMaster and a Third-Party Model; Maintenance and Troubleshooting > NCE Maintenance Guide > Maintenance and Monitoring > Tenant-level O&M > Digital Map Mode Overview > Smart Assistant > Network O&M Copilot > Usage Guide; > Use Policy (Huawei's Rights; Personal Data Processing Description); > Intelligent Settings > Importing Online Knowledge and Configuring Security Guardrails (Data Desensitization Settings); > Wi-Fi Optimization Agent; License Usage Guide > License Business Model > MSP-owned Cloud Points-based License and Huawei Public Cloud Points-based License (Add-On); > License Definition; > Commercial License > Global Perpetual License Usage Guide in the On-Premises Scenario (N1 Mode) > License Control Item. Confirmed Dec. 23, 2026.
 
 [3] "CloudEngine S1700, S3700, S5700, and S6700 Product Documentation," Huawei, V600R026C00, Library Version 03, Nov. 20, 2026 (HedEx library EDOC1100613063). Verify in: Configuration > CLI Configuration Guide > Telemetry Configuration > Configuration Precautions for Telemetry; > Native-IP IFIT Configuration (iPCA 2.0 Configuration) > Configuring Application-based Native-IP IFIT Measurement. Confirmed Dec. 23, 2026.

@@ -257,6 +257,22 @@ searched in order [9].
 - **Password change** through EAP-MS-CHAPv2 is off by default, since Windows Server 2025
   domain controllers refuse it with their default settings.
 
+**Easy Connect** [28] identifies a wired Windows user without 802.1X on the PC. It is a feature of
+ISE's passive identity service, in the Essentials licence [3].
+- **How it works.** The switch authenticates the port by MAB, and ISE allows at least DNS, DHCP and
+  Active Directory. The user logs in to the domain, ISE reads that login from the domain
+  controller, joins it to the session, and sends a CoA with the user's policy.
+- **Two modes.** Enforcement mode applies the policy as above. Visibility mode only records who is
+  where, in logs, reports and optionally pxGrid, and authorizes nothing.
+- **Limits in ISE 3.5:** wired MAB sessions only, no wireless; Cisco network devices only; Windows
+  endpoints only; no IPv6; users only, no machine authentication. Several nodes can run the
+  service, with one active and the others on standby.
+- **Preparation.** Every domain controller in every domain needs its audit policy and access rights
+  set for ISE.
+- **Where it fits.** A step towards 802.1X for domain PCs, not a replacement: the port trusts a MAC
+  address, which can be copied, and the user is taken from the domain login. 802.1X and MAB can
+  share a port, each with its own ISE policy.
+
 **When authentication fails** [9]:
 - The rule's failure options can *Continue* to authorization only for MAB (user not found),
   PAP, CHAP, EAP-MD5 and EAP-TLS, including EAP-TLS inside PEAP, TEAP and EAP-FAST, when
@@ -844,3 +860,5 @@ same network devices [9].
 [26] N. Cam-Winget, Ed., S. Appala, S. Pope and P. Saint-Andre, "Using Extensible Messaging and Presence Protocol (XMPP) for Security Information Exchange," RFC 8600, June 2019; Proposed Standard. [Online]. Available: https://www.rfc-editor.org/rfc/rfc8600 — Abstract and §1 (XMPP-Grid applicability statement); §2 (broker, controller, provider, consumer, topic); §6 (publish-subscribe); author affiliations.
 
 [27] "Cisco ISE Ecosystem Partner Integration Details," Cisco Community, Security Knowledge Base, edited Jun. 10, 2026. [Online]. Available: https://community.cisco.com/t5/security-knowledge-base/cisco-ise-ecosystem-partner-integration-details/ta-p/3645572 (accessed 2026-12-22). Verification: the introduction (ISE 3.0 the last release with pxGrid v1.0; consult the partner for current documentation) and the partner table (API type, minimum ISE release, RTC type and action, topics and attributes) for the partners named. The same table is published as Cisco support document 216128, which returned HTTP 403 to automated clients.
+
+[28] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Asset Visibility," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_asset_visibility.html (accessed 2026-12-23). Verification: "Easy Connect" (modes, "Easy Connect Restrictions", "Easy Connect Enforcement Mode Process Flow", "Easy Connect Visibility Mode"); "Active Directory Requirements to Support Easy Connect and Passive Identity services" (all domain controllers in all domains).

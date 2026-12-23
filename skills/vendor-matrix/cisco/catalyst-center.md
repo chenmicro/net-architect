@@ -6,7 +6,8 @@ appliances and virtual appliance, the scale that sizes an appliance, the latency
 licence tiers of its features, the group-based policy model (security groups, access contracts,
 the matrix and its synchronization with ISE), its part in the Security sections (fabric authentication
 templates, AI Endpoint Analytics), application recognition and application policy, Plug and Play
-onboarding, and monitoring and troubleshooting with Catalyst Assurance. It follows the product file layout in
+onboarding, monitoring and troubleshooting with Catalyst Assurance, and the AI Assistant. It
+follows the product file layout in
 [campus-network.md](../../scenarios/campus-network.md#product-files).
 The fabric it builds, and the business model of the whole solution, are in
 [campus-solution.md](campus-solution.md); see the [Cisco hub](cisco.md) for other product lines.
@@ -16,7 +17,8 @@ The fabric it builds, and the business model of the whole solution, are in
   from the 3.3.1 data sheet, the latest Cisco publishes; no 3.3.2 data sheet exists, and the
   3.3.2 release notes refer to the data sheet for scale [3], [1].
 - **Left out:** Catalyst Center as a manager of non-fabric networks beyond its scale, its APIs
-  and integrations other than ISE and ThousandEyes, and the AI agent features.
+  and integrations other than ISE and ThousandEyes, and Cisco's AI agents outside the campus, which
+  are in [agenticops.md](agenticops.md).
 
 ## Platforms
 
@@ -378,6 +380,14 @@ score then depends on link errors to that switch. A wireless client's connectivi
 comes from RSSI (fair at −72 dBm or below), SNR (fair at 9 or below) and retries (poor above
 50 percent). Client 360 shows one client's history [9].
 
+**Tracked clients** are the closest function to a VIP list [9]:
+- **What it does.** Notifies when a listed client connects or disconnects, once or every time, until
+  a date you set. It does not react to a poor health score.
+- **How to list them.** From the client table, by MAC address, or from a CSV file. A device that
+  changes its private MAC address drops off the list, so turn that off on these devices.
+- **Conditions.** NETWORK-ADMIN-ROLE or SUPER-ADMIN-ROLE, and the event NETWORK-CLIENTS-4-370
+  enabled, or no notification is sent.
+
 #### Application health
 
 Two kinds of data, collected on different devices [9]:
@@ -508,6 +518,62 @@ management address for its controller and AP pages to show data [9]. The devices
 per support level are in the Catalyst Center Compatibility Matrix, which changes with each
 release; this file does not copy it.
 
+## AI assistant
+
+Two assistants work with Catalyst Center: its own **AI Assistant** [13], and **AI Canvas** with its
+assistant in Cisco Cloud Control, Cisco's cloud platform across products [16]. The platform behind
+the second is in [agenticops.md](agenticops.md).
+
+### Functions
+
+| Function | What it does | Starts |
+|---|---|---|
+| AI Assistant, default mode | Quick answers on health, devices, clients, advisories and documentation, for the site in view [13] | When asked |
+| AI Assistant, deep reasoning mode | Investigates across devices and time, and reports likely causes, evidence and next steps; 1 to 10 minutes or more, 20 questions per user and day [13] | When asked |
+| Syslog summaries (AI Insights) | Explains syslog events, their impact and the remedy [14] | On the event page |
+| Actions in Cloud Control | Groups alerts of several products into one issue; agents give a cause and a recommendation when it is first opened [17] | By itself, then on opening |
+| AI Canvas | Shared investigation with agents of several products; proposes and runs workflows [16] | When asked |
+
+**Who changes the network:**
+
+- **AI Assistant: people do.** In deep reasoning mode it "does not have permission to modify the
+  network" [13]. For the default mode the documents differ; see [Open items](#open-items).
+- **AI Canvas can change it through workflows.** The operator checks the targets and values and
+  selects *Run* [16]. The Workflows agent is in beta [16].
+- **Cisco's general rule:** an authorized user approves each change, or approves a defined set of
+  actions in advance [14]. Approve nothing in advance until the results have been checked for some
+  weeks.
+
+### Data
+
+- **Where it is processed.** Prompts and the network data used for the answer are processed and
+  stored mainly in the United States, wherever the customer is [13]. An on-premises Catalyst Center
+  does not change this.
+- **Training.** Cisco does not train the assistant on customer data today [13], [14]. The
+  permission to do so later is **on by default** for the covered features; Cisco promises 30 days'
+  notice [14]. Until self-service controls arrive (planned for March 1, 2027), ask Cisco TAC to opt
+  out [14].
+- **What is kept.** Cloud Control deletes closed actions after 90 days [17]. None of the pages read
+  says how long the AI Assistant keeps conversations.
+
+### Conditions
+
+| | AI Assistant | AI Canvas |
+|---|---|---|
+| Cloud connection | Registration with Cisco Catalyst Cloud [13] | Catalyst Center connected to Cloud Control through a Meraki account; TCP 443 to Cisco's addresses [15] |
+| Region | No limit stated | Generally available in the United States only [15] |
+| Catalyst Center release | Not stated | 2.3.7.11, 3.1.6 with GSMU 200, 3.2.3 with GSMU 100; 3.3.1 in controlled availability [15] |
+| Licence | All tiers; an answer needs the tier of the feature behind it [13] | Included in eligible subscriptions ([agenticops.md](agenticops.md#commercial-model)) |
+| User | Cisco.com account to register [13] | SUPER-ADMIN-ROLE, and a user name equal to the Cloud Control email address [15] |
+
+- **No on-premises form.** Without the cloud connection there is no assistant; the analysis in
+  [Monitoring and troubleshooting](#monitoring-and-troubleshooting) stays, except AI Network
+  Analytics.
+- **The customer's own assistant.** Cisco publishes an open-source MCP server for Catalyst Center.
+  It adds no access control of its own, and its tools can include configuration changes
+  ([agenticops.md](agenticops.md#endpoint-inventory-and-write-semantics)). Give it an account with
+  read rights only. The provider of the customer's assistant receives the data.
+
 ## Open items
 
 - **Current release.** Catalyst Center 3.3.1 and 3.3.2 are controlled availability [1],
@@ -519,6 +585,10 @@ release; this file does not copy it.
   stated for DN4.
 - **Catalyst Center's own licence.** No after-sales document read states whether the appliance or
   virtual appliance needs a software licence of its own beyond the device subscriptions.
+- **Can the AI Assistant change the network?** The data sheet says that it can "take action across
+  your network" [3]. The assistant's own article rules this out for deep reasoning mode and does not
+  say for the default mode [13]. POC check: ask it in default mode to change a port description on
+  a test switch, and look for the change in the audit log. See [AI assistant](#ai-assistant).
 
 ## References
 
@@ -538,10 +608,20 @@ release; this file does not copy it.
 
 [8] "Understand AP Onboarding through Catalyst Center Plug and Play," Cisco, Doc ID 225719, updated Jul. 7, 2026. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/cloud-systems-management/catalyst-center/225719-understand-ap-onboarding-through.html (accessed 2026-12-11). Verification: "Prerequisites" (Catalyst Center 2.3.7.9 or later) and "Step 1" (option 43 with the enterprise IP; DHCPv6 vendor-specific 9, suboptions 16 and 17; DNS; out-of-box or factory-reset AP); "Step 2" (pre-added by serial number, PID and name, or by CSV; unclaimed APs); "AP onboarding with site assignment" (floor, RF profile, AP location setting, configuration push, SNMP trap, inventory, zero-touch provisioning of tags); "AP onboarding without site assignment" (day-0 template with primary and secondary controller and tags); "Best Practices" (no concurrent provisioning on the controller).
 
-[9] "Cisco Catalyst Assurance User Guide, Release 3.3.x," Cisco, updated Oct. 27, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x.pdf (accessed 2026-12-11). Verification: "Limitations and restrictions of Assurance" (NAT); "Monitor and troubleshoot the health of a client device" (MS Teams 360 and Webex 360 slide-ins, Network APM score note); "Monitor and troubleshoot health of a Webex application" (Meeting Analytics, Exporters health score note); "Monitor and troubleshoot the health of a Microsoft Teams application"; "Install ThousandEyes Enterprise Agents" (application templates); "Basic setup workflow" (management IP for wireless controllers); "Display information about your inventory" (Support Type: Supported, Limited, Third Party, Unsupported); "Configure syslog, SNMP traps, NetFlow Collector servers, and wired client data collection using telemetry" (SNMP traps, syslog, Application Visibility and Cisco Telemetry Broker, IPDT on access ports, Wireless Telemetry); "Configure Cisco AI Network Analytics" (Advantage licence, cloud hosts, data exported); "Enable SNMP Collector metrics for fabric devices"; "Understand network health score and KPI metrics" (network, category and device health, system health, data plane and control plane tables, switch and router scores); "Client Onboarding score" and "Client Connectivity score" (wired and wireless, RSSI −72 dBm, SNR 9, retries 50 percent); "About Application experience and application visibility" and "Supported platforms" (platforms, releases, licences); "Monitor the AAA network service", "Monitor the DHCP network service", "Monitor the DNS network service" (limitations and minimum releases); "Add a fabric site" (IPDT required); chapter "Monitor and Troubleshoot SD-Access Health"; "About sensors and sensor-driven tests" (Aironet 1800s); "Setup workflow for PoE telemetry" and "Configure NETCONF on your devices for PoE telemetry" (16.12.3s, port 830); "About Intelligent Capture" (TCP 443 and 32626, SD-Access from 3.3.1) and "Onboarding Packet Capture for a client device"; chapters 12 to 23 for the other views.
+[9] "Cisco Catalyst Assurance User Guide, Release 3.3.x," Cisco, updated Oct. 27, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x.pdf (accessed 2026-12-11). Verification: "Limitations and restrictions of Assurance" (NAT); "Track known clients" and "Track new clients" (event NETWORK-CLIENTS-4-370, connect and disconnect notifications, CSV import); "Monitor and troubleshoot the health of a client device" (MS Teams 360 and Webex 360 slide-ins, Network APM score note); "Monitor and troubleshoot health of a Webex application" (Meeting Analytics, Exporters health score note); "Monitor and troubleshoot the health of a Microsoft Teams application"; "Install ThousandEyes Enterprise Agents" (application templates); "Basic setup workflow" (management IP for wireless controllers); "Display information about your inventory" (Support Type: Supported, Limited, Third Party, Unsupported); "Configure syslog, SNMP traps, NetFlow Collector servers, and wired client data collection using telemetry" (SNMP traps, syslog, Application Visibility and Cisco Telemetry Broker, IPDT on access ports, Wireless Telemetry); "Configure Cisco AI Network Analytics" (Advantage licence, cloud hosts, data exported); "Enable SNMP Collector metrics for fabric devices"; "Understand network health score and KPI metrics" (network, category and device health, system health, data plane and control plane tables, switch and router scores); "Client Onboarding score" and "Client Connectivity score" (wired and wireless, RSSI −72 dBm, SNR 9, retries 50 percent); "About Application experience and application visibility" and "Supported platforms" (platforms, releases, licences); "Monitor the AAA network service", "Monitor the DHCP network service", "Monitor the DNS network service" (limitations and minimum releases); "Add a fabric site" (IPDT required); chapter "Monitor and Troubleshoot SD-Access Health"; "About sensors and sensor-driven tests" (Aironet 1800s); "Setup workflow for PoE telemetry" and "Configure NETCONF on your devices for PoE telemetry" (16.12.3s, port 830); "About Intelligent Capture" (TCP 443 and 32626, SD-Access from 3.3.1) and "Onboarding Packet Capture for a client device"; chapters 12 to 23 for the other views.
 
 [10] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Provision SD-Access LISP Fabric Network," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/b_cisco_catalyst_center_ug_3_1_x_chapter_01110.html (accessed 2026-12-12). Verification: "Configure an authentication template for the fabric site" (Open, Closed, Low Impact, None; first method, 802.1X timeout, Wake on LAN, number of hosts, voice VLAN 2046, BPDU guard, pre-authentication ACL; hitless authentication change; resynchronization of devices with APs onboarded by macros or autoconf).
 
 [11] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Cisco AI Endpoint Analytics," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/endpoint-analytics-1-0.html (accessed 2026-12-12). Verification: "Cisco AI Endpoint Analytics overview" (multifactor classification, NBAR, Traffic Telemetry Appliance, ISE, CMDB); "Key features" (trust scores, DUID for random MAC addresses); "FIPS compliance"; "Endpoint telemetry sources"; "Publish authorization attributes to Cisco ISE" (ISE 3.1 and later); "Trust Analytics" (1 to 10, sources); "Trust Scores for endpoints" (AI spoofing detection and device types, one MAC per endpoint, attribute conflict, NAT mode, concurrent MAC addresses, security sensor, initial score from ISE); "Endpoints with concurrent MAC addresses connected to Cisco Catalyst 9000 Series devices" (CBAR).
 
 [12] "Cisco Catalyst Center User Guide, Release 3.3.x," chapter "Configure Group-Based Access Control Policies and Analytics," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/3-3-x/user-guide/cisco-catalyst-center-user-guide-3-3-x/m_configure-group-based-access-control-policies-and-analytics.html (accessed 2026-12-22). Verification: "Group-based access control" (virtual networks and group-based policies); "Group-Based Access Control Policy dashboard"; "Group-based access control policies" (security group, contract, unidirectional policy, default Permit and the note before changing to Deny); "Matrix view"; "Create a security group" (name rules, generated tag, no virtual network with Catalyst Center 2.3.3 and ISE 3.2 or later, Propagate to ACI, ITSM scheduling, ANY/65535 reserved); "Synchronization of security groups between Catalyst Center and Cisco ISE" (_DNAC suffix, ACI-learned groups); "Create an access contract" (modeled contract, default action); "Edit an access contract" (deploy changes; ISE read-only screens); "Delete an access contract" (default contracts); "Synchronization of access contracts" and "Synchronization of policies between Catalyst Center and Cisco ISE" (text SGACLs, one contract per policy, policy mode imported); "About Cisco Group-Based Policy Analytics"; "Update a group-based access control policy based on traffic flows".
+
+[13] "Cisco Catalyst Center AI Assistant," Cisco, updated Dec. 18, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/articles/cisco-catalyst-center-ai-assistant.html (accessed 2026-12-23). Verification: "Network context"; "Default mode and deep reasoning mode"; "Guidelines and limitations" (no permission to modify the network); "Response times and usage limits" (20 questions); "How do I access the AI Assistant?" (Catalyst Cloud registration); FAQs on training, storage location and licence.
+
+[14] "Cisco Networking Platform AI Features," Cisco Meraki Documentation, updated Nov. 25, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/AgenticOps_for_Networking/Cisco_Networking_Platform_AI_Features (accessed 2026-12-23). Verification: "Meraki and Catalyst Center features" (AI Assistant, Syslog Summarization and AI Insights); "Review AI outputs and authorize changes"; "Manage feature access and training" (permission on by default, 30 days' notice, self-service controls planned for March 1, 2027).
+
+[15] "Cisco Cloud Control Getting Started," Cisco, updated Dec. 4, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/ai/cisco-cloud-control/articles/cisco-cloud-control-getting-started.html (accessed 2026-12-23). Verification: the note on general availability in the United States; "Prerequisites," "Catalyst Center" (versions, SUPER-ADMIN-ROLE, user identity matching, FQDNs); "Connect Catalyst Center" (Meraki account).
+
+[16] "Cisco Cloud Control Canvas," Cisco, updated Dec. 11, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/ai/cisco-cloud-control/articles/cisco-cloud-control-canvas.html (accessed 2026-12-23). Verification: "What is AI Canvas?"; "Agent limitations" (Workflows agent in beta); "Use workflows with AI Canvas" and "Find and run a workflow" (review, then Run).
+
+[17] "Cisco Cloud Control Actions," Cisco, updated Dec. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/ai/cisco-cloud-control/articles/cisco-cloud-control-actions.html (accessed 2026-12-23). Verification: "Understand how Actions work"; "Resolve or dismiss actions" (the note on removal after 90 days).
