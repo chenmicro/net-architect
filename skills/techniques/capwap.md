@@ -301,25 +301,29 @@ ordinary traffic to a WLC outside it [11]. The access tunnel, roaming and policy
 ## Cross-vendor / variants
 
 Of the five campus vendors in
-[scenarios/campus-network.md](../scenarios/campus-network.md), Cisco and Huawei run CAPWAP
-between AP and controller, and Extreme's cloud-managed APs use CAPWAP toward ExtremeCloud IQ.
-HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
+[scenarios/campus-network.md](../scenarios/campus-network.md), Cisco (Catalyst 9800) and Huawei run
+CAPWAP between AP and controller, and Extreme's cloud-managed APs use CAPWAP toward ExtremeCloud IQ.
+Cisco Meraki, HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 | Vendor and release | AP to controller or cloud | Client data path when tunnelled | Ports |
 |---|---|---|---|
 | Cisco Catalyst 9800, IOS XE 26.x | CAPWAP, DTLS control | CAPWAP data, DTLS optional; VXLAN to the edge node in SD-Access fabric | UDP 5246, 5247; mobility UDP 16666, 16667 [6], [11] |
+| Cisco Meraki with Campus Gateway, MR 31.2 and later | Management in the dashboard; QUIC with TLS to the gateway for roaming, failover and client state [12] | VXLAN to the gateway; user data encrypted with DTLS only if switched on, from 32.2 [13] | QUIC UDP 16674; VXLAN UDP 16675 [12] |
 | Huawei WAC + Fit AP, V600R026C00 | CAPWAP, DTLS control enabled adaptively | CAPWAP data, DTLS off by default | UDP 5246, 5247 [4] |
-| HPE Aruba AOS-8 (8.11 help) | PAPI (Aruba's control protocol) to the managed device | GRE | PAPI UDP 8211; GRE protocol 47; control plane security (CPsec) UDP 4500 [12] |
-| HPE Aruba AOS-10 | Central's tunnel orchestrator generates keys; an IPsec tunnel carries AP–gateway control | GRE to every gateway of the cluster, not inside IPsec on a campus; inside IPsec in a Microbranch [13] | — |
-| HPE Juniper Mist with Mist Edge | Control and management in the Mist cloud | L2TPv3 tunnels to the Mist Edge for tunnelled WLANs, IPsec optional [14] | L2TPv3 UDP 1701; IPsec UDP 500, 4500 [14] |
-| Extreme IQ Engine with ExtremeCloud IQ | CAPWAP to the cloud's redirector and CAPWAP servers | — | UDP 12222, falling back to TCP 80 [15] |
-| Extreme ExtremeCloud IQ Controller 10.20 | WASSP (Extreme's AP protocol) | WASSP data tunnel | UDP 13910; registration UDP 13907; secured WASSP UDP 4500; inter-controller mobility UDP 13911 [16] |
+| HPE Aruba AOS-8 (8.11 help) | PAPI (Aruba's control protocol) to the managed device | GRE | PAPI UDP 8211; GRE protocol 47; control plane security (CPsec) UDP 4500 [14] |
+| HPE Aruba AOS-10 | Central's tunnel orchestrator generates keys; an IPsec tunnel carries AP–gateway control | GRE to every gateway of the cluster, not inside IPsec on a campus; inside IPsec in a Microbranch [15] | — |
+| HPE Juniper Mist with Mist Edge | Control and management in the Mist cloud | L2TPv3 tunnels to the Mist Edge for tunnelled WLANs, IPsec optional [16] | L2TPv3 UDP 1701; IPsec UDP 500, 4500 [16] |
+| Extreme IQ Engine with ExtremeCloud IQ | CAPWAP to the cloud's redirector and CAPWAP servers | GRE to a Tunnel Concentrator, IPsec optional [17] | UDP 12222, falling back to TCP 80 [18] |
+| Extreme ExtremeCloud IQ Controller 10.20 | WASSP (Extreme's AP protocol) | WASSP data tunnel, inside IPsec by default [19]; also GRE to a Tunnel Concentrator | UDP 13910; registration UDP 13907; secured WASSP UDP 4500; inter-controller mobility UDP 13911 [20] |
 
+- **Cisco Meraki without a gateway.** The access points bridge the traffic. With distributed Layer 3
+  roaming they build tunnels among themselves, on UDP 9358, with the user data not encrypted [21].
+  See [cisco/meraki-campus-wlan.md](../vendor-matrix/cisco/meraki-campus-wlan.md#forwarding).
 - **HPE Aruba AOS-10.** The orchestrator in Central generates the IPsec keys and SPIs for each
-  AP–gateway pair, with no IKE exchange between them [13]. Each WLAN bridges, tunnels, or mixes
-  the two by VLAN [17].
+  AP–gateway pair, with no IKE exchange between them [15]. Each WLAN bridges, tunnels, or mixes
+  the two by VLAN [22].
 - **ExtremeCloud IQ discovery.** Extreme's APs find ExtremeCloud IQ by DHCP option 43, DNS,
-  local-subnet discovery or the redirector, in that order [15].
+  local-subnet discovery or the redirector, in that order [18].
 
 ## Design considerations
 
@@ -342,7 +346,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 - **Where client traffic leaves.**
   - Tunnelling maps client traffic to VLANs at the controller [6] and loads it [4].
   - Local forwarding offloads the controller [4] and carries the client VLANs on the AP's
-    uplink, as in HPE Aruba AOS-10 bridge forwarding [17].
+    uplink, as in HPE Aruba AOS-10 bridge forwarding [22].
   - Cisco's FlexConnect local switching keeps branch clients working when the WAN to the
     controller fails [6].
 - **SD-Access fabric wireless.** CAPWAP carries control only, and fabric APs must connect
@@ -392,14 +396,33 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 [11] "Software-Defined Access Solution Design Guide," Cisco Validated Design, Cisco, updated Jul. 30, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-sda-design-guide.pdf (accessed 2026-12-11). Verification: "Fabric wireless" (client traffic not tunnelled to the WLC, VXLAN from the fabric AP to the first-hop edge node, CAPWAP control to the WLC, WLC LISP sessions); "Fabric-mode access points" (local-mode join, direct connection to an edge or extended node, INFRA_VN); "Over-the-top centralized wireless design" (CAPWAP across the fabric). PDF created Aug. 24, 2026.
 
-[12] "Understanding Firewall Port Configuration in Aruba Devices," ArubaOS 8.11.1.0 Help Center, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/external-firewallconf/fire-port-conf-arub.htm (accessed 2026-12-11). Verification: "Communication Between APs and the Managed Device" (PAPI UDP 8211, GRE protocol 47, CPsec UDP 4500).
+[12] "Campus Gateway Design and Best Practice Guide," Cisco Meraki Documentation, updated Jul. 31, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Campus_Gateway_Design_and_Best_Practice_Guide (accessed 2026-12-23). Verification: "Control plane"; "Data plane".
 
-[13] "Tunnel orchestrator," AOS 10 > Services, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/services/oto/ (accessed 2026-12-11). Verification: introduction (orchestrator generates session keys and SPIs, no IKE phase 1 and 2 between gateway and AP); "Use cases of tunnel orchestrator" (one IPsec and one GRE tunnel from each AP to each gateway of the cluster; IPsec for control; GRE for user data, not inside IPsec; GRE inside IPsec in a Microbranch).
+[13] "Cisco Campus Gateway Data Plane Encryption Configuration Guide," Cisco Meraki Documentation, updated Jul. 30, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/Cisco_Campus_Gateway_Data_Plane_Encryption_Configuration_Guide (accessed 2026-12-23). Verification: "Overview and Purpose"; "Limitations"; the note under "Enable data plane encryption".
 
-[14] "Juniper Mist Edge Guide," HPE Juniper Networking, published 2026-12-18. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-edge-guide/mist-edge-guide.pdf (accessed 2026-12-23). Verification: "Juniper Mist Edge Overview" (centralized datapath for user traffic, control and management functions kept in the Mist cloud; L2TPv3 tunnels; locally bridged and tunneled WLANs); "Physical Port Connections" (ports 1701, 500 and 4500).
+[14] "Understanding Firewall Port Configuration in Aruba Devices," ArubaOS 8.11.1.0 Help Center, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/ArubaOS/AOS_8x_WebHelp/Content/arubaos-solutions/external-firewallconf/fire-port-conf-arub.htm (accessed 2026-12-11). Verification: "Communication Between APs and the Managed Device" (PAPI UDP 8211, GRE protocol 47, CPsec UDP 4500).
 
-[15] "ExtremeCloud IQ (Classic) v25.11.0 User Guide," 9041146-00 Rev AA, Extreme Networks, June 21, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Classic%20v25.11.0%20User%20Guide/ExtremeCloud_IQ/XIQ_User_Guide/topics/Universal_AP_Onboarding/capwap_connection.shtml (accessed 2026-12-11). Verification: Onboarding > Add Devices Overview > Universal AP Boot and Onboarding Process > CAPWAP Connection (DHCP option 43, DNS, local subnet, redirector; UDP 12222 first, TCP 80 fallback; RDC master CAPWAP server).
+[15] "Tunnel orchestrator," AOS 10 > Services, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/services/oto/ (accessed 2026-12-11). Verification: introduction (orchestrator generates session keys and SPIs, no IKE phase 1 and 2 between gateway and AP); "Use cases of tunnel orchestrator" (one IPsec and one GRE tunnel from each AP to each gateway of the cluster; IPsec for control; GRE for user data, not inside IPsec; GRE inside IPsec in a Microbranch).
 
-[16] "ExtremeCloud IQ Controller v10.20.01.0029 Release Notes," 9041228-00 Rev. AA, Extreme Networks, Sep. 11, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud_IQ_Controller_10_20_01_0029_Release_Notes.pdf (accessed 2026-12-11). Verification: "Port List", "ExtremeCloud IQ Controller TCP/UDP Port Assignment Reference": Ports for AP/Appliance Communication (WASSP UDP 13910 management and data tunnel, UDP 13907 AP registration, secured WASSP UDP 4500), Ports for Inter Controller Mobility and Availability (WASSP UDP 13911).
+[16] "Juniper Mist Edge Guide," HPE Juniper Networking, published 2026-12-18. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-edge-guide/mist-edge-guide.pdf (accessed 2026-12-23). Verification: "Juniper Mist Edge Overview" (centralized datapath for user traffic, control and management functions kept in the Mist cloud; L2TPv3 tunnels; locally bridged and tunneled WLANs); "Physical Port Connections" (ports 1701, 500 and 4500).
 
-[17] "Forwarding modes of operation," AOS 10 > Design fundamentals and concepts, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/design/forwarding/ (accessed 2026-12-11). Verification: introduction (bridge, tunnel and mixed forwarding per WLAN and downlink wired port profile; mixed by VLAN assignment).
+[17] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage
+    Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online].
+    Available:
+    https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Configure Tunnel Concentrator Services"; "Tunnel
+    Concentrator Service Settings" (Secure connection).
+
+[18] "ExtremeCloud IQ (Classic) v25.11.0 User Guide," 9041146-00 Rev AA, Extreme Networks, June 21, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Classic%20v25.11.0%20User%20Guide/ExtremeCloud_IQ/XIQ_User_Guide/topics/Universal_AP_Onboarding/capwap_connection.shtml (accessed 2026-12-11). Verification: Onboarding > Add Devices Overview > Universal AP Boot and Onboarding Process > CAPWAP Connection (DHCP option 43, DNS, local subnet, redirector; UDP 12222 first, TCP 80 fallback; RDC master CAPWAP server).
+
+[19] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations,"
+    9041314-00 Rev. AA, Extreme Networks, PDF modified Dec. 4, 2026. [Online]. Available:
+    https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Controller%20v10.21.01%20User%20Guide/downloads/ExtremeCloud_IQ_Controller_10_21_01_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Advanced Configuration Profile Settings" (Secure Tunnel);
+    "GRE Topology".
+
+[20] "ExtremeCloud IQ Controller v10.20.01.0029 Release Notes," 9041228-00 Rev. AA, Extreme Networks, Sep. 11, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud_IQ_Controller_10_20_01_0029_Release_Notes.pdf (accessed 2026-12-11). Verification: "Port List", "ExtremeCloud IQ Controller TCP/UDP Port Assignment Reference": Ports for AP/Appliance Communication (WASSP UDP 13910 management and data tunnel, UDP 13907 AP registration, secured WASSP UDP 4500), Ports for Inter Controller Mobility and Availability (WASSP UDP 13911).
+
+[21] "Wireless Layer 3 Roaming Best Practices," Cisco Meraki Documentation, updated Dec. 18, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Dashboard_Administration/Design_and_Configure/Architectures_and_Best_Practices/Cisco_Meraki_Best_Practice_Design/Wireless_Layer_3_Roaming_Best_Practices (accessed 2026-12-23). Verification: "Distributed Layer 3 Roaming"; "Tunneling".
+
+[22] "Forwarding modes of operation," AOS 10 > Design fundamentals and concepts, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/design/forwarding/ (accessed 2026-12-11). Verification: introduction (bridge, tunnel and mixed forwarding per WLAN and downlink wired port profile; mixed by VLAN assignment).

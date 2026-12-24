@@ -200,6 +200,19 @@ interface and asks for it on the member ports follows this model.
   - Not on Virtual Chassis links; spanning tree frames stay in clear.
   - None is listed for the EX4000, EX4100-F and EX4650; see
     [juniper-campus-switch.md](../vendor-matrix/hpe/juniper-campus-switch.md#link-encryption).
+- **Cisco Meraki** (access points on MR 33.1.1 or CWC 27.1.1) [8]:
+  - Access point to switch, with keys from EAP-TLS with the factory certificate, or a pre-shared
+    key; GCM-AES-128 and -256.
+  - The switch must be a Catalyst under device configuration. No MACsec setting was found for
+    switches that the dashboard configures, so the cloud fabric has none; see
+    [meraki-campus-switch.md](../vendor-matrix/cisco/meraki-campus-switch.md#link-encryption).
+- **Extreme Networks** (Fabric Engine 9.4 [9], Switch Engine 34.1.1 [10]):
+  - Keys: switch to switch with a pre-shared key. Fabric Engine does not allow MACsec on ports with 802.1X, and
+    Switch Engine describes no keys from 802.1X, so there is no switch-to-host MACsec with a login.
+  - Ciphers: GCM-AES-128 and -256; XPN on a few Fabric Engine models.
+  - **Between the two systems, Switch Engine must be the key server,** or traffic is lost.
+  - Port support varies by model; see
+    [campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md#link-encryption).
 - **Cisco Secure Client Network Access Manager** is the host-side 802.1X supplicant with
   MACsec on wired links, on Windows; see [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md).
 
@@ -254,3 +267,9 @@ interface and asks for it on the member ports follows this model.
 [6] "MACsec," AOS-CX 10.19 Security Guide, 5420, 6200, 6300, 6400 Switch Series, Nov. 2026, HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/Security_5420-6200-6300-6400/macsec/macsec.html (accessed 2026-12-23). Verification: the note on series; "Multiple Cipher Suites". Same chapter: "MACsec best practices"; "Switch-to-Host MACsec Limitations".
 
 [7] "Security Services Administration Guide," Junos OS, HPE Juniper Networking, published Dec. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/security-services/security-services.pdf (accessed 2026-12-23). Verification: "Understanding Media Access Control Security (MACsec)"; "Configuring MACsec to Secure a Switch-to-Host Link".
+
+[8] "MACsec Support for Access Points," Cisco Meraki Documentation, updated Dec. 16, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/MACsec_Support_for_MR_Acces_Points (accessed 2026-12-24). Verification: "Supported hardware"; "Access switch compatibility"; "Authentication methods"; "Cipher suites"; "Fail-safe behavior".
+
+[9] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00 Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf (accessed 2026-12-24). Verification: chapter "MACsec" (Tables 199 and 200; "MKA Interoperability with ExtremeXOS and Switch Engine"); "Extensible Authentication Protocol over LAN" (limitations of ports with EAP).
+
+[10] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB, Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-24). Verification: "MACsec (Media Access Control Security)" (Table 138; "Configuring MACSec with Pre-shared Keys").

@@ -106,6 +106,19 @@ From the WPA3 specification [1]:
     prefixes beforehand. With WPA2 the key alone is enough.
   - **Wi-Fi 7** needs an extra option in the WLAN (GCMP-256, beacon protection). See
     [juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#wlan-security).
+- **Cisco Meraki** [7]. WPA3-SAE, WPA3-Enterprise including 192-bit mode, and OWE, each with a
+  transition mode except 192-bit. What to check:
+  - **Keys per client** work with WPA2 only [8], [9], so not at 6 GHz or for Wi-Fi 7.
+  - **Wi-Fi 7 works per group of four SSIDs.** One WPA2 or open SSID turns it off for its group at 6
+    GHz.
+  - **OWE transition** is limited to 2.4 and 5 GHz and to access points below Wi-Fi 7. See
+    [meraki-campus-wlan.md](../vendor-matrix/cisco/meraki-campus-wlan.md#wlan-security).
+- **Extreme Networks, Platform ONE** (25.14.0) [10]. WPA3-SAE and WPA3-Enterprise, with transition modes, and
+  192-bit mode from IQ Engine 10.8r5. What to check:
+  - **Keys per client** (PPSK) work with WPA2 only, so not at 6 GHz or for Wi-Fi 7.
+  - **OWE** is offered for 6 GHz only; the guide also describes a transition mode for 2.4 and 5 GHz.
+  - **802.11r** needs WPA2 there; the vendor's own controller also has it with WPA3. See
+    [campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md#wlan-security).
 
 ## Design considerations
 
@@ -142,3 +155,11 @@ From the WPA3 specification [1]:
 [5] "Overview," Security modes, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/security/modes/overview/ (accessed 2026-12-23). Verification: "Corresponding AOS security modes"; "Decoder ring", notes 1, 4 and 6. MPSK: "WPA3-Personal," same section, note on multiple passwords.
 
 [6] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "WLAN Options", Table 26 (security types); "Transition Modes". Keys per client: "WPA3 Radius PSK Support," HPE Mist Networking Access Assurance Guide, https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-access/mist-access.pdf. Default: "WPA3 now default," https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2025/november-12th-2025-updates.html.
+
+[7] "WPA3 Encryption and Configuration Guide," Cisco Meraki Documentation, updated Nov. 24, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/WPA3_Encryption_and_Configuration_Guide (accessed 2026-12-24). Verification: "WPA3 Enterprise"; "WPA3-Personal"; "Enhanced Open"; "802.11be SSID Group Configuration"; the notes on MBSSID groups.
+
+[8] "IPSK Authentication without RADIUS," Cisco Meraki Documentation, updated Oct. 2, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/IPSK_Authentication_without_RADIUS (accessed 2026-12-24). Verification: "Feature Requirements and Limitations".
+
+[9] "IPSK with RADIUS Authentication," Cisco Meraki Documentation, updated Oct. 5, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/IPSK_with_RADIUS_Authentication (accessed 2026-12-24). Verification: "Overview"; "Easy PSK"; "MAC Based".
+
+[10] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf (accessed 2026-12-24). Verification: "SSID Usage in Standard Wireless Networks"; "Configure Enterprise SSID Authentication"; "Transition Mode Overview"; "Configure Private Pre-Shared Key SSID Authentication"; "Customize Voice Enterprise Options".

@@ -26,10 +26,12 @@ holds the design rules.
    [extreme-networks/campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md):
    the series on sale, their per-platform feature support, positioning and spec documents.
    The levels below are tested against those sources.
+   [cisco/meraki-campus-switch.md](../vendor-matrix/cisco/meraki-campus-switch.md) adds the Meraki
+   MS switches and the Catalyst switches under cloud management.
 2. Each series' own spec document (data sheet, datasheet or QuickSpecs) for switching
    capacity, which separates distribution from core.
-3. [stp.md](../techniques/stp.md), [fhrp.md](../techniques/fhrp.md) and
-   [vxlan.md](../techniques/vxlan.md): the mechanisms behind the L2/L3 boundary choice in
+3. [stp.md](../techniques/stp.md), [fhrp.md](../techniques/fhrp.md),
+   [vxlan.md](../techniques/vxlan.md) and [spb.md](../techniques/spb.md): the mechanisms behind the L2/L3 boundary choice in
    the architecture.
 4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md),
    [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md),
@@ -37,7 +39,8 @@ holds the design rules.
    [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md) and
    [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
    access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
-   uplink and PoE.
+   uplink and PoE. [cisco/meraki-campus-wlan.md](../vendor-matrix/cisco/meraki-campus-wlan.md) adds
+   the Meraki MR access points and the Campus Gateway.
 5. [capwap.md](../techniques/capwap.md): how access points and controllers talk, the
    tunnel and local forwarding modes behind WLAN control, and controller failover;
    [wlan-roaming.md](../techniques/wlan-roaming.md): the 802.11 roaming mechanisms (fast BSS
@@ -52,6 +55,9 @@ holds the design rules.
    [cisco/thousandeyes.md](../vendor-matrix/cisco/thousandeyes.md),
    [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md) and
    [cisco/secure-network-analytics.md](../vendor-matrix/cisco/secure-network-analytics.md),
+   [cisco/meraki-campus-solution.md](../vendor-matrix/cisco/meraki-campus-solution.md) with
+   [cisco/meraki-dashboard.md](../vendor-matrix/cisco/meraki-dashboard.md) and
+   [cisco/access-manager.md](../vendor-matrix/cisco/access-manager.md),
    [huawei/campus-solution.md](../vendor-matrix/huawei/campus-solution.md) with
    [huawei/nce-campus.md](../vendor-matrix/huawei/nce-campus.md),
    [huawei/campusinsight.md](../vendor-matrix/huawei/campusinsight.md) and
@@ -59,11 +65,16 @@ holds the design rules.
    [hpe/aruba-campus-solution.md](../vendor-matrix/hpe/aruba-campus-solution.md) with
    [hpe/aruba-central.md](../vendor-matrix/hpe/aruba-central.md),
    [hpe/aruba-clearpass.md](../vendor-matrix/hpe/aruba-clearpass.md) and
-   [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md), and
+   [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md),
    [hpe/juniper-campus-solution.md](../vendor-matrix/hpe/juniper-campus-solution.md) with
    [hpe/juniper-mist.md](../vendor-matrix/hpe/juniper-mist.md) and
-   [hpe/juniper-access-assurance.md](../vendor-matrix/hpe/juniper-access-assurance.md): the vendors' campus
-   solutions, with their business model, fabric roles by level and scale, and one file per
+   [hpe/juniper-access-assurance.md](../vendor-matrix/hpe/juniper-access-assurance.md), and
+   [extreme-networks/extreme-campus-solution.md](../vendor-matrix/extreme-networks/extreme-campus-solution.md)
+   with
+   [extreme-networks/extreme-platform-one.md](../vendor-matrix/extreme-networks/extreme-platform-one.md),
+   [extreme-networks/site-engine.md](../vendor-matrix/extreme-networks/site-engine.md) and
+   [extreme-networks/extreme-nac.md](../vendor-matrix/extreme-networks/extreme-nac.md): the vendors'
+   campus solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Campus solutions](#campus-solutions). The
    [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,
    RADIUS, RadSec), [macsec.md](../techniques/macsec.md) the 802.1AE and MKA standards,
@@ -78,13 +89,14 @@ apart: the controller that builds the fabric, the NAC server, and services such 
 IoT, experience monitoring and the endpoint agent. Vendors split these products differently
 (one controller or separate management and analytics products, an on-premises or a cloud
 controller), so the files are compared through the solution, not product by product. Each
-vendor has one solution file, laid out the same for every vendor, and one file per product
+campus solution has one solution file, laid out the same for every vendor, and one file per product
 that is sold and run on its own; where the vendor builds a product into another (the NAC into
 the fabric controller, for example), that product's file covers both.
 
 ### Solution file
 
-`<vendor>/campus-solution.md` has the sections below, in this order, under these headings. A
+`<vendor>/campus-solution.md`, with the product line before the name where a vendor has two
+solutions (`cisco/meraki-campus-solution.md`), has the sections below, in this order, under these headings. A
 section holds what spans several products itself; what belongs to one product is in that
 product's file, and the section gives the vendor's answer in a few lines and links to it. How a
 protocol works stays in the technique file, which the section links to. *Fabric* marks a section
@@ -111,7 +123,7 @@ file, so that a link to it never depends on a numbered duplicate.
 - **LAN**: wired, within a campus.
   - **LAN.1 Overlay** (fabric): the control, data and policy planes, linked to their technique
     files ([lisp.md](../techniques/lisp.md), [vxlan.md](../techniques/vxlan.md),
-    [nac.md](../techniques/nac.md)).
+    [spb.md](../techniques/spb.md), [nac.md](../techniques/nac.md)).
   - **LAN.2 Fabric roles by level** (fabric): one table (Role, Level, What it does, Design
     rules); the series that carry each role stay in the switch file's gate tables, linked,
     not copied.
@@ -459,7 +471,8 @@ enterprise lines:
 
 - A1: small business and small sites. Web or cloud management, often on a separate, simpler
   operating system, such as the Catalyst 1200 and 1300 on Cisco Business Dashboard
-  ([cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md)).
+  ([cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md)); also plain Layer 2 access in a
+  larger cloud-managed campus, such as the Meraki MS130 and MS150.
 - A2: branch and mid-market. Full Layer 3 routing, no campus fabric.
 - A3: large enterprise; fabric (SDN) capable. The licence that unlocks each A3 feature
   belongs in the vendor file's gate tables.
@@ -484,7 +497,8 @@ so check the boundary when a new series appears.
 | C | OSPF and the distribution entry rule below; switching capacity of 3 Tbps or more |
 
 - The tier comes from the series' feature support, as recorded in the vendor file's gate
-  tables and per-platform source. The fabric edge role is: Cisco SD-Access edge; Huawei
+  tables and per-platform source. The fabric edge role is: Cisco SD-Access edge, or
+  leaf of the Meraki cloud fabric; Huawei
   VXLAN; HPE Aruba the NetConductor Edge persona or BGP EVPN; Extreme VXLAN with MBGP (Switch
   Engine), VXLAN with EVPN (ExtremeXOS, X465) or a Fabric Engine (VOSS) fabric node; HPE
   Juniper EVPN-VXLAN. An access switch

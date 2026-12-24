@@ -148,7 +148,10 @@ What an interface does with arriving markings when no QoS policy is configured:
 | HPE Aruba CX 8100/8360, 832x/9300 (AOS-CX 10.19) | Trust none | As the 5420 to 6400 [24] |
 | HPE Aruba CX 4100i/6000/6100 (AOS-CX 10.19) | Trust CoS | Uses the CoS of tagged packets; untagged packets get CoS 0 [25] |
 | HPE Juniper EX (Junos OS) | Access port: trust none; trunk: 802.1p; routed port: DSCP | By default only best effort and network control are used, so EF is best effort on every port [32]. *QoS* in the HPE Mist port profile makes the port trust DSCP, with seven classes [33] |
-| Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22] |
+| Cisco Meraki MS and cloud-managed Catalyst (Sep. 2026) | One queue for everything | Without a QoS rule the DSCP is ignored for queuing. The first rule makes the switch trust every DSCP that is in its map to six weighted queues; by default EF goes to queue 3 of 5 [36] |
+| Extreme Switch Engine (34.1.1) | 802.1p examination | 802.1p examination is on and DiffServ (DSCP) examination is off by default [22]. Only two queues exist, and 802.1p 0 to 6 share the lower one [22] |
+| Extreme Fabric Engine (9.4), ordinary port | Trusts 802.1p and DSCP | Eight queues; EF goes to a strict queue held to 50 percent of the port [40] |
+| Extreme Fabric Engine (9.4), Auto-sense port | Trust none | The DSCP is overridden; the traffic of a detected phone goes to the voice queue once a voice service is set [40] |
 
 ### Tunnel and Wi-Fi defaults
 
@@ -160,11 +163,17 @@ What an interface does with arriving markings when no QoS policy is configured:
 | HPE Aruba APs (AOS-10) | Network to client | By DSCP range: 48 to 63 voice, 32 to 47 video, 8 to 23 background, the rest best effort; so EF goes to video and AF21 to background [26] | RFC 8325 maps EF to UP 6 and AF2x to UP 3 [8] |
 | HPE Juniper EX (Junos OS) | DSCP to VXLAN outer header | Copied from the packet, unless a rewrite rule sets it [32] | The uniform model [14] |
 | HPE Mist APs (Dec. 2026) | Network to client | UP = the first three bits of the DSCP, so EF goes to UP 5, video, and AF21 to background [34] | RFC 8325 maps EF to UP 6 and AF2x to UP 3 [8] |
+| Cisco Meraki APs (Sep. 2026) | Both directions | To the client by the RFC 8325 table: EF to voice, AF4x and AF3x to video, AF2x to best effort. From the client: DSCP kept [37] | As RFC 8325, except AF1x, which goes to background and not to best effort [8] |
+| Cisco Meraki Campus Gateway (Jul. 2026) | DSCP to VXLAN outer header | Copied from the packet, and passed on unchanged [38] | The uniform model [14] |
+| Extreme Switch Engine (34.1.1) | DSCP to VXLAN outer header | Copied from the packet; 0 if it is not IP [22] | The uniform model [14] |
+| Extreme Fabric Engine VXLAN Gateway (9.4) | DSCP to VXLAN outer header | Set from the internal QoS level; the inner DSCP is not changed [40] | The class is carried, not always the same value; the uniform model would copy it [14] |
+| Extreme APs under Platform ONE (25.14.0) | Both directions | By a classifier and a marker map; the default tables are not in the guide [41] | Check the map for EF and AF2x |
 
 The AP mappings can be changed, on HPE Mist for a whole WLAN only; see the
 [Huawei](../vendor-matrix/huawei/campus-wlan.md#classification-and-marking),
-[HPE Aruba](../vendor-matrix/hpe/aruba-campus-wlan.md#classification-and-marking) and
-[HPE Mist](../vendor-matrix/hpe/juniper-campus-wlan.md#classification-and-marking) files.
+[HPE Aruba](../vendor-matrix/hpe/aruba-campus-wlan.md#classification-and-marking),
+[HPE Mist](../vendor-matrix/hpe/juniper-campus-wlan.md#classification-and-marking) and
+[Extreme](../vendor-matrix/extreme-networks/campus-wlan.md#classification-and-marking) files.
 
 ### Stream classification support
 
@@ -174,6 +183,8 @@ The AP mappings can be changed, on HPE Mist for a whole WLAN only; see the
 | Huawei AirEngine (V600R026C00) | Not mentioned in the product documentation [30] |
 | HPE Aruba (AOS-10) | Described as a Wi-Fi 7 function, with no release or model [31]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) |
 | HPE Mist (Dec. 2026) | Not mentioned in the Wireless Assurance and Wi-Fi 7 guides [34], [35] |
+| Cisco Meraki (Dec. 2026) | Not mentioned in the wireless QoS page [37] or the list of firmware functions [39] |
+| Extreme (Platform ONE 25.14.0, IQ Controller 10.21.01) | Not mentioned in the user guides [41], [42] |
 
 Do not design with it before the vendor confirms the release. POC check: capture a client's
 association and look for the SCS and Mirrored SCS bits in the AP's Extended Capabilities; then start
@@ -264,7 +275,7 @@ application, is what the vendors share.
 
 [21] "Quality of Service Guide, AOS-CX 10.19, 5420, 6200, 6300, 6400 Switch Series," HPE Aruba Networking. [Online]. Available: https://arubanetworking.hpe.com/techdocs/AOS-CX/10.19.xxxx/HTML/QoS_5420-6200-6300-6400/qos-commands/qos-trust.html (accessed 2026-12-11). Verification: QoS commands > qos trust (parameter `none`: "Ignores all packet headers ... CoS map entry 0. Default."); QoS overview > QoS on the switch > QoS trust.
 
-[22] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-11). Verification: Quality of Service > Configuring Traffic Groups > Enabling and Disabling 802.1p Examination ("enabled by default"); > Enabling and Disabling Diffserv Examination ("disabled by default"), pp. 1452–1453.
+[22] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-11). Verification: Quality of Service > Configuring Traffic Groups > Enabling and Disabling 802.1p Examination ("enabled by default"); > Enabling and Disabling Diffserv Examination ("disabled by default"), pp. 1452–1453; Tables 127 and 131 (default queues); chapter "Quality of Service", first page (VXLAN).
 
 [23] "WLAN Product Documentation," Huawei, V200R026C00, Issue 02, Nov. 6, 2026 (HedEx library EDOC1100608660). Verify in: Configuration > Configuration Guide > QoS Configuration Guide > WLAN QoS Configuration > Configuring WLAN QoS > Configuring Priority Mapping (Table 1, Table 5; default trust dot11e upstream and DSCP downstream). Confirmed Dec. 23, 2026.
 
@@ -291,3 +302,17 @@ application, is what the vendors share.
 [34] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23) — "Wireless QoS Priority Overrides"; full-text search for SCS and MSCS.
 
 [35] "Mist Wi-Fi 7 Guide," HPE Juniper Networking, published Aug. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/wi-fi-7-guide/wi-fi-7-guide.pdf (accessed 2026-12-23) — full-text search for SCS and MSCS.
+
+[36] "MS Switch Quality of Service Defined," Cisco Meraki Documentation, updated Sep. 18, 2026. [Online]. Available: https://documentation.meraki.com/Switching/MS_-_Switches/Operate_and_Maintain/How-Tos/MS_Switch_Quality_of_Service_Defined (accessed 2026-12-24). Verification: "How does QoS work?" (six weighted queues, all traffic in queue 0 without QoS); "How is DSCP tagging handled?" (rules, trust after the first rule, DSCP 46 in queue 3 by the default map).
+
+[37] "Wireless QoS and Fast Lane," Cisco Meraki Documentation, updated Sep. 18, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Wireless_QoS_and_Fast_Lane (accessed 2026-12-24). Verification: "Fast Lane"; "Traffic Shaping Rules"; "Default Downstream QoS"; "Default Upstream QoS"; "Queuing on Meraki MR Access Points".
+
+[38] "Campus Gateway Design and Best Practice Guide," Cisco Meraki Documentation, updated Jul. 31, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Campus_Gateway_Design_and_Best_Practice_Guide (accessed 2026-12-23). Verification: "Quality of Service (QoS)".
+
+[39] "Wireless (MR) Firmware Features Directory," Cisco Meraki Documentation, updated Dec. 16, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Product_Information/Compatibility_and_Firmware/Wireless_(MR)_Firmware_Features_Directory (accessed 2026-12-23). Verification: full-text search for SCS and MSCS, no match.
+
+[40] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00 Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf (accessed 2026-12-24). Verification: chapter "Quality of Service" (Tables 230 and 235; "Configuring Layer 3 trusted or untrusted ports"; "DiffServ and VXLAN Gateway"); "Configure Auto-sense Access Ports"; "Auto-sense Voice".
+
+[41] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf (accessed 2026-12-24). Verification: "Classifier Maps"; "Configure Marker Maps"; full-text search for SCS and MSCS, no match.
+
+[42] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations," 9041314-00 Rev. AA, Extreme Networks, PDF modified Dec. 4, 2026. [Online]. Available: https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Controller%20v10.21.01%20User%20Guide/downloads/ExtremeCloud_IQ_Controller_10_21_01_User_Guide.pdf (accessed 2026-12-24). Verification: full-text search for SCS and MSCS, no match.

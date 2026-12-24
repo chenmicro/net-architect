@@ -106,15 +106,13 @@ traffic [3].
 
 ## Cross-vendor / variants
 
-| | Cisco Catalyst 9800, IOS XE 26.x [2] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10 (Classic Central help) [5] | HPE Juniper Mist, Dec. 2026 guide [8] |
-|---|---|---|---|---|
-| U-APSD | Active automatically when WMM is enabled | On by default, needs WMM; can be turned off per SSID | A switch per SSID; default not stated | Not mentioned in the guide |
-| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) | Off by default, enabled per SSID | Part of the Wi-Fi 6 settings, on by default; HPE advises keeping it on [6] | Described as a Wi-Fi 6 function, without a setting or default; see the [open item](../vendor-matrix/hpe/juniper-campus-wlan.md#open-items) |
-| Restricted TWT | Not mentioned in the guide | Not mentioned in the documentation | Described as a Wi-Fi 7 function, with no release or model [7]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) | Not named; the Wi-Fi 7 guide speaks of "TWT enhancements" only [9] |
-| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients | Not studied | Not studied | Not studied |
-| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) | AP sleep in hours recommended by iMaster NCE-CampusInsight; see [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#power-saving) | Deep sleep by schedule or on Central's recommendation, on some series; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#power-saving) | No sleep function found; 2.4 GHz radios can be turned off, against interference; see [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#power-saving) |
-
-The other campus vendors are not yet covered here.
+| | Cisco Catalyst 9800, IOS XE 26.x [2] | Huawei WAC, V600R026C00 [4] | HPE Aruba AOS-10 (Classic Central help) [5] | HPE Juniper Mist, Dec. 2026 guide [6] | Cisco Meraki, Dec. 2026 documentation | Extreme Networks, Platform ONE 25.14.0 [14] and IQ Controller 10.21.01 [15] |
+|---|---|---|---|---|---|---|
+| U-APSD | Active automatically when WMM is enabled | On by default, needs WMM; can be turned off per SSID | A switch per SSID; default not stated | Not mentioned in the guide | Active automatically when WMM is enabled [7] | An option per SSID in both; the controller guide warns that it can disturb devices |
+| TWT | From IOS XE 17.2.1; individual (solicited and unsolicited) and broadcast; disabled by default, enabled per radio band and per WLAN (broadcast) | Off by default, enabled per SSID | Part of the Wi-Fi 6 settings, on by default; HPE advises keeping it on [8] | Described as a Wi-Fi 6 function, without a setting or default; see the [open item](../vendor-matrix/hpe/juniper-campus-wlan.md#open-items) | Listed for all Wi-Fi 6 models "with a firmware upgrade" [9]; no release or setting found; see the [open item](../vendor-matrix/cisco/meraki-campus-wlan.md#open-items) | Cloud: a setting of the radio profile, default not stated. Controller: on by default, for Wi-Fi 6 and later |
+| Restricted TWT | Not mentioned in the guide | Not mentioned in the documentation | Described as a Wi-Fi 7 function, with no release or model [10]; see the [open item](../vendor-matrix/hpe/aruba-campus-wlan.md#open-items) | Not named; the Wi-Fi 7 guide speaks of "TWT enhancements" only [11] | Not mentioned in the Wi-Fi 7 guide [12] | Not mentioned in the guides |
+| BSS max idle period, DMS | Set per WLAN with 802.11v; BSS max idle can require protected keepalives; documented for Apple iOS 7 and later clients | Not studied | Not studied | Not studied | BSS max idle on by default [7]; DMS not studied | Not mentioned in the guides |
+| AP energy saving | AP power save: calendar profiles, a client wakeup threshold, radios off or fewer spatial streams, PoE power policies; see [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#power-saving) | AP sleep in hours recommended by iMaster NCE-CampusInsight; see [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#power-saving) | Deep sleep by schedule or on Central's recommendation, on some series; see [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md#power-saving) | No sleep function found; 2.4 GHz radios can be turned off, against interference; see [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md#power-saving) | 2.4 and 5 GHz radios off per RF profile, through the API only [13]; see [cisco/meraki-campus-wlan.md](../vendor-matrix/cisco/meraki-campus-wlan.md#power-saving) | No sleep function found; Energy Efficient Ethernet on the uplink of some APs. See [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md#power-saving) |
 
 ## Design considerations
 
@@ -157,10 +155,31 @@ The other campus vendors are not yet covered here.
 
 [5] "Configuring Advanced Settings for a WLAN SSID Profile," Classic Central online help, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/central/latest/content/aos10x/cfg/aps/conf_wlan_ssid.htm (accessed 2026-12-23). Verification: Table 1, "WiFi Multimedia Power Save (U-APSD)".
 
-[6] "Campus Design," Validated Solution Guide (PDF), Dec. 17, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/Media/PDF/Aruba_VSG_Campus-Design.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 Enhancements", "High Efficiency" and "Target Wake Time".
+[6] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 (802.11ax) Technology" (Target Wake Time); "WLAN Options", Table 26 (no power save setting); "Auto Cancellation and Auto Conversion".
 
-[7] "Features and benefits," Wi-Fi 7, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/feature-benefit/ (accessed 2026-12-23). — "Key features" (restricted target wake time).
+[7] "Power-Saving Technologies," Cisco Meraki Documentation, updated Apr. 2, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Power_Saving_Technologies (accessed 2026-12-23). Verification: "U-APSD"; "802.11v".
 
-[8] "HPE Mist Networking Wireless Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wireless/mist-wireless.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 (802.11ax) Technology" (Target Wake Time); "WLAN Options", Table 26 (no power save setting); "Auto Cancellation and Auto Conversion".
+[8] "Campus Design," Validated Solution Guide (PDF), Dec. 17, 2026, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/VSG/docs/010-campus-design/Media/PDF/Aruba_VSG_Campus-Design.pdf (accessed 2026-12-23). Verification: "Wi-Fi 6 Enhancements", "High Efficiency" and "Target Wake Time".
 
-[9] "Mist Wi-Fi 7 Guide," HPE Juniper Networking, published Aug. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/wi-fi-7-guide/wi-fi-7-guide.pdf (accessed 2026-12-23). Verification: "Target Wake Time (TWT) Enhancements".
+[9] "Wi-Fi 6 (802.11ax) Technical Guide," Cisco Meraki Documentation, updated Sep. 16, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Wi-Fi_6_(802.11ax)_Technical_Guide (accessed 2026-12-23). Verification: "Compatible vs. Certified", rows "Power Save" and the note on firmware.
+
+[10] "Features and benefits," Wi-Fi 7, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/wifi7/feature-benefit/ (accessed 2026-12-23). — "Key features" (restricted target wake time).
+
+[11] "Mist Wi-Fi 7 Guide," HPE Juniper Networking, published Aug. 14, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/wi-fi-7-guide/wi-fi-7-guide.pdf (accessed 2026-12-23). Verification: "Target Wake Time (TWT) Enhancements".
+
+[12] "Wi-Fi 7 (802.11be) Technical Guide," Cisco Meraki Documentation, updated Sep. 16, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Wi-Fi_7_(802.11be)_Technical_Guide (accessed 2026-12-23). Verification: "Wi-Fi 7 Security".
+
+[13] "MR Radio Turned Off (Deep Sleep)," Cisco Meraki Documentation, updated Apr. 2, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Operate_and_Maintain/User_Guides/Radio_Settings/MR_Radio_Turned_Off_(Deep_Sleep) (accessed 2026-12-23). Verification: whole page.
+
+[14] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage
+    Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online].
+    Available:
+    https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Configure Radio Settings" (Enable Target Wake Time);
+    "Customize Wi-Fi Multimedia"; "Configure Wired Interfaces for an AP Template" (Green Ethernet).
+
+[15] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations,"
+    9041314-00 Rev. AA, Extreme Networks, PDF modified Dec. 4, 2026. [Online]. Available:
+    https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Controller%20v10.21.01%20User%20Guide/downloads/ExtremeCloud_IQ_Controller_10_21_01_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Advanced AP Radio Settings" (Target Wake Time); "Advanced
+    Network Settings" (U-APSD); Energy Efficient Ethernet in the configuration profile.
