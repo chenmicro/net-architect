@@ -296,7 +296,7 @@ as 802.3, or bridged locally at the AP [1]. Vendors name the two choices differe
 WLC as local-mode APs over CAPWAP, and client data goes in VXLAN from the AP to its fabric edge
 node, not to the WLC [11]. In an over-the-top design, CAPWAP tunnels cross the fabric as
 ordinary traffic to a WLC outside it [11]. The access tunnel, roaming and policy are in
-[cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md#fabric-wireless).
+[cisco/catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#fabric-wireless).
 
 ## Cross-vendor / variants
 
@@ -360,7 +360,7 @@ HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 - [ipsec.md](ipsec.md): AOS-10 AP–gateway control tunnels, Aruba CPsec, and Microbranch data.
 - [nac.md](nac.md): in both MAC modes, 802.1X/EAP and key management run on the controller,
   which is the RADIUS client [2].
-- [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md): fabric wireless in
+- [cisco/catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md): fabric wireless in
   SD-Access.
 - Controllers and APs per vendor: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md),
   [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md),

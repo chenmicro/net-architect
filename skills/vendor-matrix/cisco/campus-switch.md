@@ -9,8 +9,9 @@ authentication and identification, infrastructure device authentication, link en
 first-hop security) and Application experience sections
 (application recognition, classification and marking, queuing and scheduling, application
 policy) as the [campus guide](../../scenarios/campus-network.md#product-files) lays them out,
-for the Catalyst 9300 on IOS XE 26.x. Meraki MS switches and embedded switches (ESS) are
-out of scope. See the [Cisco hub](cisco.md) for other product lines; data center
+for the Catalyst 9300 on IOS XE 26.x. The Meraki MS switches, and what the Meraki dashboard manages
+on the series below, are in [meraki-campus-switch.md](meraki-campus-switch.md). Embedded switches
+(ESS) are out of scope. See the [Cisco hub](cisco.md) for other product lines; data center
 Nexus switches are in [nexus-hardware.md](nexus-hardware.md).
 
 ## Series on sale
@@ -568,7 +569,7 @@ ISE's use of these attributes is in [ise.md](ise.md#endpoint-identification).
   NDAC and SAP.
 
 The SD-Access supplicant-based extended node uses the same idea with EAP-TLS; see
-[campus-solution.md](campus-solution.md#fabric-roles-by-level).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-roles-by-level).
 
 ### Link encryption
 

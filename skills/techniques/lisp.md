@@ -13,7 +13,7 @@
 - It matters in campus design because **Cisco SD-Access uses LISP as its overlay control
   plane**, with VXLAN, not LISP's own encapsulation, as the data plane [3]. The control
   plane node, the edge and border roles and the Pub/Sub versus LISP/BGP choice in
-  [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md) are LISP roles and
+  [cisco/catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md) are LISP roles and
   modes.
 
 ## EIDs and RLOCs

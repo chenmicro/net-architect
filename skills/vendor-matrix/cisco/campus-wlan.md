@@ -31,10 +31,10 @@ column. Cisco's migration products [2]:
 
 Left out:
 
-- Meraki MR access points: they are not on the Cisco wireless support index [1]. The
-  Meraki dashboard also manages the Cisco Wireless APs [3] and the -MR parts of the
-  Catalyst 9162, 9164, 9166 and 9163E [4], [5], [6], [7] listed here; see
-  [Cloud management](#access-controllers).
+- Meraki MR access points and the Campus Gateway: they are in
+  [meraki-campus-wlan.md](meraki-campus-wlan.md). The Meraki dashboard also manages the Cisco
+  Wireless APs [3] and the -MR parts of the Catalyst 9162, 9164, 9166 and 9163E [4], [5], [6], [7]
+  listed here; see [Cloud management](#access-controllers).
 - Cisco Business 100 and 200: the small-business line [1].
 - Catalyst 9117AX (End of Support); Aironet, IW3700, IW6300 and Ultra-Reliable Wireless
   Backhaul (URWB) appliances (End of Sale) [1].
@@ -82,7 +82,9 @@ site uses a CW9800L, a 9800-CL in its ultra-low profile, or cloud management.
 
 **Cloud management.** The Meraki dashboard manages the Cisco Wireless APs, which are unified
 hardware for on-premises or cloud management under one licence type [3], [18], and
-the -MR parts of the Catalyst 9162, 9164, 9166 and 9163E [4], [5], [6], [7].
+the -MR parts of the Catalyst 9162, 9164, 9166 and 9163E [4], [5], [6], [7]. What the dashboard
+does with them, and the Campus Gateway for central forwarding, are in
+[meraki-campus-wlan.md](meraki-campus-wlan.md).
 
 ### Latency
 
@@ -96,7 +98,7 @@ Limits between the access points and the controller, and inside an HA pair (IOS 
     least 576 bytes, use FlexConnect local authentication, so that clients do not depend on
     the controller (see [Forwarding](#forwarding)).
 - **Fabric APs:** the fabric WLC within 20 ms round trip; see
-  [campus-solution.md](campus-solution.md#design-limits).
+  [catalyst-campus-solution.md](catalyst-campus-solution.md#design-limits).
 - **Local-mode APs:** the configuration guide states no limit; see [Open items](#open-items).
 - **HA pair:** the redundancy port (RP) link at most 80 ms round trip, at least 60 Mbps, MTU at
   least 1500 bytes; see [High availability](#high-availability).
@@ -327,10 +329,10 @@ no clients. The Embedded Wireless Controller on an AP is End of Sale; see
 | FlexConnect, central switching | Tunnelled in CAPWAP to the controller | Controller | Clients are disassociated; the WLAN stops beaconing |
 | FlexConnect, local switching, central authentication | Switched by the AP onto its local VLAN | Controller | Existing clients stay; new clients are rejected, unless the WLAN can authenticate locally |
 | FlexConnect, local switching, local authentication | Switched by the AP onto its local VLAN | AP, against a RADIUS server or locally | Keeps serving existing and new clients |
-| Fabric | VXLAN from the AP to its fabric edge node | Controller | See [campus-solution.md](campus-solution.md#fabric-wireless) |
+| Fabric | VXLAN from the AP to its fabric edge node | Controller | See [catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-wireless) |
 
 The rows are from the IOS XE 26.x configuration guide [36]; fabric APs join the fabric WLC as
-local-mode APs, see [campus-solution.md](campus-solution.md#fabric-wireless).
+local-mode APs, see [catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-wireless).
 
 **FlexConnect** (IOS XE 26.x) [36]:
 - **Use.** Branch and remote offices, managed over the WAN without a controller in each office.
@@ -366,7 +368,7 @@ local-mode APs, see [campus-solution.md](campus-solution.md#fabric-wireless).
 How a client keeps its session, address and policy when it moves (IOS XE 26.x) [36]. The
 802.11 mechanisms (fast BSS transition, PMKSA caching) are described vendor-neutral in
 [wlan-roaming.md](../../techniques/wlan-roaming.md). In an SD-Access fabric, see
-[campus-solution.md](campus-solution.md#roaming).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#roaming).
 
 **Between access points and controllers:**
 - **Same controller.** The controller updates the client's entry with the new AP.
@@ -447,7 +449,7 @@ Where the SGACL is enforced depends on the AP mode [31]. The policy model itself
 SGACLs, default policy) comes from ISE; see [ise.md](ise.md). The tag formats (inline CMD,
 SXP) are in [techniques/nac.md](../../techniques/nac.md#sgt-transport). In an SD-Access fabric,
 the edge node enforces instead; see
-[campus-solution.md](campus-solution.md#fabric-wireless).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-wireless).
 
 **Where the SGACL is enforced** (IOS XE 26.x) [31]:
 
@@ -829,7 +831,7 @@ Catalyst 9800, IOS XE 26.x [34].
 - **Air Time Fairness**: shares airtime by percentage, mainly per SSID, and only from the AP to the
   client. Cisco lists it for Aironet APs only, such as the 2800, 3800 and 4800; for Catalyst APs it
   refers to the scheduling of Wi-Fi 6 and 6E instead. Do not plan it for
-  [priority users](campus-solution.md#application-policy).
+  [priority users](catalyst-campus-solution.md#application-policy).
 
 ### Application policy
 

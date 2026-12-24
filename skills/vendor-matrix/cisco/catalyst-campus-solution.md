@@ -1,4 +1,4 @@
-# Cisco Campus Solution
+# Cisco Catalyst Campus Solution
 
 **Scope: Cisco's on-premises campus solution, the SD-Access fabric managed by Catalyst Center,
 as documented for Catalyst Center 3.3.x, checked Dec. 6, 2026.** The file covers the business
@@ -9,10 +9,11 @@ application recognition and QoS end to
 end, site models, per-role scale and design limits. It applies the solution layout in
 [campus-network.md](../../scenarios/campus-network.md#solution-file).
 Each component that Cisco sells and runs on its own has its own file, listed in
-[Components](#components). See the [Cisco hub](cisco.md) for other product lines.
+[Components](#components). See the [Cisco hub](cisco.md) for other product lines and for
+[choosing between the two campus solutions](cisco.md#campus-catalyst-or-meraki).
 
-Left out: Catalyst Center as a manager of non-fabric networks, SD-WAN, and Meraki cloud
-management, which gets its own file. Catalyst Center does not yet automate a BGP EVPN campus
+Left out: Catalyst Center as a manager of non-fabric networks, SD-WAN, and the cloud-managed
+campus, which is in [meraki-campus-solution.md](meraki-campus-solution.md). Catalyst Center does not yet automate a BGP EVPN campus
 fabric: the switching licence matrix marks its EVPN-VXLAN rows "coming in a future release"
 [1].
 
@@ -119,6 +120,7 @@ The sources are in the linked sections.
 | Application | Air Time Fairness | Shares airtime by percentage | [Queuing and scheduling](campus-wlan.md#queuing-and-scheduling) |
 | O&M | Plug and Play (PnP) | First configuration of a new device | [Zero-touch onboarding](catalyst-center.md#zero-touch-onboarding) |
 | O&M | Catalyst Assurance | Health of clients, devices and applications | [Monitoring and troubleshooting](catalyst-center.md#monitoring-and-troubleshooting) |
+| O&M | Global Overview | Page in the Meraki dashboard that also shows Catalyst Centers | [Several Catalyst Centers](catalyst-center.md#several-catalyst-centers) |
 | O&M | Tracked clients | Reports when a listed client connects or disconnects | [Client health](catalyst-center.md#client-health) |
 | O&M | Intelligent Capture | Packet and spectrum capture by access points | [Intelligent Capture](catalyst-center.md#intelligent-capture) |
 | O&M | AI Network Analytics | Baselines and comparisons from Cisco's cloud | [AI Network Analytics](catalyst-center.md#ai-network-analytics) |
@@ -482,7 +484,8 @@ An IP-based transit hands off to native IP with VRF-lite and BGP, which Catalyst
 Center automates on the border; it does not carry SGTs. An SD-Access transit carries VXLAN with
 VRF and SGT between sites, is used only in SD-Access for Distributed Campus, needs the transit
 control plane nodes and jumbo frames, and its fabric sites must all run the same control plane
-(LISP Pub/Sub or LISP/BGP) [7].
+(LISP Pub/Sub or LISP/BGP) [7]. It does not join a Meraki cloud fabric, which runs BGP EVPN; use
+an IP-based transit there ([Transits](meraki-campus-solution.md#transits)).
 
 ## Application experience
 

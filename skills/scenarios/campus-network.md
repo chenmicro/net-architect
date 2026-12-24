@@ -45,7 +45,7 @@ holds the design rules.
    [wlan-power-save.md](../techniques/wlan-power-save.md): client power save (PS mode, U-APSD,
    WNM sleep, BSS max idle period, TWT); [indoor-location.md](../techniques/indoor-location.md):
    the location methods (RSSI, 802.11 FTM, BLE direction finding and Channel Sounding).
-6. [cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md), with
+6. [cisco/catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md), with
    [cisco/catalyst-center.md](../vendor-matrix/cisco/catalyst-center.md),
    [cisco/ise.md](../vendor-matrix/cisco/ise.md),
    [cisco/spaces.md](../vendor-matrix/cisco/spaces.md),

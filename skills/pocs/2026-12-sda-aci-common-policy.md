@@ -11,7 +11,7 @@
   between the two is built separately, and each side still enforces only its own policy. The
   solution is described in the vendor files:
   - ISE side, scale and behaviour: [ise.md](../vendor-matrix/cisco/ise.md#aci-integration-common-policy)
-  - SD-Access border and the handoff: [campus-solution.md](../vendor-matrix/cisco/campus-solution.md#data-center-handoff)
+  - SD-Access border and the handoff: [catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#data-center-handoff)
   - APIC side, shared services and enforcement location: [aci.md](../vendor-matrix/cisco/aci.md#ise-integration-common-policy)
 - **What the POC checks**: that the bindings, which are the feature's value, reach every
   receiver and follow every change on both sides; that routing and policy fail independently;
@@ -29,10 +29,10 @@
     - the legacy ISE ACI integration and the data plane (SGT-to-EPG) translation of older
       releases;
     - NDO automation of the routing plane
-      ([campus-solution.md](../vendor-matrix/cisco/campus-solution.md#data-center-handoff));
+      ([catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#data-center-handoff));
     - firewalls, SD-WAN, cloud workload connectors, IPv6, multicast, Multi-Pod and Multi-Site;
     - group policy on the DC core: a Nexus 9000 in NX-OS mode does no SGT enforcement
-      ([campus-solution.md](../vendor-matrix/cisco/campus-solution.md#data-center-handoff)).
+      ([catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#data-center-handoff)).
 - **Versions**: ISE 3.5 patch 4, the latest patch [1]; Catalyst Center 3.3.2, the newest
   release in the compatibility matrix, compatible with ISE 3.5 and with IOS XE 26.2.1 on the
   campus Catalyst switches (cores, aggregation and access) [2]; APIC 6.2(1g) and ACI switch
@@ -79,7 +79,7 @@ core. The controllers have no data-plane role.
 
 All addresses are private examples. The handoff VLANs and addresses are entered by hand in the
 Catalyst Center Layer 3 handoff, so that they match the DC core
-([campus-solution.md](../vendor-matrix/cisco/campus-solution.md#data-center-handoff)). The VLANs
+([catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#data-center-handoff)). The VLANs
 stay outside 1021–2020, the range Catalyst Center uses for VLANs it generates for IP pools [10].
 
 **Campus (SD-Access site, BGP AS 65001).**

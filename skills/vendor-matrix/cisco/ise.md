@@ -10,8 +10,10 @@ identification, posture, guest and BYOD onboarding, threat containment), and the
 with Cisco ACI. It follows the product file layout in
 [campus-network.md](../../scenarios/campus-network.md#product-files).
 ISE is bought and run apart from the campus fabric: the SD-Access fabric of the
-[Cisco campus solution](campus-solution.md) uses it for group-based policy, and a network
-without a fabric uses it for 802.1X, MAB and guest access. The endpoint agent for its posture
+[Catalyst campus solution](catalyst-campus-solution.md) uses it for group-based policy, and a network
+without a fabric uses it for 802.1X, MAB and guest access. The
+[Meraki campus](meraki-campus-solution.md) uses either ISE or Cisco's cloud NAC,
+[access-manager.md](access-manager.md). The endpoint agent for its posture
 checks, Cisco Secure Client, is in [secure-client.md](secure-client.md).
 The mechanisms (802.1X, MAB, RADIUS, SGT tagging) are in [nac.md](../../techniques/nac.md); see
 the [Cisco hub](cisco.md) for other product lines.
@@ -150,6 +152,12 @@ device without CoA support, ISE opens an SSH session and sends a command that tr
 refresh; this works on CoA-capable devices too [9]. Each device entry names the ISE node, PAN or
 PSN, that sends its notifications; the PAN takes over when the PSN is down [10]. In an SD-Access
 network the policy matrix is edited in Catalyst Center and is read-only in ISE [8].
+
+**Devices managed by the Meraki dashboard** get their rules from the dashboard, not from ISE. ISE
+returns the endpoint's SGT over RADIUS and can copy chosen SGTs, SGACLs and matrix cells to the
+dashboard, one way, every 5 to 30 minutes, with the Advantage licence. It does not copy deletions, and
+nothing comes back from the dashboard [9]. The limits are in
+[meraki-dashboard.md](meraki-dashboard.md#how-policy-reaches-the-network-devices).
 
 ## Policy model
 
@@ -321,6 +329,11 @@ ISE's passive identity service, in the Essentials licence [3].
   was tested with: Aruba 7000 and Instant AP, Motorola RFS 4000, HP 830 and Ruckus ZD 1200
   (wireless); HP A5500, HP 3800 and 2920, Alcatel 6850 (SNMP CoA), Brocade ICX 6610 and
   Juniper EX3300-24p (wired). Any other device needs a custom profile.
+
+**Meraki devices.** Access points and switches managed by the Meraki dashboard work with ISE as
+Cisco devices, with limits: posture and guest portals on cable need a switch that can redirect, and
+RadSec does not meet ISE's DTLS. The details are in
+[meraki-campus-solution.md](meraki-campus-solution.md#security).
 
 **Cisco Private 5G** [10], [14]:
 - **What it is.** From ISE 3.2, ISE authorizes devices on Cisco Private 5G, a private 5G
@@ -698,7 +711,7 @@ partner's own documentation.
 ISE shares groups and their IP bindings between a campus (TrustSec, SD-Access) and Cisco ACI
 data centers. In ISE 3.4 and later this is the **ACI connection**, one of the workload
 connectors of the Common Policy framework [9]. The SD-Access side is in
-[campus-solution.md](campus-solution.md#data-center-handoff) and the APIC side in
+[catalyst-campus-solution.md](catalyst-campus-solution.md#data-center-handoff) and the APIC side in
 [aci.md](aci.md#ise-integration-common-policy). A test of the whole chain is
 [2026-12-sda-aci-common-policy.md](../../pocs/2026-12-sda-aci-common-policy.md).
 
@@ -710,7 +723,7 @@ connectors of the Common Policy framework [9]. The SD-Access side is in
 | Campus → ACI | The SGTs and bindings matched by an **outbound SGT domain rule** | APIC creates an external EPG per SGT on each L3Out the rule names, with one host subnet per binding, and attaches the contracts chosen in the rule |
 
 - **It shares groups and bindings, nothing else.** Routing between the domains is built
-  separately ([Data center handoff](campus-solution.md#data-center-handoff)). Each domain
+  separately ([Data center handoff](catalyst-campus-solution.md#data-center-handoff)). Each domain
   classifies the other's endpoints by IP address alone: ACI matches a campus host's /32 in the
   external EPG of its L3Out, and an SD-Access border looks up a DC endpoint's IP in the bindings
   it receives over SXP [11], [8]. Each domain enforces its own policy: the campus policy on the
@@ -783,7 +796,7 @@ data sheet [9].
 
 **Placement.** pxGrid and SXP services run on at least one node [9]. The SD-Access borders peer
 with the PSNs over SXP once per virtual network
-([campus-solution.md](campus-solution.md#data-center-handoff)), so the PSNs must be reachable
+([catalyst-campus-solution.md](catalyst-campus-solution.md#data-center-handoff)), so the PSNs must be reachable
 from inside every VN that receives DC bindings [8].
 With several ACI connections, the SXP nodes must be configured identically to listen to the
 same network devices [9].
@@ -823,7 +836,7 @@ same network devices [9].
 
 [8] "Cisco Common Policy Integration Guide," Cisco, updated Jan. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center/cisco-validated-solution-profiles/common-policy-integration-guide.html (accessed 2026-12-08). Verification: "Scale", Table 1; "Cisco ISE and ACI integration"; "ISE integration with Cisco Catalyst Center" (Catalyst Center as policy administration point, ISE read-only); "Policy enforcement in SD-Access Border Nodes" (SXP listener per VN from a loopback in the VN, Figure 3).
 
-[9] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Segmentation," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_segmentation.html (accessed 2026-12-08). Verification: "Workload connectors"; "Connect Cisco Application Centric Infrastructure with Cisco ISE" (terminology, "Data synchronization between Cisco ISE and Cisco ACI", the note on two endpoints with the same IP address); "Add a Cisco ACI connection" (prerequisites and licence, naming convention and the 32-character note, SGT numbering range, the notes on PSN restart and multiple ACI connections); "Add inbound SGT domain rules"; "Add outbound SGT domain rules" (destinations, contracts, the note on SGTs that originate from the destination ACI); "Add workload classification rules" (binding scale note); "SGT bindings" (PSN reload note); "Compatibility matrix for Cisco ACI integration"; "Alarms generated for workload connectors"; "TrustSec Components" (Environment Data Download, Security Exchange Protocol); "Push Button"; "Push Configuration Changes to Non-CoA Supporting Devices"; "Deploy IP and hostname SGT static mappings"; Table 160 "TrustSec CoA Summary"; "Authorization Policy Predefined and Default Rule Configurations" (rules return authorization profiles and security groups, the default rule denies); "Configure Authorization Policies" (step 9, Results Security Groups, inline creation and tag value); "Cisco ISE Authorization Profiles" (Common Tasks: Primary Security Group with virtual network and VLAN name, Secondary Security Groups from 3.5 patch 5; the note on secondary SGTs over pxGrid); "General TrustSec Settings" (Security Group Tag Numbering, Automatic Security Group Creation, off by default, auto-created SGTs not deleted with the rule); "Security Groups Configuration" (sequential tags, reserved range, IP-to-SGT mappings up to 10,000 and mapping groups); "Add Security Group Access Control Lists" (name, IP version, content, supported syntax, saving despite failed validation, examples with a catch-all, platform syntax table and port-range note, predefined SGACLs listed only by ERS); "Egress Policy" (cells, enforcement by the TrustSec device); "Egress Policy Table Cells Configuration" (no duplicate cell; status, SGACLs, final catch-all); "Monitor Mode" and "Features of Monitor Mode"; "The Unknown Security Group" (tag 0, unknown cells); "Default Policy" (⟨ANY, ANY⟩, appended to every cell, separate query, Enabled or Monitored, catch-all options). Policy sections read in the PDF of the guide, last modified Oct. 28, 2026, on 2026-12-11. Endpoint authentication sections read in the HTML guide on 2026-12-12: "Policy Sets" and "Network Access Policy Terminology" (policy set order, allowed protocols or proxy, identity source sequences); "Authentication Policy Result Options" and "Use Cases for Using Continue as the Course of Action for Authentication Failures"; "Supported Network Access Policy Set Protocols"; "Allowed Protocols" (Allow TEAP, inner methods, EAP chaining and EapChainingResult, Allow Password Change and Windows Server 2025, Require Message Authenticator for all RADIUS Requests, Allow 5G); "RADIUS Settings" (DTLS authentication and accounting port 2083, Enable RADIUS/DTLS Client Identity Verification); "Configure security settings" (TLS 1.2 default, Allow TLS 1.3 for EAP-TLS, TEAP and PEAP, not as inner method, no resumption, all nodes restart).
+[9] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Segmentation," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_segmentation.html (accessed 2026-12-08). Verification: "Workload connectors"; "Connect Cisco Application Centric Infrastructure with Cisco ISE" (terminology, "Data synchronization between Cisco ISE and Cisco ACI", the note on two endpoints with the same IP address); "Add a Cisco ACI connection" (prerequisites and licence, naming convention and the 32-character note, SGT numbering range, the notes on PSN restart and multiple ACI connections); "Add inbound SGT domain rules"; "Add outbound SGT domain rules" (destinations, contracts, the note on SGTs that originate from the destination ACI); "Add workload classification rules" (binding scale note); "SGT bindings" (PSN reload note); "Compatibility matrix for Cisco ACI integration"; "Alarms generated for workload connectors"; "Connect Cisco Meraki Dashboards with Cisco ISE"; "TrustSec Components" (Environment Data Download, Security Exchange Protocol); "Push Button"; "Push Configuration Changes to Non-CoA Supporting Devices"; "Deploy IP and hostname SGT static mappings"; Table 160 "TrustSec CoA Summary"; "Authorization Policy Predefined and Default Rule Configurations" (rules return authorization profiles and security groups, the default rule denies); "Configure Authorization Policies" (step 9, Results Security Groups, inline creation and tag value); "Cisco ISE Authorization Profiles" (Common Tasks: Primary Security Group with virtual network and VLAN name, Secondary Security Groups from 3.5 patch 5; the note on secondary SGTs over pxGrid); "General TrustSec Settings" (Security Group Tag Numbering, Automatic Security Group Creation, off by default, auto-created SGTs not deleted with the rule); "Security Groups Configuration" (sequential tags, reserved range, IP-to-SGT mappings up to 10,000 and mapping groups); "Add Security Group Access Control Lists" (name, IP version, content, supported syntax, saving despite failed validation, examples with a catch-all, platform syntax table and port-range note, predefined SGACLs listed only by ERS); "Egress Policy" (cells, enforcement by the TrustSec device); "Egress Policy Table Cells Configuration" (no duplicate cell; status, SGACLs, final catch-all); "Monitor Mode" and "Features of Monitor Mode"; "The Unknown Security Group" (tag 0, unknown cells); "Default Policy" (⟨ANY, ANY⟩, appended to every cell, separate query, Enabled or Monitored, catch-all options). Policy sections read in the PDF of the guide, last modified Oct. 28, 2026, on 2026-12-11. Endpoint authentication sections read in the HTML guide on 2026-12-12: "Policy Sets" and "Network Access Policy Terminology" (policy set order, allowed protocols or proxy, identity source sequences); "Authentication Policy Result Options" and "Use Cases for Using Continue as the Course of Action for Authentication Failures"; "Supported Network Access Policy Set Protocols"; "Allowed Protocols" (Allow TEAP, inner methods, EAP chaining and EapChainingResult, Allow Password Change and Windows Server 2025, Require Message Authenticator for all RADIUS Requests, Allow 5G); "RADIUS Settings" (DTLS authentication and accounting port 2083, Enable RADIUS/DTLS Client Identity Verification); "Configure security settings" (TLS 1.2 default, Allow TLS 1.3 for EAP-TLS, TEAP and PEAP, not as inner method, no resumption, all nodes restart).
 
 [10] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Secure Access," Cisco, updated Oct. 28, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_secure_wired_access.html (accessed 2026-12-09). Verification: "Network Device Definition Settings", Advanced TrustSec Settings: "Download Environment Data Every", "Download SGACL Lists Every" (default one day), "Send Configuration Changes to Device" (CoA or CLI (SSH)), "Send From" (PAN or PSN; PAN when the PSN is down). Read again on 2026-12-12: "RADIUS Authentication Settings" (minimum shared secret length, default four, best practice 22; second shared secret; DTLS Required, fixed DTLS shared secret, DTLS CoA port and issuer CA, DNS name; Send Message-Authenticator on all response packets; KeyWrap, RFC 3394); "IPsec Security to Secure Communication Between Cisco ISE and NAD" (MD5 in RADIUS and TACACS+, tunnel and transport modes, PSK or X.509, one interface per PSN, native IPsec only from 3.4); "Third-Party Network Device Support in Cisco ISE"; "URL Redirect Mechanism and Auth VLAN"; "CoA Types"; "Network Device Profiles" and Table 9 "Vendor Devices Tested with Cisco ISE"; "Mobile Device Manager Interoperability with Cisco ISE", "Supported Mobile Device Management Use Cases" (registration redirect, four-hour compliance polling, remote actions) and "Verified Unified Endpoint Management and Mobile Device Management servers"; "Handle Random and Changing MAC Addresses with Mobile Device Management Servers" (GUID in the MDM-issued certificate, SAN URI recommended, certificate-based authentication only); "Configure Cisco Private 5G as a Service" (from 3.2, SMF over RADIUS authorize-only and accounting, OpenAPI and ERS, 5GaaS APIs, UseCase FiveG, 5G condition on Cisco-5g-serving-network-name, IMEI: prefix).
 

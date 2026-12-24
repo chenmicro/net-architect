@@ -1,13 +1,13 @@
 # Cisco ThousandEyes
 
 **Scope: Cisco ThousandEyes Enterprise Agents hosted on Cisco campus switches, as documented by
-ThousandEyes and Cisco, checked Dec. 6, 2026.** ThousandEyes is a cloud service that runs
+ThousandEyes and Cisco, checked Dec. 6, 2026; switches under the Meraki dashboard Dec. 24, 2026.** ThousandEyes is a cloud service that runs
 synthetic network and application tests from agents; in a campus the agent runs in a container
 on a Catalyst switch, so every closet becomes a test point without extra hardware. ThousandEyes
 only measures and takes no part in forwarding, so it is an O&M tool. The file covers the
 switches that host the agent, how it is installed, its licensing, and the network test types
 used to monitor and troubleshoot the network. ThousandEyes is part of the
-[Cisco campus solution](campus-solution.md), and Catalyst Center Assurance uses its agents for
+[Cisco campus solution](catalyst-campus-solution.md), and Catalyst Center Assurance uses its agents for
 the fabric checks ([catalyst-center.md](catalyst-center.md#monitoring-and-troubleshooting));
 see the [Cisco hub](cisco.md) for other product lines.
 
@@ -34,6 +34,20 @@ environment on the switch, and can be installed and managed through Catalyst Cen
   later [1].
 - The list holds no Catalyst 9200, 9500, 9600 or C9610 [1].
 
+**On switches managed by the Meraki dashboard** the agent is installed from the dashboard. This was
+in **early access** in Dec. 2026 [12]:
+
+| | |
+|---|---|
+| Switches | Catalyst 9300, 9300L, 9300X and C9350 in cloud configuration, from IOS XE 26.2.1 [12] |
+| Needs | A routed VLAN interface on the switch, units in the ThousandEyes account, both accounts in matching regions [12] |
+| Regions | Americas, Europe, Asia-Pacific; an Asia-Pacific organization links to ThousandEyes in the United States [12] |
+| Stack | Runs on the active switch only [12] |
+
+Separate from this, Wi-Fi 6E and 7 access points under the dashboard test DHCP, DNS and RADIUS with
+a built-in agent, without units; see
+[meraki-dashboard.md](meraki-dashboard.md#monitoring-and-troubleshooting).
+
 ## Licensing
 
 ThousandEyes is consumed in units a month [1].
@@ -49,7 +63,7 @@ ThousandEyes is consumed in units a month [1].
   ThousandEyes; prices were not studied.
 
 The business model of the whole solution is in
-[campus-solution.md](campus-solution.md#business-model).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#business-model).
 
 ## Monitoring and troubleshooting
 
@@ -149,3 +163,5 @@ switch-hosted agent lists BrowserBot as its only supported module [1].
 [10] "Network Utilization from Enterprise Agent Test Traffic," ThousandEyes Documentation, Cisco. [Online]. Available: https://docs.thousandeyes.com/product-documentation/tests/network-utilization-from-enterprise-agent-test-traffic (accessed 2026-12-11). Verification: "Sample Measurements" (packets and bytes per test round).
 
 [11] "Cisco Catalyst Assurance User Guide, Release 3.3.x," Cisco, updated Oct. 27, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x.pdf (accessed 2026-12-11). Verification: "Monitor the health of all applications" ("ThousandEyes Tests" row: supported test types); "Install ThousandEyes Enterprise Agents" (Catalyst 9300, 9400, IE3500, IE9300; architecture variants; account connected first); "Issue Instance Details for Application health degradation issue" (Troubleshooting tab).
+
+[12] "ThousandEyes Integration with Cloud Switching Configuration Guide," Cisco Meraki Documentation, updated Dec. 16, 2026. [Online]. Available: https://documentation.meraki.com/Switching/Cloud_Management_with_IOS_XE/ThousandEyes_Integration_with_Cloud_Switching_Configuration_Guide (accessed 2026-12-24). Verification: "Overview" (Early Access); "Solution Requirements" (models, IOS XE 26.2.1, units, regions); "HA support & expected behavior".

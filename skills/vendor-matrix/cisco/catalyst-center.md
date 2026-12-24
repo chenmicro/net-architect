@@ -10,7 +10,8 @@ onboarding, monitoring and troubleshooting with Catalyst Assurance, and the AI A
 follows the product file layout in
 [campus-network.md](../../scenarios/campus-network.md#product-files).
 The fabric it builds, and the business model of the whole solution, are in
-[campus-solution.md](campus-solution.md); see the [Cisco hub](cisco.md) for other product lines.
+[catalyst-campus-solution.md](catalyst-campus-solution.md); see the [Cisco hub](cisco.md) for
+other product lines.
 
 - **Release.** Catalyst Center 3.3.1 and 3.3.2 are both controlled availability releases,
   ordered through a Cisco sales representative [1], [2]. The scale figures here come
@@ -57,8 +58,8 @@ scale: the endpoints of all sites count together [3].
 A fabric site with more than 1,200 devices must use fabric zones of at most 600 fabric devices
 each; within a site of more than 1,000 IP pools and Layer 2 virtual networks, every access switch
 must be in a fabric zone [3]. The site models that each size fits are in
-[campus-solution.md](campus-solution.md#site-models); per-role scale on the switches is in
-[campus-solution.md](campus-solution.md#fabric-scale).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#site-models); per-role scale on the
+switches is in [catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-scale).
 
 ## Latency
 
@@ -69,13 +70,13 @@ Round trip, from the data sheet's latency figure [3]:
   100 ms.
 - ISE to network devices: 100 ms; see [ise.md](ise.md#placement).
 - Inside a fabric site (control plane node to WLC, WLC to AP): in
-  [campus-solution.md](campus-solution.md#fabric-scale).
+  [catalyst-campus-solution.md](catalyst-campus-solution.md#fabric-scale).
 
 ## Licensing
 
 Catalyst Center's features are unlocked by the licence tier of each managed device; whether the
 appliance needs a licence of its own is open (see [Open items](#open-items)). The tiers and
-models are in [campus-solution.md](campus-solution.md#business-model). The assurance features
+models are in [catalyst-campus-solution.md](catalyst-campus-solution.md#business-model). The assurance features
 split as follows:
 
 - **Switches** (Cisco Switching): Essentials includes the health dashboards, basic Device 360,
@@ -490,6 +491,26 @@ cloud platform, connects Catalyst Center with Meraki, ThousandEyes and other Cis
 Both are included in any networking device subscription [3]. Their scale is not covered
 here.
 
+**Global Overview in the Meraki dashboard** shows Catalyst Centers and Meraki organizations on one
+page. It is generally available [18]. It watches Catalyst Center and does not configure the network
+behind it:
+
+| | Global Overview |
+|---|---|
+| Shows | Health of sites and devices, critical alerts, and the state of each Catalyst Center [18], [19] |
+| Finds | Sites, devices and clients of Catalyst Center, from the dashboard's search bar [18] |
+| Opens | The matching Catalyst Center page, without a second login if the same user name exists on both sides [18] |
+| Changes | None to the network [18]. Scheduling Catalyst Center backups is in controlled beta [19] |
+| Releases | 2.3.7.11 or 2.3.7.12; 3.1.6 with GSMU 200; 3.2.3 with GSMU 100; 3.2.4; 3.3.1 and 3.3.2 in controlled availability. The virtual appliance from 3.1.6 [18] |
+| Region | Only the dashboard's *Meraki.com* cluster, no other cloud region [18] |
+| Limit | 250 organizations per administrator, where each Catalyst Center counts as one [18] |
+| Needs | Registration with Cisco Catalyst Cloud. To open Catalyst Center, the browser must reach its management address [18] |
+
+- **Choose one:** a Catalyst Center connects to Global Manager or to the Meraki dashboard, not to
+  both [18].
+- **With external authentication,** each user must log in to Catalyst Center once before its data
+  appears [18].
+
 ### Data collection
 
 Most collection is set per site under Design > Network Settings > Telemetry, and Catalyst
@@ -625,3 +646,7 @@ the second is in [agenticops.md](agenticops.md).
 [16] "Cisco Cloud Control Canvas," Cisco, updated Dec. 11, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/ai/cisco-cloud-control/articles/cisco-cloud-control-canvas.html (accessed 2026-12-23). Verification: "What is AI Canvas?"; "Agent limitations" (Workflows agent in beta); "Use workflows with AI Canvas" and "Find and run a workflow" (review, then Run).
 
 [17] "Cisco Cloud Control Actions," Cisco, updated Dec. 15, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/ai/cisco-cloud-control/articles/cisco-cloud-control-actions.html (accessed 2026-12-23). Verification: "Understand how Actions work"; "Resolve or dismiss actions" (the note on removal after 90 days).
+
+[18] "Meraki and Catalyst Center Global Overview," Cisco Meraki Documentation, updated Dec. 17, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Product_Information/Overviews_and_Datasheets/Meraki_and_Catalyst_Center_Global_Overview (accessed 2026-12-24). Verification: opening note (general availability); "Prerequisites"; "Global Search"; "Catalyst Center Authorization"; "Adding Organization Administrators to Catalyst Center Organizations" (no configuration).
+
+[19] "Manage Catalyst Center Controllers in Dashboard," Cisco Meraki Documentation, updated Oct. 28, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Product_Information/Overviews_and_Datasheets/Monitor_Catalyst_Center_Controllers_in_Dashboard (accessed 2026-12-24). Verification: "Controller Administration"; "Controller Backups" (note on the controlled beta); "Organization Summary for Catalyst Center".

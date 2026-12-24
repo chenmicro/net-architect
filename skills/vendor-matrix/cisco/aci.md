@@ -614,7 +614,7 @@ the external routers' policy that depends on the /32s must be carried across.
 APIC exchanges groups and IP bindings with Cisco ISE over pxGrid: ISE turns selected EPGs and
 ESGs into SGTs, and turns campus SGTs into external EPGs on chosen L3Outs. The ISE side, scale
 and behaviour are in [ise.md](ise.md#aci-integration-common-policy); the campus handoff in
-[campus-solution.md](campus-solution.md#data-center-handoff).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#data-center-handoff).
 
 - **Releases.** 6.1(1) introduced the integration as limited availability (beta); 6.1(2) added
   shared services by route leaking across EPGs and microsegment EPGs; 6.1(3) changed the GUI
@@ -657,7 +657,7 @@ FX2/FX2P/GX/GX2+ leaf nodes that bridge ACI's internal COOP control plane to
 external MP-BGP EVPN [8]. This is the mechanism for connecting an ACI fabric to
 any standards-compliant VXLAN EVPN fabric, including NX-OS EVPN-VXLAN Multi-Site,
 Arista, Juniper, and **Huawei CloudFabric** (see
-[huawei/cloudfabric.md](../huawei/cloudfabric.md#dci-and-cross-vendor-interconnect)).
+[cross-vendor-dci-interconnect.md](../../scenarios/cross-vendor-dci-interconnect.md)).
 
 This is part of Cisco's broader **Nexus ONE Fabric Experience** convergence
 initiative (see [aci-vs-nxos-vxlan.md](aci-vs-nxos-vxlan.md) §2026 convergence
@@ -716,8 +716,9 @@ via tag. Cross-fabric microsegmentation becomes possible [8].
 
 ### External fabric references
 
-- **Huawei CloudFabric**: See [huawei/cloudfabric.md](../huawei/cloudfabric.md#dci-and-cross-vendor-interconnect)
-  for the Huawei-side DCI architecture (Segment VXLAN on CloudEngine gateways).
+- **Huawei CloudFabric**: the design guide
+  [cross-vendor-dci-interconnect.md](../../scenarios/cross-vendor-dci-interconnect.md) covers
+  both sides (Segment VXLAN on CloudEngine gateways on the Huawei side).
 - **Any standards-based VXLAN EVPN fabric** (NX-OS EVPN-VXLAN Multi-Site,
   Arista, Juniper): the same ACI BGW architecture above applies unchanged —
   the ACI BGW peers via MP-BGP EVPN with the external fabric's border

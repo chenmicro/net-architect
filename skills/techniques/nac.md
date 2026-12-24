@@ -135,7 +135,7 @@ The drafts are public and Wireshark decodes all three formats [3].
 with the G bit set, on UDP 4789 [2], [1]. The header layout and the vendor variants are in
 [vxlan.md](vxlan.md). Cisco SD-Access uses this header between fabric nodes and in the
 AP-to-edge access tunnel; see
-[cisco/campus-solution.md](../vendor-matrix/cisco/campus-solution.md#fabric-wireless).
+[cisco/catalyst-campus-solution.md](../vendor-matrix/cisco/catalyst-campus-solution.md#fabric-wireless).
 
 **Control plane: SGT Exchange Protocol (SXP).** SXP sends IP-to-SGT bindings from a device that
 knows them to a device that needs them, so that hardware unable to tag inline can still take

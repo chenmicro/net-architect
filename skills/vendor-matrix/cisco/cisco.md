@@ -28,6 +28,10 @@ accessed, and a verification path naming the table or section that holds the fac
   verification path names the list or icon read.
 - **Cisco Feature Navigator**: platform, release and feature set as queried, with the API
   method below as the verification path.
+- **Meraki documentation** (documentation.meraki.com): `"<Title>," Cisco Meraki Documentation,
+  updated <Mon. D, YYYY>. [Online]. Available: <URL> (accessed <YYYY-MM-DD>). Verification:
+  <section or table>.` The pages carry no version, so the date matters: take it from the page's
+  `dateModified` metadata.
 
 ### Finding documents
 
@@ -52,6 +56,45 @@ accessed, and a verification path naming the table or section that holds the fac
   cumulative. Catalyst 1200/1300 are not covered, and CAT9300LM returned no features
   (Dec. 2026).
 
+- **Meraki documentation**: plain HTTP clients can read the pages. The site map
+  (https://documentation.meraki.com/sitemap.xml) lists every page, and robots.txt asks for 5
+  seconds between requests. It closes the "Save as PDF" links to automated tools, so read the HTML.
+  The family data sheets list models that are off sale; the end-of-life page decides.
+
+## Campus: Catalyst or Meraki
+
+Cisco sells two campus solutions. They share the access points and most Catalyst switches, but a
+switch or access point has one manager at a time, and the two fabrics do not mix.
+
+| | Catalyst: [catalyst-campus-solution.md](catalyst-campus-solution.md) | Meraki: [meraki-campus-solution.md](meraki-campus-solution.md) |
+|---|---|---|
+| Managed by | Catalyst Center, on premises | Meraki dashboard, in Cisco's cloud only |
+| Fabric | SD-Access: LISP and VXLAN | Cloud fabric: BGP EVPN and VXLAN |
+| Fabric size | See [Fabric scale](catalyst-campus-solution.md#fabric-scale) | 32 leaf switches, 1,000 access points ([Fabric scale](meraki-campus-solution.md#fabric-scale)) |
+| Joining sites with group tags | SD-Access transit | One fabric over the sites, or a WAN that carries the tag; no transit ([Transits](meraki-campus-solution.md#transits)) |
+| Group policy | SGT, written in Catalyst Center | SGT (*Adaptive Policy*), written in the dashboard; at most 60 groups |
+| NAC | ISE | Access Manager, a cloud service, or ISE |
+| Wireless data path | Fabric, or a Catalyst 9800 controller | Bridged at the access point, or a Campus Gateway |
+| Access points in one roaming area | See [Access controllers](campus-wlan.md#access-controllers) | About 300 bridged; 12,000 with a Campus Gateway ([Control model](meraki-campus-solution.md#control-model)) |
+| Multicast to tunnelled Wi-Fi clients | Yes, through the controller | No, except mDNS |
+| MACsec between switches | Yes ([Link encryption](catalyst-campus-solution.md#link-encryption)) | Not under cloud configuration, which the fabric needs ([Link encryption](meraki-campus-solution.md#link-encryption)) |
+| Protection against foreign IPv6 routers and DHCPv6 servers | Yes | Not on Catalyst switches under cloud configuration ([First-hop security](meraki-campus-solution.md#first-hop-security)) |
+| Quarantine of a connected client | By ISE | By ISE; Access Manager acts at the next login only |
+| Voice priority on switches | Priority queue, set by the application policy ([Application policy](catalyst-center.md#application-policy)) | Off until a rule is added; weighted queues; none on port channels of the C9350 and C9550 ([Application experience](meraki-campus-solution.md#application-experience)) |
+| Software upgrades | When the customer starts them | Cisco sets a date; the customer can move it by a month at a time |
+| Repairs without a person | None by the AI Assistant | Four kinds of port and VLAN faults, if permitted; release state open ([AI assistant](meraki-dashboard.md#ai-assistant)) |
+| Tier for the fabric | Advantage | Advantage |
+| Fits | Large fabrics; sites that cannot use a cloud; posture checks and other ISE functions | Many sites with few network staff; campuses without a fabric, or with one of moderate size |
+
+**A customer with both** can watch them on one page, *Global Overview* in the Meraki dashboard; each
+side is still configured in its own manager
+([Several Catalyst Centers](catalyst-center.md#several-catalyst-centers)).
+
+**Rule of thumb:** if the devices may not be managed from a cloud, the answer is Catalyst. If they
+may, choose by the size of the fabric and by what the NAC must do; the limits are in
+[Business model](meraki-campus-solution.md#business-model) and
+[access-manager.md](access-manager.md#scale).
+
 ## CVDs (Cisco Validated Designs)
 
 - CVDs are Cisco's published, tested reference architectures for a given use case
@@ -62,14 +105,19 @@ accessed, and a verification path naming the table or section that holds the fac
   version combinations are tested together) and for borrowing scale/timer
   guidance (e.g. max APs per WLC, max leafs per spine pair) rather than for
   novel or edge-case designs, which often fall outside what a CVD covers.
-- SD-Access is Cisco's campus fabric: routed access with a LISP and VXLAN overlay and SGT
-  segmentation, managed by Catalyst Center. Its CVD is the design guide. The campus solution's
-  business model, components and fabric are in [campus-solution.md](campus-solution.md), with
-  one file per product sold on its own: [catalyst-center.md](catalyst-center.md),
+- SD-Access is the campus fabric of the Catalyst solution: routed access with a LISP and VXLAN
+  overlay and SGT segmentation, managed by Catalyst Center. Its CVD is the design guide. The
+  solution's business model, components and fabric are in
+  [catalyst-campus-solution.md](catalyst-campus-solution.md), with one file per product sold on its
+  own: [catalyst-center.md](catalyst-center.md),
   [ise.md](ise.md), [spaces.md](spaces.md), [thousandeyes.md](thousandeyes.md),
   [secure-client.md](secure-client.md) and
   [secure-network-analytics.md](secure-network-analytics.md). See
   [scenarios/campus-network.md](../../scenarios/campus-network.md#solution-selection).
+- The cloud-managed campus has its own files: [meraki-campus-solution.md](meraki-campus-solution.md),
+  [meraki-dashboard.md](meraki-dashboard.md), [access-manager.md](access-manager.md),
+  [meraki-campus-switch.md](meraki-campus-switch.md) and
+  [meraki-campus-wlan.md](meraki-campus-wlan.md).
 
 ## Silicon One
 

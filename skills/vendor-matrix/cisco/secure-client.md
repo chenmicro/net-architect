@@ -6,7 +6,7 @@ the primary release for all users [1]. In a campus, two of its modules matter: t
 Access Manager (an 802.1X supplicant) and ISE Posture (the compliance agent for Cisco ISE). The
 file covers those modules, the systems they run on, licensing, and their part in the
 solution's Security sections (endpoint authentication, posture). Secure Client is part of the
-[Cisco campus solution](campus-solution.md) but is licensed apart from the network; the NAC
+[Cisco campus solution](catalyst-campus-solution.md) but is licensed apart from the network; the NAC
 server it works with is in [ise.md](ise.md), the mechanisms in
 [nac.md](../../techniques/nac.md); see the [Cisco hub](cisco.md) for other product lines.
 
@@ -43,7 +43,7 @@ counted by unique users, the people who may use any Secure Client service [2].
   Cisco Umbrella [2].
 
 The business model of the whole solution is in
-[campus-solution.md](campus-solution.md#business-model).
+[catalyst-campus-solution.md](catalyst-campus-solution.md#business-model).
 
 ## Security
 

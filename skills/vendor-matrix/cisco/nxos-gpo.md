@@ -162,7 +162,7 @@ N9300-FX2/GX2A and Nexus 9408 [1].
   connects ISE to no NX-OS VXLAN EVPN fabric and to none of its security groups: ISE learns
   data center groups only through its ACI connector [2]. GPO security groups are therefore
   not exchanged with Cisco SD-Access SGTs; see
-  [campus-solution.md](campus-solution.md#data-center-handoff).
+  [catalyst-campus-solution.md](catalyst-campus-solution.md#data-center-handoff).
 
 ## References
 
