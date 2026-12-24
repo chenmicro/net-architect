@@ -1,13 +1,16 @@
 # Extreme Networks Campus WLAN
 
-**Scope: Extreme Networks access points and wireless controllers on sale, checked Dec. 5, 2026.**
+**Scope: Extreme Networks access points and wireless controllers on sale, checked Dec. 5, 2026; the
+IQ Controller release and the end-of-sale list checked Dec. 24, 2026.**
 The file covers the access points on Extreme's Wi-Fi access point catalogue [1]: the
 universal APs, which run either of Extreme's two AP operating systems, and the AP360i/e of the
 older non-universal line. It also covers ExtremeCloud IQ Controller on Universal Compute Platform
 (UCP) hardware or as a virtual appliance, and cloud management. It lists the controllers and
 groups the access points as set out in
 [campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
-each place and the switch port that feeds it. See the [Extreme Networks hub](extreme-networks.md)
+each place and the switch port that feeds it. The sections from [Forwarding](#forwarding) on describe
+how they work under Platform ONE and the IQ Controller; the solution as a whole is in
+[extreme-campus-solution.md](extreme-campus-solution.md#wlan). See the [Extreme Networks hub](extreme-networks.md)
 for other product lines; the switches are in [campus-switch.md](campus-switch.md).
 
 A model is listed when its product page is live and no end-of-sale notice has passed its last
@@ -33,8 +36,10 @@ end-of-sale list decides. Left out:
   the Controller under ExtremeCloud Edge [12], [13], [14]. The Controller software still
   supports them [15].
 
-The AP4000 is listed although its end of sale is announced: last order Apr. 15, 2027, replaced
-by the AP4020 [16].
+Two models are listed although their end of sale is announced, both with a last order date of
+Apr. 15, 2027: the AP4000, replaced by the AP4020 [16], and the AP360i/e, replaced by the AP3060
+[37]. The AP3060 has no antenna connectors; for the AP360e the notice also offers the AP4060X,
+except in Israel. Support of the AP360i/e ends on Apr. 15, 2032 [37].
 
 Extreme has no zero-roaming system (one radio set feeding many rooms through antenna units).
 Extreme Multi-Beam Wireless is directional high-density coverage for stadiums and venues, not
@@ -49,16 +54,16 @@ changed later, so one model serves cloud-managed and controller-managed designs 
 | Train | Control | Access points | Controllers |
 |---|---|---|---|
 | IQ Engine 10.9 | ExtremeCloud IQ (Classic and New) and Extreme Platform ONE Networking, from the cloud, with no controller [19] | Every universal model here [19], [20]: the AP3060 from 10.9.2a [19]; the AP3020 and AP3020X from the Platform ONE device support table (IQ Engine 10.9.2 latest, 10.8.5 minimum), which the IQ Engine list leaves out [20]. Not the AP360i/e | None |
-| ExtremeCloud IQ Controller 10.20 | The Controller, on UCP hardware under ExtremeCloud Edge or as a virtual appliance [15] | Every model here except the AP3020, AP3020X and AP3060 [15]. The only train of the AP360i/e [21] | CE1000, CE2000, CE3000 on UCP; VE6120, VE6120H, VE6120K, VE6125, VE6125K [15] |
+| ExtremeCloud IQ Controller 10.21 | The Controller, on UCP hardware under ExtremeCloud Edge or as a virtual appliance [15] | Every model here; the AP3020, AP3020X and AP3060 from 10.21.01 [38]. The only train of the AP360i/e [21] | CE1000, CE2000, CE3000 on UCP; VE6120, VE6120H, VE6120K, VE6125, VE6125K [15] |
 
 The AP5060 data sheet marks Platform ONE and ExtremeCloud IQ management "Support available in
 future release" [22], but IQ Engine 10.9.2a and the Platform ONE device support table both
 list the AP5060U and AP5060D [19], [20]; the OS documents are the source. The AP3020 and
-AP3060 data sheets name the IQ Controller [23], [24]; see [Open items](#open-items).
+AP3060 data sheets name the IQ Controller too [23], [24].
 
 ## Access controllers
 
-Every row runs ExtremeCloud IQ Controller 10.20 [15]. Max APs and Max users give standalone,
+Every row runs ExtremeCloud IQ Controller 10.21 [38]. Max APs and Max users give standalone,
 then a high-availability pair in brackets. Forwarding is the maximum mixed (RFC 2544) throughput,
 open/encrypted, as the data sheet gives it; for the virtual appliances it depends on the host's
 network ports. Ordered by the number of APs.
@@ -88,9 +93,36 @@ ExtremeCloud IQ or the IQ Controller [18].
 **AP-hosted controller.** None. IQ Engine APs are managed from ExtremeCloud IQ or Platform ONE
 without a controller [19], and no AP runs the IQ Controller [15].
 
+**Tunnel Concentrator.** For cloud-managed access points whose traffic must enter the network at a
+central point. It ends their GRE tunnels and controls nothing [40]. It runs on UCP appliances: up to
+1,000 tunnels on a 1130C, 5,000 on a 2130C or 3150C, and 10 Gbps for each instance, with an
+active-standby pair for availability [39]. IPsec inside the tunnels is a feature of the pairing with
+the IQ Controller in the data sheet of Sep. 2025 [39]; the Platform ONE guide (25.14.0) also lists
+GRE over IPsec [40]. Its subscriptions are in
+[extreme-platform-one.md](extreme-platform-one.md#licensing).
+
 **Cloud management.** ExtremeCloud IQ (Classic and New) and Extreme Platform ONE Networking
 manage IQ Engine APs directly, from release 25.14.0 [19]. Platform ONE also lists the UCP
 models that run ExtremeCloud Edge (1130C, 2130C, 3150C, 3160C, 4120C) [20].
+
+### High availability
+
+**Cloud management.** An access point goes on serving clients without the cloud; what stops is in
+[extreme-platform-one.md](extreme-platform-one.md#high-availability).
+
+**IQ Controller** (10.21.01) [41]:
+
+- **Two controllers of the same model form a pair.** Configuration, client records and radio state
+  are synchronized. The pair shares the capacity of its licences.
+- **Every access point keeps two tunnels,** one active and one to the backup. After five lost polls
+  it changes over fast enough to keep the sessions.
+- **Active-active is the default:** each controller serves about half of the access points. Size
+  each one for all of them.
+- **Sessions survive only with traffic bridged at the access point or at the controller.** The guide
+  names no other topology for it.
+- **Upgrades of the access points are started by hand,** after both controllers have been upgraded.
+- **If both are lost,** connected clients stay. New 802.1X clients cannot log in. Clients of open
+  and pre-shared key networks still can.
 
 ## Access points
 
@@ -236,6 +268,424 @@ AFC, and they have a GPS receiver [36]. The AP360i/e runs fully on 802.3af and n
 † AP360i/e: HE rates 1,200 Mbps (5 GHz) and 574 Mbps (2.4 GHz), 1,774 Mbps together; the data
 sheet names a USB port but gives no USB specification [21].
 
+## Forwarding
+
+**Cloud-managed access points** (Platform ONE 25.14.0) bridge the traffic themselves. Tunnels are
+set in the *user profile*, so two groups of users on one SSID can take different paths [40].
+
+| Mode | Client traffic | Use |
+|---|---|---|
+| Local, the default | From the access point into the VLAN of the user profile | Most sites |
+| Tunnel Concentrator | GRE to a UCP appliance, IPsec optional | Guests to a DMZ, one client network across routed buildings |
+| Standard GRE | To another vendor's tunnel endpoint | Integration only |
+| Identity-based tunnel | GRE between access points of two places | Guest traffic without an appliance |
+| Layer 3 roaming | GRE between access points, only while a client is away from its subnet | See [Roaming](#roaming) |
+
+Source: [40].
+
+**Tunnel Concentrator** [40]:
+
+- **IPsec is off by default** and uses IKEv2 with a pre-shared key. The guide lists the models that
+  support it: AP3000, AP3000X, AP4000, AP4020 series, AP4060 series, AP5010, AP5020 and AP5050. The
+  AP302W, AP3020 series, AP3060, AP5022 series and AP5060 are not in the list.
+- **Redundancy.** Two concentrators form a VRRP pair. An access point checks its tunnels every 3
+  seconds and marks one inactive after 5 retries (defaults). The guide calls the changeover instant;
+  measure it where voice uses the tunnel.
+- **RADIUS can use the tunnel too,** also while the client traffic stays local. It needs an address
+  pool on the concentrator and RADIUS servers entered by IP address, not by name.
+- **Frame size.** The access points measure the path to the concentrator and report a mismatch, from
+  IQ Engine 10.9.2 [19].
+- **Keep ARP proxy on.** Without it, every ARP request crosses the tunnel and the air.
+
+**Switch port for local traffic:** a trunk, with the management VLAN untagged and the client VLANs
+tagged.
+
+**IQ Controller** (10.21.01): set per VLAN, called a *topology* [41].
+
+| Topology | Client traffic | Limits |
+|---|---|---|
+| Bridged@AP | Local | No blocking of traffic between clients of one SSID |
+| Bridged@AC | Tunnel to the controller, and out of its port | Size the controller for the traffic; see [Access controllers](#access-controllers) |
+| Fabric Attach | Local, and the access point asks the switch for the I-SID | One access point per switch port; no blocking between clients; always tagged |
+| VXLAN | From the access point to one switch | ExtremeXOS X series only; 512 access points per switch; at least one router in between; 1,550 bytes on the whole path |
+| GRE | To a Tunnel Concentrator or a third party's device, up to three per topology | No IPv6; changes over after 30 seconds without an answer |
+
+Source: [41].
+
+- **Encryption.** By default an IPsec tunnel protects control and data between access point and
+  controller [41].
+- **Do not plan new fabrics on the VXLAN topology.** Its list of switches has no Universal model
+  [41].
+
+## Roaming
+
+The 802.11 mechanisms are in [wlan-roaming.md](../../techniques/wlan-roaming.md).
+
+**Cloud-managed access points work it out among themselves** [40]. The access points of one *hive*
+tell their neighbours which clients they serve and pass on the clients' keys (*roaming cache*). The
+cloud is not involved.
+
+| Move | What happens |
+|---|---|
+| Between access points with the client's VLAN | Address and session stay, no tunnel |
+| To an access point in another subnet, with Layer 3 roaming on | The access points build a GRE tunnel. Address, login, keys, firewall sessions and QoS stay |
+| The same, with Layer 3 roaming off | New address by DHCP |
+| Between access points that tunnel to the same concentrator | Address stays |
+
+Source: [40]; the last two rows follow from the forwarding.
+
+**Layer 3 roaming needs** [40]:
+
+- *Background scan* on, since the access points find each other over the air. Neighbours that cannot
+  hear each other must be entered by hand.
+- UDP port 3000 open between the management subnets of the access points.
+- A look at entrances. An access point there can collect many tunnels; lower its *roaming threshold*
+  so that others take them.
+
+Use it for few moves between subnets, not as the design for a campus. Where users walk between
+buildings all day, stretch the client VLAN over the fabric or use a Tunnel Concentrator.
+
+**Fast roaming:**
+
+| | Platform ONE 25.14.0 [40] | IQ Controller 10.21.01 [41] |
+|---|---|---|
+| 802.11r | An option, alone or within *Voice Enterprise*. **WPA2 only** | On by default with WPA3-Enterprise and its transition mode |
+| 802.11k and 802.11v | Options of the same setting | 802.11k as an option; *Agile Multiband* on by default |
+| Not together with 802.11r | 6 GHz and Wi-Fi 7 multi-link, since both need WPA3 | Wi-Fi 7 multi-link; WPA3-Enterprise 192-bit |
+| Area | The hive | The mobility domain ID |
+
+- **In the cloud, choose per SSID: 802.11r or 6 GHz.** Give voice handsets that depend on 802.11r a
+  WPA2 SSID on 5 GHz of their own. On a WPA3 SSID the shared key cache is what remains; test it with
+  the clients.
+- **On the IQ Controller, choose per SSID: 802.11r or multi-link.** With release 10.21, Extreme has
+  an open fault in which service can degrade during 802.11r roaming after the access points are
+  upgraded (WOS-9191) [38]. Test voice before such an upgrade.
+- **The roaming area of the IQ Controller is the site,** with up to 4,000 access points on a pair
+  [41]. Several controllers can form a mobility domain; the topologies must then be the same on each
+  [41].
+
+## Wireless policy enforcement
+
+The access point enforces the policy under both kinds of management.
+
+| | Platform ONE: user profile [40] | IQ Controller: role [41] |
+|---|---|---|
+| Holds | VLAN, IP and MAC firewall, tunnel, QoS and rate limit, schedule | Default action, VLAN, rules, class of service |
+| Rules match | Address, range, host name, port or application, IPv4 and IPv6 | MAC and IP address, host name, port, application |
+| Chosen by | RADIUS attribute, key, or rules on MAC address, operating system, place and time | RADIUS `Filter-Id`, or a default role for clients before and after login |
+| Order | Top to bottom | Top to bottom |
+| Size | Up to 100 services in one rule; no limit on rules found | 256 rules in a role |
+
+- **With Platform ONE Security** nobody writes user profiles by hand. It creates one for each
+  policy, with firewall rules for the outbound direction, and assigns it by `Filter-Id` [42]. Its
+  objects begin with `UZTNA_`; do not edit them. This does not work on an SSID with keys per user
+  [42].
+- **A change not yet deployed blocks it.** While Platform ONE Networking holds a configuration that
+  has not been pushed, Platform ONE Security does not deploy its own changes [42]. Agree who
+  deploys.
+- **Clients among themselves.** The option *inter-station traffic* and the firewall action *drop
+  traffic between stations* separate wireless clients; the second one across the whole hive [40]. A
+  *Private Client Group* lets the devices of one person or room see only each other. It needs keys
+  per user, which means WPA2 [40].
+- **No group tag.** As on the wire, rules name the destination by address; see
+  [extreme-campus-solution.md](extreme-campus-solution.md#wireless-policy-enforcement).
+- **Blocked applications leak a little.** The IQ Controller guide says that the first packets of a
+  flow pass until the application is recognized [41]. Block by address or name where nothing may
+  pass.
+
+## RF optimization
+
+| | Platform ONE 25.14.0 [40] | IQ Controller 10.21.01 [41] |
+|---|---|---|
+| Name | ACSP, *Dynamic Channel Switching*, *SDR profile* | *Smart RF* |
+| Decided by | Each access point, from its own scans | The controller, for a site and policy |
+| Channel | At start; later in a time window, or when interference passes a threshold | At any time, with a hold time and a limit of connected clients |
+| Power | Automatic between a floor and a maximum | Automatic between a minimum and a maximum |
+| Channel width | Set by you | Set by you; reduced if rules forbid it. 320 MHz is not supported by Smart RF |
+| Failed neighbour | Not described | Neighbours raise their power; needs four access points |
+| Coverage hole | Not described | Power raised for weak clients |
+| Too many 2.4 GHz radios | SDR profile moves a radio to 5 GHz, on models with that mode | *Select Shutdown* silences them; off by default |
+
+- **A channel change drops clients** [40]. Set the time window to the night, and a client limit.
+- **AI RRM** is named in the Platform ONE guide, without a description [40]; see [Open
+  items](#open-items).
+
+**Steering:**
+
+- **Between bands.** Platform ONE steers between 2.4 and 5 GHz by a share you set [40]. On the IQ
+  Controller this exists for Wi-Fi 6 and 6E models only [41]. Neither steers to 6 GHz; clients find
+  it themselves.
+- **Between access points.** Platform ONE can balance by airtime or client count, ignore weak
+  clients, and send clients away by 802.11v when their signal or service level falls [40]. The IQ
+  Controller can balance within a device group and disconnect weak clients [41]. Extreme warns that
+  such limits can keep clients out [40]. Turn on one at a time.
+
+**6 GHz at standard power (AFC):**
+
+- **Models** in Platform ONE: indoor AP3020W, AP4020 series, AP4060 series, AP5020, AP5022, AP5060
+  and AP5050; outdoor AP4060 series and AP5050 [40]. The IQ Controller also has the AP3000, AP3060,
+  AP4000 and AP5010 [41].
+- **The position decides.** Access points measure the distance to each other with FTM. At least four
+  with a GPS position are needed on a floor, near windows, less than 20 m apart; every other one
+  must reach three neighbours [40].
+- **Under Platform ONE only the AP5050 can supply that position** (25.14.0) [40]. A floor at
+  standard power therefore needs four of them, even if its other models have GPS. The IQ Controller
+  also accepts a position from a phone app [41].
+- **Without an approval** the radio falls back to low power. The AP4020FX has no fallback and its
+  radio stays off [40]. The AP5050 needs its approval as well, since it has no low-power mode [40].
+
+**Wi-Fi 7 multi-link:**
+
+| | Platform ONE 25.14.0 [40] | IQ Controller 10.21.01 [41] |
+|---|---|---|
+| Models | AP3020 series, AP4020 series, AP4060 series, AP5020 | All Wi-Fi 7 models |
+| Security | WPA3-Personal (SAE), no transition mode | WPA3-Personal and -Enterprise, also transition modes, and Enhanced Open |
+| Also needed | 802.11k; 2.4, 5 and 6 GHz all on | 802.11r off; Windows 11 25H2 or later |
+
+The cloud guide does not list the AP5022, AP5060 and AP3060, nor WPA3-Enterprise. Do not promise
+multi-link for an 802.1X network under Platform ONE.
+
+## Power saving
+
+The 802.11 mechanisms are in [wlan-power-save.md](../../techniques/wlan-power-save.md).
+
+| | Platform ONE 25.14.0 [40] | IQ Controller 10.21.01 [41] |
+|---|---|---|
+| Target wake time | A setting of the radio profile; default not stated | On by default, Wi-Fi 6 and later |
+| U-APSD | An option of the SSID | An option; the guide warns that it can disturb devices |
+| DTIM period | Per SSID | Per radio |
+| Energy Efficient Ethernet on the uplink | On the AP4020, AP4000, AP5020 and AP5060, as *Green Ethernet* | Wi-Fi 6E and later |
+
+- **Access points do not sleep.** No function that turns radios off at quiet hours to save energy
+  was found in either guide. An SSID schedule hides the network, not the radio.
+- **Low PoE class.** On 802.3af the AP4020, AP4060, AP5020, AP5022 and AP5060 start but give no
+  Wi-Fi service (IQ Controller) [41]. Plan 802.3at as the minimum for them.
+
+## Location
+
+The methods are in [indoor-location.md](../../techniques/indoor-location.md).
+
+| What is located | Method | By | Accuracy stated |
+|---|---|---|---|
+| Wi-Fi clients, cloud | Signal strength, on the floor plan with path and density map | Platform ONE, *Wireless Client Tracking* [40] | None |
+| Wi-Fi clients, on-premises | Signal strength, on the floor plan | IQ Controller, *Position Aware Services* [41] | None |
+| Wi-Fi tags | Signal strength, sent to the vendor's server | AeroScout and Ekahau (both); Sonitor (IQ Controller only) [40], [41] | None |
+| BLE tags | Reports of the tag's signal to your own server | Your application [40], [41] | — |
+| A phone that measures its own distance | FTM (802.11mc), access point as responder | The phone; off until set on the SSID [40], [41] | None |
+
+- **Wireless Client Tracking** needs Presence Analytics in the network policy, a floor plan and the
+  positions of the access points. Its list of models does not have the AP3020 series and AP3060
+  [40].
+- **Layout, from the IQ Controller guide** [41]: three access points must hear a client at better
+  than −75 dBm. Put them at the corners and along the walls first, 10 to 20 m apart, at one height,
+  and all of one model.
+- **Not found:** direction finding by BLE (AoA) and location by UWB. The AP5022 is only prepared for
+  UWB [28]. For assets below room level, take a partner system with its own receivers.
+
+## IoT
+
+The radios per model are in [Access points](#access-points). A radio in the table does not mean that
+the software uses it.
+
+| Use | Platform ONE 25.14.0 [40] | IQ Controller 10.21.01 [41] |
+|---|---|---|
+| BLE beacon (iBeacon, Eddystone) | Yes | Yes |
+| BLE scan, reports to a server | To the cloud or your URL | To your server by UDP or HTTP |
+| Thread border router | AP5010 and AP5020 only | Not described |
+| Zigbee gateway | Not described | Not described |
+| Electronic shelf labels, by USB dongle | Vusion, Hanshow, Solum: AP4020, AP5010, AP5020 | Indoor models with USB |
+
+- **Shelf labels on the AP3020 series** came with IQ Engine 10.9.1: Solum on all three models,
+  Hanshow on the AP3020W [19]. The dongle needs 802.3at. The label server must not be behind NAT
+  [40].
+- **Thread and BLE exclude each other** on one access point; Thread wins [40]. Several access points
+  form one Thread network with automatic takeover [40].
+- **On the AP3020 series the IoT radio is off by default** and serves BLE only [40].
+- **Zigbee.** Several data sheets name it, but neither guide describes a gateway for it. Do not
+  offer Zigbee locks or sensors without a statement from Extreme.
+- **Applications on the access point:** none are described.
+
+## Service discovery (Bonjour gateway)
+
+Under Platform ONE an access point can pass Bonjour announcements between VLANs, filtered by
+service, VLAN group and place (*realm*, by default the building) [40]. One access point per network
+does the work: set its priority to about 250 and choose a new model in a quiet area [40]. In
+networks without neighbours in radio range, add them by hand, as for Layer 3 roaming.
+
+## Security
+
+The WLAN's part of the campus Security sections. The NAC side is in
+[extreme-nac.md](extreme-nac.md#security), what spans products in
+[extreme-campus-solution.md](extreme-campus-solution.md#security).
+
+### Endpoint authentication
+
+| | Platform ONE [40] | IQ Controller [41] |
+|---|---|---|
+| RADIUS client | Every access point | The controller |
+| Transport | UDP, RadSec over TLS, or through the tunnel to a Tunnel Concentrator | UDP; RadSec is not in the guide |
+| Methods | 802.1X, MAC address, both in turn | The same; both in turn with WPA2-Enterprise |
+| Servers | Up to four in a group | Up to four, as failover or shared load |
+| Without a server of your own | The user database in the cloud, or an access point as RADIUS server, also against Active Directory or LDAP | Its own list, or LDAP |
+| No server answers | Not described; see [Open items](#open-items) | 802.1X: refused. MAC address: the *MBA Timeout Role*, else refused |
+
+- **With your own RADIUS server** under Platform ONE, enter the management network of the access
+  points, not a single address.
+- **With Platform ONE Security,** MAC authentication uses PAP [40]. RadSec protects it on the way.
+- **IQ Controller 10.21.01:** clients cannot join a WLAN whose AAA policy uses *Local Onboarding*
+  with the method Local or Proxy RADIUS (XCC-9136) [38]. Use another AAA policy until it is fixed.
+
+### Guest and BYOD onboarding
+
+**Platform ONE** has three kinds of portal [40]:
+
+| Portal | Logs in by |
+|---|---|
+| *Guest Access* | Account, voucher in bulk, one-time code by SMS or mail, approval by a sponsor, social account |
+| On the access point | Terms only, self-registration, a RADIUS account, an external page, or a personal key sent to the guest |
+| In the cloud, simple | Social account, or a PIN by mail for 1 to 24 hours |
+
+- **Choose *Guest Access*** for visitors of a company, for the sponsor and the vouchers. It excludes
+  the cloud NAC on that SSID [42].
+- **On the access point:** a guest who has been away for more than an hour, by default, must register
+  again [40].
+- **IQ Controller:** portals of its own, or that of a NAC, also after an 802.1X login [41].
+- **Where guests go.** A VLAN in a VRF of its own, or a tunnel to a Tunnel Concentrator in the DMZ;
+  see [Forwarding](#forwarding).
+
+### Infrastructure device authentication
+
+- **IQ Controller:** the access point logs in to its switch port with a certificate or with PEAP
+  [41]. A new one has neither, so the port must let it reach the controller first.
+- **Platform ONE:** no such setting was found in the guide (25.14.0) [40]. Use MAC authentication;
+  see [extreme-campus-solution.md](extreme-campus-solution.md#infrastructure-device-authentication).
+
+### WLAN security
+
+The WPA3 modes are explained in [wlan-security.md](../../techniques/wlan-security.md).
+
+| Use | Platform ONE [40] | IQ Controller [41] |
+|---|---|---|
+| Staff | WPA3-Enterprise, with a transition mode | The same |
+| Highest security | WPA3-Enterprise 192-bit, from IQ Engine 10.8r5 | The same; external RADIUS only, no 802.11r |
+| Shared password | WPA3-Personal, with a transition mode | The same, named *WPA3-Compatibility* |
+| Key per device (PPSK) | **WPA2 only** | None described |
+| Guests | Enhanced Open **at 6 GHz**; see [Open items](#open-items) | Enhanced Open on all bands, with an automatic second network for older devices |
+
+- **At 6 GHz** only WPA3 and Enhanced Open exist, without transition modes.
+- **Protected management frames** come with WPA3, optional in the transition modes. With WPA2 they
+  are off by default in the cloud [40].
+- **Beacon protection** in the cloud: AP4020 and AP5020 only [40].
+
+**Keys per device** (*PPSK*) [40]:
+- **Kept in the cloud or on the access points.** Keep them on the access points where devices must
+  join without the internet.
+- **Clients per key:** 1 to 15, or no limit.
+- **Bound to the device:** an access point with a fixed address, one per site, remembers up to five
+  addresses per key. If it fails, new devices cannot be bound; plan its place.
+- **Wrong keys:** 10 failures in 7 minutes lock the device out for 30 minutes.
+- **WPA2 only,** so not at 6 GHz or for Wi-Fi 7.
+- **Not with the cloud NAC** on the same SSID [42].
+
+**First-hop security on the access point** [40]:
+- ***DHCP Shield*** is on by default: clients cannot act as a DHCP server.
+- ***ARP Shield*** is off by default. It does not suit clients with fixed addresses.
+
+**Foreign access points:**
+
+| | Platform ONE [40] | IQ Controller [41] |
+|---|---|---|
+| Function | WIPS (*AirDefense Essentials*) on Wi-Fi 6 and later; an external AirDefense server can be named | An AirDefense server, or *AirDefense Base* on the controller, without charge |
+| Found | By maker, SSID and encryption; whether it is on your wired network | By the server |
+| Own radio for it | AP4020, AP4060, AP5020, AP5022, AP5060 | AP4020, AP4060, AP5022, AP5060; others give up a radio or share one |
+| Blocking | By hand or automatic, up to 4 hours by default | By the server |
+
+- **6 GHz is not watched** by the extra radio of the AP5020, AP5022 and AP5060 in the cloud. That of
+  the AP4020 and AP4060 covers all three bands [40].
+- **How many sensors.** On the IQ Controller, *Auto Sensor* uses one access point as sensor for
+  every three that serve clients [41].
+- **Automatic blocking** only for access points on your own wired network; Extreme warns of the
+  rules against blocking Wi-Fi [40]. Get legal approval first.
+- **Clients with protected management frames** ignore forged disconnects
+  ([wlan-security.md](../../techniques/wlan-security.md)), so find the switch port and close it.
+
+### Threat containment
+
+- **Lock-out** after repeated wrong keys, in the cloud [40].
+- **Block list:** in the NAC ([extreme-nac.md](extreme-nac.md#threat-containment)); the IQ
+  Controller has one of its own [41].
+- **By rule:** the firewall of the access point drops traffic by address, name and application; see
+  [Wireless policy enforcement](#wireless-policy-enforcement).
+- **Traffic inspection** for attacks is not a function of the access points in the guides read.
+
+## Application experience
+
+The access points' part. The class model is in
+[extreme-campus-solution.md](extreme-campus-solution.md#classification-and-marking).
+
+### Application recognition
+
+| | Platform ONE | IQ Controller |
+|---|---|---|
+| How | *Application Visibility and Control*: reads the content of the traffic; turned on in the network policy [40] | Reads the content of the traffic, in the access point [41] |
+| Shows | Applications with traffic, clients and users [40] | Applications per site, access point and role [41] |
+| Acts | Firewall rules; class of service in a classifier map, up to 100 services at a time [40] | Allow, deny, rate limit, class of service, by application or group [41] |
+| Own applications | Yes | By a pattern of the host name, up to 64 characters [41] |
+
+**The first packets of a flow always pass** before the access point knows the application [41].
+Short flows can escape a rule that denies.
+
+### Classification and marking
+
+**Platform ONE** [40]:
+
+- **A classifier map puts traffic into one of eight classes.** The first match wins, in this order:
+  service or application, address maker (MAC OUI), SSID, then the incoming mark (802.1p, DSCP or
+  802.11e).
+- **A marker map sets the mark on the way out,** 802.1p or DSCP. With both on, only DSCP takes
+  effect. The Wi-Fi priority is always set.
+- **One map of each kind per network policy.**
+- **The default tables are only in the portal.** Read them there and check DSCP 46, 34 and 26 before
+  the rollout.
+
+**IQ Controller** [41]: a table per WLAN from each DSCP to one of eight service classes; a role or
+rule can set priority and DSCP.
+
+**The switch must trust the mark.** On Fabric Engine an Auto-sense port overrides it by default; see
+[campus-switch.md](campus-switch.md#classification-and-marking).
+
+### Queuing and scheduling
+
+| Class in Platform ONE | Number | Default treatment [40] |
+|---|---|---|
+| Network Control | 7 | Strict |
+| Voice | 6 | Strict |
+| Video | 5 | Weighted |
+| Controlled | 4 | Weighted |
+| Excellent Effort | 3 | Weighted |
+| Best Effort 1 | 2 | Weighted |
+| Background | 0 | Weighted |
+
+The guide speaks of eight classes and lists these seven [40].
+
+- **Air is shared by time** (*Dynamic Airtime Scheduling*): fast clients finish sooner, slow ones do
+  not hold them up [40]. On the IQ Controller it is an option, *Airtime Fairness* [41].
+- **Queues only toward the air.** The access point does not queue toward the switch [40].
+- **Rate limits** per client and per user profile, 0 to 2,000 Mbps [40]. The limit for a profile
+  counts per access point.
+- **Admission control for calls,** in the cloud: when on, half of the air time is reserved for
+  voice, and 20 percent of that for clients that roam in [40]. By WMM on an SSID, it only suits
+  clients that ask for admission; the IQ Controller downgrades the voice of others [41].
+- **Client SLA:** a target rate per user profile; the access point logs a client below it, gives it
+  more air time, or both [40].
+- **SCS and MSCS** are not mentioned in the guides of Platform ONE (25.14.0) and the IQ Controller
+  (10.21.01) [40], [41].
+
+### Application policy
+
+Maps and rates belong to the network policy and the user profile, so a user's class follows the
+login on the same SSID. See [extreme-platform-one.md](extreme-platform-one.md#application-policy).
+
 ## Open items
 
 Extreme's documents do not state these, or state them in two ways; they stay marked until a
@@ -262,13 +712,39 @@ document or a test settles them.
 - **AP5060D antenna angles (‡).** 20 or 70 degrees against 30 or 70 degrees [22].
 - **USB on the AP3000 and AP360i/e (†).** No port specification [33], [21].
 - **AP360i/e Bluetooth version.** Not stated [21].
-- **AP3020, AP3020X and AP3060 on the IQ Controller.** Their data sheets name the IQ Controller
-  [23], [24]; the Controller 10.20 supported-AP list leaves them out [15].
-- **AP3020 and AP3020X in the IQ Engine list.** IQ Engine 10.9.2a leaves them out [19]; the
-  Platform ONE device support table gives IQ Engine 10.9.2 for them [20].
+- **AP3020 series in the cloud.** IQ Engine 10.9.2a leaves them out [19]; the Platform ONE device
+  support table gives IQ Engine 10.9.2 for them [20]. The Platform ONE user guide (25.14.0) says
+  that cloud management does not support the AP3020, AP3020X and AP3020W, and in a table of the same
+  chapter that it does [40]. **Have Extreme confirm it before an order for a cloud-managed site.**
 - **AP4000U-WW and AP5010U-WW.** The IQ Controller list names them [15]; the AP4000 and AP5010
   data sheets do not [34], [32]. They are not listed until a data sheet or product page
   describes them.
+- **AI RRM.** The Platform ONE guide (25.14.0) names it once, as something that turns background
+  scanning on [40]. What it decides, where it runs and which subscription it needs is not described.
+  A skill of the assistant called *Talk to RRM*, announced in Sep. 2026 [43], is not among the four
+  in its guide (10.2.0) [44].
+- **802.11r on WPA3 in the cloud.** The guide limits 802.11r to WPA2 [40]. Check newer releases
+  before planning voice on 6 GHz.
+- **Fabric Attach under Platform ONE.** The guide lets you enter VLAN and I-SID pairs in a profile,
+  and says in the same chapter that the access points do not set such pairs on the switch [40]; see
+  [extreme-campus-solution.md](extreme-campus-solution.md#fabric-wireless).
+- **Multi-link on the AP5022, AP5060 and AP3060 in the cloud,** and with WPA3-Enterprise. Not in the
+  guide's list [40].
+- **Default of target wake time in the cloud.** Not stated [40].
+- **Location accuracy.** Neither guide states one [40], [41].
+- **Enhanced Open at 2.4 and 5 GHz in the cloud.** The guide (25.14.0) offers it for 6 GHz only, and
+  describes a transition mode with a second, hidden network for the lower bands [40]. Try it on one
+  SSID
+  before promising encryption to guests.
+- **What an access point does without a RADIUS server in the cloud design.** Not stated [40]; see
+  [extreme-campus-solution.md](extreme-campus-solution.md#open-items).
+- **AirDefense Essentials.** On by default in the WIPS policy, while another page of the same guide
+  asks
+  for a *Guest Manager* on the site first [40]. Check in a trial account which one holds.
+- **The AP5020 as sensor.** The Platform ONE guide gives it a fourth radio for scanning [40]; the IQ
+  Controller guide says that a client radio is converted [41].
+- **Distance to the IQ Controller.** No limit for the delay between access point and controller was
+  found in its guides.
 
 ## References
 
@@ -308,7 +784,7 @@ document or a test settles them.
 
 [18] "AP5020: Flexible, Highly Secure and Cloud-Managed Wi-Fi 7 Access Point," data sheet, Extreme Networks, PDF dated July 10, 2026. [Online]. Available: https://www.extremenetworks.com/products/wi-fi-access-points/universal-aps-indoor/ap5020 ("View Data Sheet": https://extr-p-001.sitecorecontenthub.cloud/api/public/content/b441c2ee9d24460f8412f12c1dc04426?v=1e570430) (accessed 2026-12-05). Verification: Highlights (five-radio design, operational modes, power); overview ("up to 20 Gbps"); Universal Hardware (persona selected at startup or changed later); Security (Fabric-enabled switch); Product Specifications: 802.11be rates and widths, Dual IoT Radios, Interfaces, Power Options; Environmental.
 
-[19] "General Release Information for Release 10.9.2a (10.9.2.1)," Extreme IQ Engine v10.9.2a Release Notes, Extreme Networks, Oct. 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme%20IQ%20Engine%20v10.9.2a%20(10.9.2.1)%20Release%20Notes/Extreme_IQ_Engine/topics/general_release_information_container.shtml (accessed 2026-12-05). Verification: "Hardware Platforms Support" list (AP3060 not in the 10.9.2 list); "Management Platforms Supported" (ExtremeCloud IQ and Extreme Platform ONE Networking 25.14.0 and later; Classic and New).
+[19] "General Release Information for Release 10.9.2a (10.9.2.1)," Extreme IQ Engine v10.9.2a Release Notes, Extreme Networks, Oct. 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme%20IQ%20Engine%20v10.9.2a%20(10.9.2.1)%20Release%20Notes/Extreme_IQ_Engine/topics/general_release_information_container.shtml (accessed 2026-12-05). Verification: "Hardware Platforms Support" list (AP3060 not in the 10.9.2 list); "Management Platforms Supported" (ExtremeCloud IQ and Extreme Platform ONE Networking 25.14.0 and later; Classic and New); "Release 10.9.1 New Features" (shelf label dongles on the AP3020 series); "Release 10.9.2 New Features" (MTU detection, RADIUS over the tunnel).
 
 [20] "Extreme Platform ONE Networking v25.14.0-331 Release Notes," Extreme Networks, Sep. 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_331_Release_Notes.pdf (accessed 2026-12-05). Verification: Device Support Information, Table 4 (ExtremeCloud Edge on UCP 1130C, 2130C, 3150C, 3160C, 4120C) and Table 5 "Required Firmware Versions for Universal Hardware Access Points" (latest, recommended sustaining and minimum IQ Engine release per model; AP3020/W/X row).
 
@@ -343,3 +819,78 @@ document or a test settles them.
 [35] "AP302W: Enterprise-grade, Indoor Wallplate, 802.11ax Wi-Fi 6 Dual-Radio 2x2:2 Access Point and Switch," data sheet, Extreme Networks, PDF dated Aug. 20, 2025. [Online]. Available: https://www.extremenetworks.com/products/wi-fi-access-points/universal-aps-indoor/ap302w ("View Data Sheet": https://extr-p-001.sitecorecontenthub.cloud/api/public/content/cf7c325d08ed4ac0aeb1a5ce202ce249?v=be2994a7) (accessed 2026-12-05). Verification: overview ("up to 1.6 Gbps"; BLE and Zigbee); Radio Modes; Product Specifications: Interfaces, Power Consumption and Power Options (802.3af and 802.3at statements, downlink budget), Antennas (BLE 5.1, Zigbee/IEEE 802.15.4), Environmental.
 
 [36] "AP5050U/D: Wi-Fi 6E Tri-Radio IP67-Rated Outdoor Access Point," data sheet, Extreme Networks, PDF dated Aug. 20, 2025. [Online]. Available: https://www.extremenetworks.com/products/wi-fi-access-points/universal-aps-outdoor/ap5050u ("View Data Sheet": https://extr-p-001.sitecorecontenthub.cloud/api/public/content/7a8cb89e2bc24bc88df63840a50fca74?v=6055d624) (accessed 2026-12-05). Verification: overview (6 GHz outdoors in the US with AFC; "up to 10 Gbps"); throughput table (Total 10.7 Gbps); Product Specifications: 802.11ax rates and widths, IoT Radio, GPS, Interfaces, Power Options, Environmental; Antenna Gain Matrix (AP5050D 30 and 70 degrees); Ordering Information.
+
+[37] "End-of-Sale Announcement for Wireless Access Point AP360i and AP360e," Extreme Networks, Dec.
+    16, 2026. [Online]. Available:
+    https://extr-p-001.sitecorecontenthub.cloud/api/public/content/803584f1d1c44473a05d5a6dc050ef1a?v=2dccf054
+    (accessed 2026-12-24). Verification: Affected Product SKUs (EOS 04/15/2027, EOSL 04/15/2032);
+    Replacement Product SKUs.
+
+[38] "ExtremeCloud IQ Controller v10.21.01.0022 Release Notes," 9041316-00 Rev. AA, Extreme
+    Networks, Dec. 8, 2026. [Online]. Available:
+    https://documentation.extremenetworks.com/ExtremeCloud_IQ_Controller_10_21_01_0022_Release_Notes.pdf
+    (accessed 2026-12-24). Verification: "Introduction" (capacity per model); "Enhancements in
+    10.21.01.0022"; "Supported Controller Applications and Appliances, Access Points, and Switches";
+    "Network Management Software Support"; "Known Restrictions and
+    Limitations" (WOS-9191, XCC-9136).
+
+[39] "Extreme Tunnel Concentrator," data sheet, Extreme Networks, Sep. 18, 2025. [Online].
+    Available: https://www.extremenetworks.com/products/tunnel-concentrator (accessed 2026-12-24).
+    Verification: data sheet "Deployment/Scaling", "Performance" and "Ordering Information".
+
+[40] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage
+    Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online].
+    Available:
+    https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Unified Login Page"; "Extreme Agent ONE Coworker"; "CAPWAP
+    Connection"; "Onboarding to Extreme Platform ONE Networking"; "Adding Controllers and Appliances
+    for Locally Managed Devices"; "Universal Compute Platform Support"; "Extreme Tunnel Concentrator
+    Support"; "Configure Fabric Settings"; "Configuration | Third-Party Management"; "VIQ
+    Management"; "Integrations"; "AFC Overview" to "AP Placement for AFC"; "Diagnostics CLI
+    Commands" (DNXP, roaming cache); "Configure Neighboring Devices"; "Configure User Profile
+    Security"; "Configure User Profile Traffic Tunneling"; "Customize Voice Enterprise Options";
+    "Settings for Multi-Link Operation"; "Electronic Shelf Labels"; "IoT Profiles"; "Fabric Attach";
+    "Configure Wired Interfaces for an AP Template" (Green Ethernet); "Configure Radio Profiles";
+    "Configure Hives"; "Configure Bonjour Gateway Settings"; "Configure Location Servers";
+    "Configure Tunnel Concentrator Services"; "Configure Tunnel Policies"; "Configure a Private
+    Client Group"; "Enable Wireless Client Tracking" (supported devices); "SSID Usage in Standard
+    Wireless Networks"; "Transition Mode Overview"; "Configure Private Pre-Shared Key SSID
+    Authentication"; "Captive Web Portals"; "External RADIUS Server Settings"; "Configuration |
+    Guest Access"; "Unlock Users"; "WIPS Policy Settings"; "Configure WIPS Policies"; "Fourth Radio
+    Dedicated Sensor Support"; "Configure Management Options" (ARP Shield, DHCP Shield); "Quality of
+    Service"; "Classifier Maps"; "Configure Marker Maps"; "Configure Rate Control & Queuing";
+    "Configure User Profile QoS"; "Configure User Profile Client SLA"; "System Settings Management
+    Options"; "Configure Device Data Collection and Monitoring Options"; "Add Devices Manually"
+    (AP3020 series).
+
+[41] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations,"
+    9041314-00 Rev. AA, Extreme Networks, PDF modified Dec. 4, 2026. [Online]. Available:
+    https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Controller%20v10.21.01%20User%20Guide/downloads/ExtremeCloud_IQ_Controller_10_21_01_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Sites Overview"; "Centralized Site"; "Position Aware
+    Services"; "Position Aware Deployment"; "Band Steering"; "Multi-Link Operation"; "Advanced AP
+    Radio Settings"; "IoT Profiles"; "RTLS Settings"; "Advanced Configuration Profile Settings"
+    (Secure Tunnel, Client Balancing); "Session Persistence"; "Configure RF Management"; "Select
+    Shutdown Settings"; "AP Feature Restrictions in Low Power Mode"; "Settings for WPA3–Enterprise";
+    "Advanced Network Settings"; "Supported APs for AFC in Canada and the United States";
+    "Configuring Roles"; "VLANs" (topologies); "Availability"; "Configure Mobility Settings"; "WLAN
+    Service Settings" (Table 120); "Privacy Settings — WPA3"; "AP Certificates"; "AirDefense Profile
+    Settings"; "ADSP Support on APs"; "AirDefense Base Application"; "Default Groups Provided with
+    Your Installation"; "Application (Layer 7) Rules"; "Custom Application Settings"; "Configuring
+    DSCP Classification"; "Class of Service"; "Admission Control"; "Airtime Fairness Mode".
+
+[42] "Extreme Platform ONE Security v26.11.10 User Guide: Identity-Based Secure Access Configuration
+    and Integration," 9041338-00 Rev AD, Extreme Networks, PDF modified Dec. 15, 2026. [Online].
+    Available:
+    https://documentation.extremenetworks.com/Extreme%20Platform%20ONE%20Security%20v26.11.10%20User%20Guide/downloads/Extreme_Platform_ONE_Security_26_11_10_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Onboarding | Wireless Guidelines" (no PPSK or
+    Guest Essentials on the same SSID).
+
+[43] "Extreme Delivers Industry's First Proactive, Context-Aware AI Agent for Networking," press
+    release, Extreme Networks, Sep. 9, 2026. [Online]. Available:
+    https://investor.extremenetworks.com/news/news-details/2026/Extreme-Delivers-Industrys-First-Proactive-Context-Aware-AI-Agent-for-Networking/default.aspx
+    (accessed 2026-12-24). Verification: "Talk to RRM".
+
+[44] "Extreme Agent ONE Coworker v10.2.0 User Guide: AI Agent Usage Instructions," Extreme
+    Networks, PDF modified Dec. 9, 2026. [Online]. Available:
+    https://documentation.extremenetworks.com/Extreme_Agent_ONE_Coworker_10_2_0_User_Guide.pdf
+    (accessed 2026-12-24). Verification: "Extreme Agent ONE Coworker Skills" (four skills).

@@ -53,7 +53,7 @@
 | Campus or WAN aggregation | OSPF | Broader operator familiarity, multi-area maps naturally to geographic boundaries |
 | Segment Routing deployment | IS-IS | De facto IGP for SR; most vendor SR implementations and documentation assume IS-IS |
 | Cross-vendor (Cisco ↔ Huawei) | Either | Both vendors implement both protocols. For OSPF, align the Huawei DD-packet MTU and P2MP/NBMA timer defaults (see below) |
-| Extreme Networks (Fabric Engine) | IS-IS | Fabric Engine (VOSS/SPBm) uses IS-IS as its native control plane [1] |
+| Extreme Networks (Fabric Engine) | IS-IS | Fabric Engine (VOSS/SPBm) uses IS-IS as its native control plane [1]; see [extreme-campus-solution.md](../vendor-matrix/extreme-networks/extreme-campus-solution.md#overlay) and [spb.md](spb.md) |
 
 ## Cross-vendor / variants
 
@@ -116,6 +116,7 @@
   the IGP design: single-area/flat (no multi-area needed) and point-to-point links.
 - [segment-routing.md](segment-routing.md) — IS-IS is the de facto IGP for SR
   due to TLV extensibility; most SR implementations assume IS-IS.
+- [spb.md](spb.md) — Shortest Path Bridging, which uses IS-IS to compute Ethernet paths.
 
 ## References
 

@@ -9,7 +9,10 @@ level (distribution and core, then access). A series that runs either of
 two operating systems gets one row per operating system: Switch Engine or Fabric Engine on
 Universal switches, SLX-OS or Extreme ONE OS on the 8000 series. The ERS 3600 is out of
 scope; one of its models stays orderable until Jan. 31, 2027. Extreme has no chassis
-switch on sale; see [Chassis ladder](#chassis-ladder). See the
+switch on sale; see [Chassis ladder](#chassis-ladder). What the switches do in a fabric, their policy
+entries, their security, QoS and
+fabric scale were checked Dec. 24, 2026; the design that uses them is in
+[extreme-campus-solution.md](extreme-campus-solution.md#lan). See the
 [Extreme Networks hub](extreme-networks.md) for the product lines and documentation
 sources.
 
@@ -503,9 +506,10 @@ and IPsec variants, certificate details, install scripts) are in the three sourc
     with Advanced Edge, with a Core upgrade orderable [36]. The X440-G2 Advanced Edge licence
     and 10G uplink upgrade licences went off sale on Oct. 31, 2026 [10].
 - **Partial support (\*)**: under Fabric Engine, the 4220 runs "only a single active VRF
-  with IP configuration"; on the 5320 more than one VRF and the DvR leaf are limited to
-  5320-48P-8XE, 5320-48T-8XE and 5320-24T-24S-4XE-XT; MACsec is not on 5320-24T-4X-XT,
-  5320-16P-2MXT-2X or 5520-24X, and is limited to some ports on the 5520 and 5720 [49].
+  with IP configuration"; on the 5320 more than one VRF is limited to the five models named in
+  [Overlay](#overlay), and the DvR leaf to 5320-48P-8XE, 5320-48T-8XE and 5320-24T-24S-4XE-XT;
+  MACsec is not on 5320-24T-4X-XT, 5320-16P-2MXT-2X or 5520-24X, and is limited to some ports on the
+  5520 and 5720 [49].
   Application hosting, the Fabric IPsec Gateway and Fabric Extend over IPsec are on 5720-24MXW
   and 5720-48MXW and on VSP4900-12MXU-12XE and -24XE only [30], [49]. Under Switch Engine,
   VRFs, PTP and AVB on the 5320 are limited to some models [48].
@@ -548,6 +552,390 @@ software collections [46]. The data sheet gives one series with four model group
   "Not Supported" on the 7830 [49].
 - **4630R**: the announced rugged series with Fabric Engine and Switch Engine has no
   Extreme data sheet yet; see [Series on sale](#series-on-sale) [21].
+
+## Overlay
+
+What each series does in a fabric beyond the roles in the tables above. How the fabric works and
+which design to choose is in
+[extreme-campus-solution.md](extreme-campus-solution.md#overlay).
+
+**Extreme Fabric, Fabric Engine 9.4** [49], [56]:
+
+| Function | 4220 | 5320 | 5420 | 5520 | 5720 | 7520, 7720 | 7830 |
+|---|---|---|---|---|---|---|---|
+| Auto-sense | Yes | Yes | Yes | Yes | Yes | Yes | Without phones, 802.1X and Fabric Extend |
+| 802.1X and MAC authentication | Yes | Yes | Yes | Yes | Yes | Yes | No |
+| Anycast IP Gateway, IPv4 only | From 9.2 | From 9.1 | From 9.1 | From 9.1 | From 9.1 | From 9.1 | From 9.3 |
+| More than one VRF | No | Five models | Yes | Yes | Yes | Yes | Yes |
+| Segmented VRF, from 9.4 | No | Five models | Yes | Yes | Yes | Yes | No |
+| Private VLAN across the fabric | Yes | Yes | Yes | Yes | Yes | Yes | From 9.4 |
+| Routing on a private VLAN | No | Not on 5320-24T-4X-XT | Yes | Yes | Yes | Yes | From 9.4 |
+| Fabric Extend over IPsec | No | No | No | No | 24MXW, 48MXW | Yes | No |
+| VXLAN Gateway | No | No | No | No | No | Yes | No |
+
+- **5320 models with more than one VRF:** 5320-16P-2MXT-2X, 5320-24T-4X-XT, 5320-24T-24S-4XE-XT,
+  5320-48P-8XE and 5320-48T-8XE [24], [49].
+- **5520 as an area boundary** does not pass DvR host routes between the areas; the 5720, 7520 and
+  7720 do [56].
+- **VXLAN Gateway** (9.4) [56]: the default mode only joins VXLAN and VLANs. For VXLAN to the
+  fabric, and for vIST, set *full interworking mode*. This takes a restart, and VXLAN then runs
+  below line rate over an internal loop. The tunnels are set by hand or by VMware NSX over OVSDB.
+  Limits: 2,000 VNIs, 500 remote VTEPs, 50,000 MAC addresses in that mode [24].
+
+**VXLAN, Switch Engine 34.1.1** [57]: on the 5320, 5420, 5520, 5720, 7520 and 7720; not on the 4120,
+4220 and 5120. EVPN needs Premier.
+
+- EVPN: no stacking, no EVPN multihoming (MLAG instead), no IPv6 host routes, up to 4,000 instances.
+- BGP Auto-peering: no stacking, no route leaking between VRFs, no EVPN with other vendors' devices.
+- 1,554 bytes of IP MTU on every underlay link.
+
+## Wired policy enforcement
+
+How filters and roles are used in a design is in
+[extreme-campus-solution.md](extreme-campus-solution.md#wired-policy-enforcement). No series sends or
+reads a group tag (Fabric Engine 9.4, Switch Engine 34.1.1).
+
+**Rule entries per switch.** Fabric Engine shares them between dynamic ACLs, static filters and QoS
+[24]. On Switch Engine the figure is the default share for IPv4 and IPv6 rules of ONEPolicy; other
+profiles move entries from one kind to another [57].
+
+| Series | Fabric Engine, IPv4 ingress | Switch Engine, IPv4 / IPv6 |
+|---|---|---|
+| 4120, 5120 | — | 128 / 0 |
+| 4220 | 1,024 | 256 / 0 |
+| 5320, 48-port models | 3,072 | 512 / 512 |
+| 5320, 16- and 24-port models | 1,024; 5320-16P-2MXT-2X 256 | 5320-16P 1,024 / 0; 5320-24T-4X-XT 256 / 0; 5320-24T-24S-4XE-XT 512 / 512 |
+| 5420 | 2,048 + 1,024 | 5420F 512 / 512; 5420M 1,024 / 1,024 |
+| 5520 | 1,024 + 512 | 1,024 / 1,024 |
+| 5720 MW models | 3,072 + 1,536 | 1,536 / 1,536 |
+| 5720 MXW models | 4,096 + 2,048 | 2,048 / 2,048 |
+| 7520, 7720 | 767 + 767 | 512 / 512; not stated for the 7520-48YE-8CE |
+
+Two figures with a plus are the primary and the secondary bank.
+
+**Fabric Engine, dynamic ACL** (RADIUS attribute `Extreme-Dynamic-ACL`, vendor 1916, type 251)
+[56]:
+
+- It works on ports with 802.1X or MAC authentication, inbound and outbound, for IPv4 and ARP but
+  not IPv6.
+- **Several clients on a port:** the switch adds the client's MAC address to every rule. In the mode
+  for a single login (*MHSA*) the rules apply to the port.
+- **A RADIUS answer holds 4,096 bytes.** Combine ports and addresses in lists.
+- **Outbound entries are few:** 190 on the 4220, 336 on the 5520 [24].
+- **VLAN and I-SID** come in the attribute `FA-VLAN-ISID`.
+
+**Clients per switch, Fabric Engine** [24]: 32 with 802.1X on a port. With MAC authentication 300 on
+the 4220, 400 to 800 on the 5320 and 5420, 4,900 on the 5520 and 8,192 on the 5720, 7520 and 7720.
+The 5320 and 5420 give 400 with node scaling on; the 5320-24T-4X-XT has 300 and the
+5320-16P-2MXT-2X 200.
+
+**Switch Engine, ONEPolicy** [57]:
+
+- **Over VXLAN** (from 32.6): up to 100 users and 63 roles, one for each virtual network, all
+  created by hand.
+- **In a stack** the weakest member sets the capacity.
+- **Applications** are recognized from DNS answers, for IPv4 only.
+
+## Security
+
+The switches' part of the campus Security sections. The NAC side is in
+[extreme-nac.md](extreme-nac.md#security), what spans products in
+[extreme-campus-solution.md](extreme-campus-solution.md#security). Facts are for Fabric Engine 9.4
+and Switch Engine 34.1.1.
+
+### Endpoint authentication
+
+| | Fabric Engine [56] | Switch Engine [57] |
+|---|---|---|
+| Called | EAP (802.1X) and NEAP (MAC address) | NetLogin |
+| Methods | 802.1X, MAC address | 802.1X, MAC address, login page |
+| Several clients on a port | *MHMV*, the default: each logs in and gets its own VLAN. *MHSA*: the first logs in, **all others get in unchecked** | Each logs in |
+| When 802.1X fails | Goes on to the MAC address, from 9.3 | The configured order of methods; 802.1X first |
+| Not on | LAG ports, fabric links, ports with MACsec, the 7830 | — |
+| RadSec | TLS, or DTLS on IPv4 only; from 9.2 on the 4220, 9.3 on the 7830 | TLS |
+| Change of authorization | Disconnect, new VLAN, new login; **off until turned on** per port and client | Yes, not for clients of the login page |
+
+**When the RADIUS server cannot be reached:**
+
+| | New clients | Clients already on |
+|---|---|---|
+| Fabric Engine, *Fail Open* VLAN or I-SID, per port [56] | Enter that network at once | Stay, without a new login; see [Open items](#open-items) |
+| Fabric Engine, neither set [56] | Refused, or in the guest network if there is one | Stay |
+| Switch Engine with ONEPolicy, from 33.2.1 [57] | Enter the network of the port's own role, if login is set to *optional* | Keep session and VLAN, if `keep-session-reauth-svc-unavail` is on |
+| Switch Engine without ONEPolicy [57] | Enter the *service-unavailable* VLAN, if one is set | — |
+
+- **ONEPolicy removes the simple settings.** With it on, the commands for guest, failure and
+  service-unavailable VLANs do not work [57]. Platform ONE Security uses ONEPolicy, so test the
+  outage on such a switch before the rollout.
+- **Fail Open does not work in MHSA mode** [56].
+- **Guest I-SID on Auto-sense ports.** Clients that have not logged in stay in the onboarding
+  service. From 9.4 this can be turned off; the port then drops their traffic. A switch that started
+  by zero-touch deployment has it off, one started with the factory defaults flag has it on [56].
+- **Turning it on.** Auto-sense ports ask for a login as soon as EAP is on for the switch and a
+  RADIUS server is entered [56].
+- **Silent devices** such as printers in sleep: enable repeated login by MAC address, so that the
+  session does not age out [56].
+
+**From Platform ONE:**
+- **Switch Engine:** an *Instant Secure Port Profile*, one per switch, with 802.1X and MAC
+  authentication by port, the order of the two, and a network for clients that fail or meet no
+  server [58], [59]. It also loads the RadSec certificate [59]. New logins every 3,600 seconds by
+  default [58].
+- **Fabric Engine:** not by that profile. The *EAPoL* page of each switch turns 802.1X and MAC
+  authentication on by port and limits the clients [58]. It shows no Fail Open setting, so set that
+  by CLI.
+
+### Guest and BYOD onboarding
+
+- **Switch Engine** can redirect a client to a login page, its own or that of a NAC. From 33.5.1 the
+  NAC sends the address at login (`Extreme-URL-Redirect`), for up to 20 different addresses [57].
+  Only HTTP requests are redirected, not HTTPS, and not from tagged clients [57].
+- **Fabric Engine:** no redirect to a login page was found in its guide [56]. Use the guest I-SID,
+  and do the redirect at the gateway or the firewall.
+
+### Infrastructure device authentication
+
+- **Fabric links:** an IS-IS key for all Auto-sense ports [56].
+- **Fabric Attach:** message authentication with a key. The switch comes with a preset one; change
+  it. *Force authentication* makes it a duty for switches attached below [56].
+- **Access points:** in the mode for several logins (MHMV), an access point that bridges its clients
+  makes each of them log in. Either the NAC returns `Extreme-Dynamic-MHSA`, which changes the port
+  to one login [56], or the switch skips the login for access points ([Fabric
+  wireless](extreme-campus-solution.md#fabric-wireless)).
+- **A switch as a client:** no 802.1X login of a switch at the switch above was found in either
+  guide.
+
+**Against foreign switches on user ports:**
+
+| | Fabric Engine | Switch Engine |
+|---|---|---|
+| Port off when a switch answers | BPDU Guard; can come by RADIUS [56] | *BPDU Protection: Guard* on edge ports, or *BPDU Restrict* [58] |
+| Loop from below | SLPP Guard; can come by RADIUS [56] | ELRP [57], SLPP Guard [57] |
+| Fewer addresses on a port | Limit of clients that may log in [58] | *MAC Locking*: a limit of first arrivals [58] |
+
+### Link encryption
+
+MACsec with a shared key, by MKA [56], [57]. It is set by CLI; the Platform ONE guide only assigns
+the licence [58].
+
+| Series | Fabric Engine [56] | Switch Engine [57] |
+|---|---|---|
+| 4120, 4220 | No | No |
+| 5120 | — | All ports but stacking |
+| 5320, not the 24T-4X-XT and 16P-2MXT-2X | Yes; MKA from 9.4 | All ports but stacking |
+| 5420 | Yes; MKA from 9.4 | All ports but stacking |
+| 5520, not the 24X | Fixed ports except the two *Universal Ethernet* ports; not on the VIM-4X | The same |
+| 5720 | Fixed ports except the two Universal Ethernet ports | All ports but stacking |
+| 7520 | 48YE-8CE only | 48YE-8CE only |
+| 7720 | No | — |
+| 7830 | Yes, from 9.3 | — |
+
+- **Ciphers:** AES-128 and AES-256. With extended packet numbers (XPN), which fast links need, on
+  the 7520-48YE-8CE, the 7830 and the 5720-VIM-2CE under Fabric Engine [56].
+- **Not to a PC.** Fabric Engine excludes MACsec on ports with 802.1X [56]. Switch Engine describes
+  shared keys only [57].
+- **On a LAG,** set it on the member ports, on both sides alike [56]. Under Switch Engine it does
+  not work on MLAG ports of stacked 5320 and 5420 [57].
+- **5320 and 5420 under Fabric Engine:** it needs a boot flag, and Fabric Extend is then off [56].
+- **5320 and 5420 under Switch Engine with ONEPolicy:** the link can fail for lack of rule entries;
+  reduce those reserved for policy [57].
+- **Fabric Engine to Switch Engine:** make the Switch Engine side the key server, or traffic is lost
+  [56].
+- **Licence:** perpetual, per switch; trial and subscription licences do not cover it [57].
+
+### First-hop security
+
+| Function | Fabric Engine [56] | Switch Engine [57] |
+|---|---|---|
+| DHCP snooping | Yes | Yes |
+| ARP inspection | Yes | *ARP validation* |
+| IP source guard | Yes, up to 10 addresses on a port | *Source IP lockdown* |
+| DHCPv6 snooping, neighbor discovery inspection, IPv6 source guard | Yes | From 34.1.1 |
+| RA guard | Yes, by port role, address, prefix | From 34.1.1, by port role |
+| DHCPv6 guard | Yes | Through DHCPv6 snooping |
+
+- **Fabric Engine excludes** private VLANs (E-Tree) for DHCP snooping, ARP inspection and source
+  guard, and switches that relay DHCP. ARP inspection and source guard do not work on LAG ports
+  [56].
+- **IPv6 in a fabric:** the DHCPv6 snooping entries are not shown in an SPB network; Extreme asks
+  for entries by hand [56]. Link-local addresses are not checked [56].
+- **A restart empties the table** on Fabric Engine, and clients do not ask again by themselves [56].
+  Expect complaints after an upgrade where ARP inspection or source guard is on.
+- **Fixed addresses** need entries by hand on both.
+- **By RADIUS:** Fabric Engine turns on snooping, ARP inspection and source guard for the client's
+  VLAN and port (`Extreme-Dynamic-Config`) [56]. Switch Engine does so for snooping and ARP
+  validation (`Fabric-Attach-Service-Request`) [57].
+- **From Platform ONE:** DHCP snooping, by VLAN and with trusted ports [58]. No setting was found
+  for the others.
+
+### Threat containment
+
+- **Switch Engine** can block the address or the port, for a time or for good, when it sees a
+  foreign DHCP server or a false ARP answer [57]. Block the address, not the port, where several
+  devices share it.
+- **Fabric Engine** drops the packets [56]. By change of authorization the NAC can also turn the
+  port off and on (*PORTBOUNCE*), PoE included, so that the device asks for a new address [56].
+- **Traffic inspection:** none was found in the guides read. That is the firewall's part.
+
+## Application experience
+
+The switch's part. The class model and what to change first are in
+[extreme-campus-solution.md](extreme-campus-solution.md#application-experience).
+
+### Application recognition
+
+- **Switch Engine** recognizes applications by the names in DNS answers and turns the addresses into
+  filter rules (*Layer 7 policy*), on all Universal models [57]. IPv4 only. The rules share space
+  with those of dynamic ACLs, and when it is full, further addresses get no rule [57]. The rule
+  belongs to a role of ONEPolicy and can give a class of service.
+- **Fabric Engine** recognizes none. It can send the first packets of every flow to
+  ExtremeAnalytics, on a site with Site Engine; all series except the 7830 [56]. See
+  [site-engine.md](site-engine.md#application-recognition).
+- **Flow export (IPFIX), Fabric Engine:** 5320-48P-8XE, 5320-48T-8XE, 5320-24T-24S-4XE-XT, 5420,
+  5520, 5720, 7520, 7720, and the 7830 from 9.4. Not on the 4220 [56].
+
+### Classification and marking
+
+**Without a QoS configuration:**
+
+| Port | Looks at | A voice packet with DSCP 46 gets |
+|---|---|---|
+| Fabric Engine, set by hand | DSCP and 802.1p, both trusted (*core port*) [56] | Queue 6, strict |
+| Fabric Engine, Auto-sense, PC or other host | Nothing: the DSCP is overridden (`auto-sense access-diffserv`, on by default) [56] | Best effort, and by the marking rule below DSCP 0 on the way out |
+| Fabric Engine, Auto-sense, phone detected | The voice service, once `auto-sense voice` is set [56] | Queue 6; sent on with 802.1p 6 and DSCP 46 |
+| Switch Engine | 802.1p only [57] | QP1, best effort. The DSCP stays in the packet |
+
+**Fabric Engine** [56]:
+
+| DSCP | Level and queue | 802.1p sent |
+|---|---|---|
+| 48, 56 | 7 | 7 |
+| 46, 40, 47 | 6 | 6 |
+| 32, 34, 36, 38, 35, 41 | 5 | 5 |
+| 24, 26, 28, 30, 27 | 4 | 4 |
+| 16, 18, 20, 22 | 3 | 3 |
+| 8, 10, 12, 14 | 2 | 2 |
+| All others, 0 and 44 among them | 1 | 0 |
+
+- **An untrusted port also rewrites the DSCP** to the value of its level [56]. Trusted ports leave
+  it alone. The 802.1p value is always rewritten.
+- **DSCP 44** (voice with admission control) is best effort by default. Add it to the map if a call
+  system uses it.
+- **Tagged frames** that are bridged go by 802.1p, routed or untagged ones by DSCP [56]. A server on
+  a tagged port must therefore mark both.
+- **In the fabric,** the 802.1p bits of the outer frame come from the level. The guide states this
+  for Transparent UNI services [56]; fabric ports trust 802.1p by default like others.
+- **VXLAN Gateway:** the outer DSCP comes from the level; the inner one is not changed [56].
+- **By filter:** an inbound ACL can set the level and new marks; without the level the queue does
+  not change [56]. The 802.1p and level actions do not apply to IPv6 [56]. A dynamic ACL from the
+  RADIUS server can do the same for one client [56].
+
+**Switch Engine** [57]:
+
+- **Every DSCP except 56 to 63 leads to QP1,** even after DSCP examination is turned on. Set the map
+  too.
+- **Turn off 802.1p examination** on the ports that shall go by DSCP: it wins over DSCP, port and
+  VLAN.
+- **VXLAN:** the DSCP of the packet is copied to the outer header.
+- **Phones:** VLAN and DSCP are announced by LLDP-MED, set per port or in the *Voice* tab of
+  Platform ONE [58]. This tells the phone what to mark; the queue still has to be set.
+
+A starting point for voice, video and business applications on standalone switches and stacks; try
+it on one switch first:
+
+```text
+create qosprofile QP4
+create qosprofile QP5
+create qosprofile QP6
+configure diffserv examination code-point 46 qosprofile QP6
+configure diffserv examination code-point 34 qosprofile QP5
+configure diffserv examination code-point 26 qosprofile QP4
+disable dot1p examination ports all
+enable diffserv examination ports all
+configure qosscheduler weighted-round-robin ports all
+configure qosprofile QP6 use-strict-priority
+```
+
+### Queuing and scheduling
+
+| | Fabric Engine [56] | Switch Engine [57] |
+|---|---|---|
+| Queues at delivery | 8 | 2: QP1 and QP8. 802.1p 0 to 6 use QP1, 7 uses QP8 |
+| Strict | 7 (network, up to 5% of the port) and 6 (voice, up to 50%) | By choice: strict, weighted or deficit round robin; one queue can be strict beside weighted ones |
+| The others | Weights 5, 20, 30, 40, 50 and 50 for queues 0 to 5 | Weight 1 each until set |
+| Congestion | Packets dropped at the end of the queue | The same; WRED and ECN can be set |
+| Changes | *Queue profiles*, for all ports of the switch; shaping per port | Per switch or per port, with minimum and maximum rates |
+
+- **Voice at 50 percent** is ample on access ports. Video meetings share what is left with the other
+  weighted queues, a quarter of it when all are full [56].
+- **7830:** if the rate limits of queues 6 and 7 are turned off, no queue is strict any more [56].
+- **Stacks of Switch Engine** have no QP7; it is reserved. Keep user traffic out of QP8, which the
+  loop detection (ELRP) uses [57].
+- **More queues share the same buffer.** Extreme warns that eight queues on all ports may drop large
+  packets under full load [57]. Create only those the class model needs.
+- **Policing per port on the way in** is not offered on the 7830 [56].
+
+### Application policy
+
+Platform ONE (25.14.0) has no form for these settings; use its *Supplemental CLI*. On the site, Site
+Engine writes classes of service to Switch Engine, which also creates all queues [57]. See
+[extreme-platform-one.md](extreme-platform-one.md#application-policy) and
+[site-engine.md](site-engine.md#application-policy).
+
+## Fabric scale
+
+Limits of a switch in Extreme Fabric (Fabric Engine 9.4) [24]. They are tested maximums; leave
+headroom. The limits of a fabric as a whole are in
+[extreme-campus-solution.md](extreme-campus-solution.md#fabric-scale).
+
+| Per switch | 4220 | 5320, 48-port | 5420 | 5520 | 5720 | 7520, 7720 | 7830 |
+|---|---|---|---|---|---|---|---|
+| Fabric nodes in its area | 128 | 500 | 500; 340 with vIST | 500 | 500 | 500 | 2,000 |
+| Fabric links and Fabric Extend tunnels | 12 | 64 | 50 | 128 | 128 | 255 | 255 |
+| Layer 2 VSNs | 64 | 500 | 500 | 3,580 | 4,000 | 4,000 | 4,000 |
+| VRFs and Layer 3 VSNs | 1 | 64 | 64 | 256 | 256 | 256 | 256 |
+| Local endpoints mapped to a service | 300 | 400 | 400 | 2,700 | 4,850 | 12,000 | 3,000 |
+| MAC addresses | 16,000 | 16,000 | F 16,000; M 32,000 | 40,960 | MW 50,000; MXW 82,000 | 120,000 | 100,000 |
+| ARP entries (gateway) | 4,000 | 15,000 | F 15,000; M 24,000 | 16,000 | MW 24,000; MXW 64,000 | 40,000 | 40,000 |
+| Gateway interfaces | 128 | 248 | 248 | 500 | 1,000 | 1,000 | 1,000 |
+
+- **5320, smaller models:**
+
+  | Models | Nodes | Links | Layer 2 VSNs | VRFs | ARP entries |
+  |---|---|---|---|---|---|
+  | 5320-24T-4X-XT | 128 | 12 | 64 | 8 | 4,000 |
+  | 5320-16P-2MXT-2X | 300 | 12 | 128 | 8 | 4,000 |
+  | 5320-16P-4XE and other 24-port models | 500 | 64 | 250 | 1 | 8,000 |
+
+- **5320 and 5420: the values are with node scaling on.** Without it, 350 nodes and 700 or 800
+  endpoints. Extreme recommends it on with Fabric Extend or vIST. It does not exist on the
+  5320-24T-4X-XT and 5320-16P-2MXT-2X.
+- **24 VRFs until *VRF scaling* is turned on.** This reserves the VLAN numbers 3500 to 3998. A
+  Segmented VRF counts as three.
+- **VRRP uses gateway interfaces twice.** Every VRRP address counts beside the interface itself, and
+  Anycast IP Gateway counts too. 32 VRRP interfaces on the 4220, 124 on the 5320 with 48 ports and
+  the 5420, 252 on the 5520, 500 above.
+- **Many fabric links cost services.** On the 5520 and larger:
+
+  | Fabric links | Services without vIST | With vIST |
+  |---|---|---|
+  | 4 | 4,000 | 4,000 |
+  | 10 | 4,000 | 2,900 |
+  | 20 | 4,000 | 2,000 |
+  | 48 | 2,000 | 1,000 |
+  | 100 | 1,100 | 550 |
+
+  A distribution pair with vIST and 48 closets therefore holds 1,000 services, multicast streams
+  included.
+
+## Open items
+
+- **MAC clients on Fabric Engine in an outage.** The user guide (9.4) says that clients stay when no
+  RADIUS server answers, and in another place that repeated login by MAC address then clears them
+  [56]. Test with a printer: enable repeated login, stop the RADIUS server, wait for one interval,
+  and check with `show eapol sessions neap`.
+- **Fail Open on Auto-sense ports.** The guide (9.4) describes it per port, and lists no Auto-sense
+  command for it [56]. Test whether the setting stays on such a port.
 
 ## References
 
@@ -620,7 +1008,7 @@ software collections [46]. The data sheet gives one series with four model group
 [23] "7830 Series Installation Guide: Setup and Configuration," 9039384-00 Rev AC, Extreme Networks. [Online]. Available: https://documentation.extremenetworks.com/7830%20Series%20Installation%20Guide/downloads/7830_Series_Installation_Guide.pdf (accessed 2026-12-03). Verification: full-text search for "ASIC" and chip vendor names returns no forwarding ASIC.
 
 
-[24] "Fabric Engine 9.4 Release Notes: New Features, Improvements, and Known Issues," 9039510-00 Rev AC, Extreme Networks, June 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20Release%20Notes/downloads/Fabric_Engine_9_4_Release_Notes.pdf (accessed 2026-12-03). Verification: Abstract and "Supported Platforms" ("The following platforms support Fabric Engine 9.4"); "Hardware and Software Compatibility" for models.
+[24] "Fabric Engine 9.4 Release Notes: New Features, Improvements, and Known Issues," 9039510-00 Rev AC, Extreme Networks, June 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20Release%20Notes/downloads/Fabric_Engine_9_4_Release_Notes.pdf (accessed 2026-12-03). Verification: Abstract and "Supported Platforms" ("The following platforms support Fabric Engine 9.4"); "Hardware and Software Compatibility" for models; chapter "Scaling", accessed 2026-12-24: Tables 28, 30, 33, 34, 36, 37, 41 and 42, "Number of I-SIDs Supported" and "VRF Scaling".
 
 
 [25] "4000 Series Data Sheet," Extreme Networks, PDF dated June 30, 2026. [Online]. Available: https://extr-p-001.sitecorecontenthub.cloud/api/public/content/4000-Series-Data-Sheet%27?v=bb9ebc88 (accessed 2026-12-03); linked from https://www.extremenetworks.com/products/switches/universal-switches/4000-series. Verification: "Universal Hardware" ("Select 4220 Series models come with a dual-persona capability"); "Network Fabric" (4120 sentence); "4220 Systems" per-model notes ("Switch Engine and Fabric Engine supported", "Switch Engine supported only").
@@ -714,3 +1102,10 @@ software collections [46]. The data sheet gives one series with four model group
 
 [55] "Fabric Attach Operation Modes," Switch Engine v34.1.1 User Guide, 9041284-00 Rev AB, Extreme Networks. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/content/documents/Switch_Operating_Systems/Switch_Engine/User_Guide/fabric_attach_operation_modes.shtml (accessed 2026-12-03). Verification: the linked topics "Fabric Attach Server Mode" (server mode "whenever BGP Auto-peering is configured or an LTEP (Local Tunnel End Point) is created"), "Fabric Attach Proxy Mode" and "Fabric Attach Client Mode".
 
+[56] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00 Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf (accessed 2026-12-24). Verification: product support tables of the chapters "Zero Touch Capabilities" (with "Implementation on 7830 Series"), "Anycast IP Gateway", "Segmented VRF", "VLAN Configuration" (Private VLANs), "Fabric Extend" and "VXLAN Gateway" (VXLAN Modes); "Multi-area SPB Redistribution and Policies" (5520 note); "RADIUS Dynamic User-Based Policies"; "RADIUS Attributes" (Extreme-Dynamic-ACL, FA-VLAN-ISID); "Extensible Authentication Protocol over LAN" (limitations, MHMV, MHSA, Guest I-SID, Fail Open, NEAP re-authentication and fallback); "RFC 5176 — Dynamic Session Change"; "RADSec"; "Extreme-Dynamic-Config"; "Extreme-Dynamic-MHSA"; "Auto-sense Guest I-SID Control"; "FA Authentication"; "Layer 2 Security"; chapter "MACsec" (Tables 199 and 200, "MKA Interoperability with ExtremeXOS and Switch Engine"); "BPDU Guard"; chapter "Quality of Service" (Tables 230 to 232 and 234; "Layer 2 and Layer 3 Trusted and Untrusted Ports"; "Queue Profiles"; "QoS Re-marking on a Transparent Port UNI"; "DiffServ and VXLAN Gateway"); "Configure Auto-sense Access Ports"; "Auto-sense Voice"; "Application Telemetry"; "IPFIX"; "Internal QoS Level and Remarking"; "Extreme-Dynamic-ACL" (QoS example).
+
+[57] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB, Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-24). Verification: "VXLAN Overview" (supported platforms, MTU); "EVPN Limitations"; "BGP Auto-peering Feature Limitations"; "Policy and VXLAN"; "Policy and Lowest Common Denominator Stacking"; "Layer 7 Policy/Application Signature"; Tables 93 to 95 "Platform Rule Allocation" (row "Default"); chapter "Network Login" ("Fallback VLANs in Policy", "Authentication Failure and Services Unavailable Handling", CoA limitations); "NetLogin Authentication" (commands lost with ONEPolicy); "Dynamic Captive Portal Redirection Using RADIUS VSA"; chapter "RADIUS over TLS"; "IP Security"; "IPv6 First-Hop Security"; "MACsec (Media Access Control Security)" (Table 138, Limitations); chapter "Quality of Service" (Tables 127, 128 and 131; "Scheduling"; "Introduction to WRED"; "CoS Global Enable Action"; "Enabling and Disabling Diffserv Examination"); "About Standalone ELRP" (QP8).
+
+[58] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf (accessed 2026-12-24). Verification: "Configure Switch Ports and VLAN" with Tables 50 to 64 (DHCP snooping, STP, MAC Locking, EAPoL, Instant Secure Port Profile, VLAN attributes); "Create a New Port Type" (re-authentication period); "Device 3-Dot Menu Actions" (MACsec licence); Table 56 (Voice); "Classifier Maps" (IQ Engine only).
+
+[59] "Extreme Platform ONE Security v26.11.10 User Guide: Identity-Based Secure Access Configuration and Integration," 9041338-00 Rev AD, Extreme Networks, PDF modified Dec. 15, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme%20Platform%20ONE%20Security%20v26.11.10%20User%20Guide/downloads/Extreme_Platform_ONE_Security_26_11_10_User_Guide.pdf (accessed 2026-12-24). Verification: "Onboarding | Wired Guidelines"; "Configure a Switch for Instant Secure Port in ExtremeCloud IQ (Classic)".

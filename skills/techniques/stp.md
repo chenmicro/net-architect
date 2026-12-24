@@ -181,6 +181,7 @@ second path is planned, both sides must migrate to MSTP first.
   from the access-to-distribution topology, replacing blocked ports with ECMP.
 - [management-plane.md](management-plane.md) — LLDP is the cross-vendor neighbor
   discovery protocol; CDP is Cisco-only and irrelevant in multi-vendor STP domains.
+- [spb.md](spb.md) — Shortest Path Bridging, an Ethernet fabric that needs no STP inside.
 
 ## References
 

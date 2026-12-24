@@ -8,6 +8,9 @@ Hub for Extreme Networks. Series detail lives in the linked files.
 | Campus, older generation | [X435, X440-G2, X465, VSP 4900](campus-switch.md) | ExtremeXOS; VOSS on the VSP 4900 |
 | Industrial | [ISW](campus-switch.md) | ISW software |
 | Data center | [SLX 9540, SLX 9640, 8000 series](campus-switch.md) | SLX-OS or Extreme ONE OS, per series |
+| Campus solution | [Extreme campus](extreme-campus-solution.md): designs, business model, components, feature names | — |
+| Management | [Extreme Platform ONE](extreme-platform-one.md) (cloud), [Site Engine](site-engine.md) (on-premises) | — |
+| NAC | [Platform ONE Security and ExtremeControl](extreme-nac.md) | — |
 | Campus WLAN | [Access points and controllers](campus-wlan.md) (universal APs, AP360i/e; IQ Controller on UCP or virtual) | IQ Engine (ExtremeCloud IQ, Platform ONE) or ExtremeCloud IQ Controller, per AP |
 
 ## Sources and references
@@ -87,8 +90,8 @@ No login is needed for any of them.
   tooling [2].
 - The portfolio is organized into: Universal Wired (campus switching),
   Data Center (SLX/8000 series), Wireless (ExtremeWireless APs),
-  SD-WAN (ExtremeCloud SD-WAN), NAC (ExtremeControl), and
-  Cloud Management (ExtremeCloud IQ / Site Engine) [1][3].
+  SD-WAN (Extreme Platform ONE SD-WAN), NAC (Extreme Platform ONE Security and
+  ExtremeControl), and management (Extreme Platform ONE / Site Engine) [1][3].
 
 ## Operating systems
 
@@ -153,6 +156,10 @@ No login is needed for any of them.
 
 ## Extreme Fabric (SPBm / IEEE 802.1aq)
 
+The campus design with this fabric (roles, gateways, segmentation, links between sites, scale) is in
+[extreme-campus-solution.md](extreme-campus-solution.md#lan); how the protocol works, and which other
+vendors use it, is in [spb.md](../../techniques/spb.md).
+
 - Extreme Fabric is built on **Shortest Path Bridging — MAC-in-MAC**
   (SPBm, IEEE 802.1aq), not EVPN-VXLAN. This is Extreme's core
   architectural differentiator from the Cisco/Arista/Juniper EVPN-VXLAN
@@ -171,7 +178,9 @@ No login is needed for any of them.
     three domains, including wired, wireless, and third-party devices,
     with integrated microsegmentation [3][6].
 - **Licensing model**: Extreme positions Fabric as "free with purchase"
-  — no separate fabric license required [3].
+  — no separate fabric license required [3]. Layer 3 virtual networks across the
+  fabric still need the Premier licence; see
+  [extreme-campus-solution.md](extreme-campus-solution.md#business-model).
 - **Caveats and tradeoffs**:
   - SPBm is a smaller ecosystem than EVPN-VXLAN — fewer engineers are
     trained on it, and interoperability with multi-vendor EVPN-VXLAN
@@ -185,28 +194,30 @@ No login is needed for any of them.
 
 ## Cloud management
 
-- **ExtremeCloud IQ** (formerly Aerohive HiveManager): SaaS-based
-  cloud management for wired, wireless, and SD-WAN, positioned as the
-  single management plane across the Extreme portfolio [1].
-- **ExtremeCloud IQ Site Engine**: on-premises or cloud-based
-  management for Extreme wired/wireless and third-party devices,
-  providing inventory, configuration, compliance, and reporting [19].
-- **ExtremeCloud SD-WAN**: integrated SD-WAN solution for
-  application-aware routing over hybrid WAN [6].
-- **ExtremeCloud Universal ZTNA**: zero-trust network access
-  policy services, integrated with Extreme Fabric for
-  microsegmentation [9].
+- **Extreme Platform ONE Networking**: the current cloud management for wired
+  and wireless; see [extreme-platform-one.md](extreme-platform-one.md).
+- **ExtremeCloud IQ** (formerly Aerohive HiveManager): the earlier cloud
+  management, on the same cloud, for customers with Pilot subscriptions [1].
+- **ExtremeCloud IQ Site Engine**: on-premises management for Extreme and
+  third-party devices, with or without a connection to the cloud [19]; see
+  [site-engine.md](site-engine.md).
+- **SD-WAN**: application-aware routing over hybrid WAN [6]. The
+  ExtremeCloud SD-WAN subscriptions are being replaced by SD-WAN subscriptions
+  for Platform ONE [25].
+- **Universal ZTNA**: application access for remote users, part of
+  Extreme Platform ONE Security in its Secure Plus subscription [26].
 
 ## NAC
 
-- **ExtremeControl**: 802.1X / MAC Authentication Bypass (MAB)
-  based NAC, integrated with Extreme Fabric for dynamic policy
-  assignment. Part of the ExtremeCloud IQ / Site Engine suite [1].
+- **Extreme Platform ONE Security** (cloud) and **ExtremeControl** (on-premises,
+  managed from Site Engine) share one subscription [26]; see
+  [extreme-nac.md](extreme-nac.md).
 
 ## Wireless
 
 - **ExtremeWireless**: Wi-Fi 6E/7 access points managed through
-  ExtremeCloud IQ. Extreme was named a Leader in the IDC MarketScape:
+  Platform ONE, ExtremeCloud IQ or the IQ Controller. Extreme was named a Leader in the IDC
+  MarketScape:
   Worldwide Enterprise Wireless LAN 2025 Vendor Assessment [20]. The access points
   and controllers on sale, their software trains and their uplink and PoE are in
   [campus-wlan.md](campus-wlan.md).
@@ -269,3 +280,15 @@ No login is needed for any of them.
 [23] "Product Documentation," Extreme Networks support documentation. [Online]. Available: https://supportdocs.extremenetworks.com/support/documentation/ (accessed 2026-12-03). Verification: "Routing & Switching" list, separate "ExtremeXOS" and "Switch Engine" entries.
 
 [24] "Extreme OS ONE Switching and Routing v22.2.3.0 Release Notes," 9041130-00 Rev AA, Extreme Networks, Aug. 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_OS_ONE_Switching_and_Routing_22_2_3_0_Release_Notes.pdf (accessed 2026-12-03). Verification: "Introduction to Extreme OS ONE"; "Hardware Support"; "SLX-OS to OS ONE Migration" and "OS ONE to SLX-OS Migration".
+
+[25] "End-of-Sale Notification for ExtremeCloud SDWAN subscriptions and associated appliances,"
+    Extreme Networks, May 12, 2026. [Online]. Available:
+    https://extr-p-001.sitecorecontenthub.cloud/api/public/content/e17b6c7d5d6d4a5db5f4f8c029e0bc2d?v=98601bea
+    (accessed 2026-12-24). Verification: "Summary"; "Affected Products and Key Milestones".
+
+[26] "End-of-Sale Announcement: ExtremeControl NAC Subscriptions and ExtremeCloud UZTNA
+    Subscriptions," Extreme Networks, Oct. 7, 2026. [Online]. Available:
+    https://extr-p-001.sitecorecontenthub.cloud/api/public/content/61223d44a2b74ea099066558174a2498?v=f2026b19
+    (accessed 2026-12-24). Verification: first page (one entitlement for on-premises, cloud and
+    hybrid; cloud PKI in both tiers); "Affected Subscription Part Numbers"; "Replacement
+    Subscription Part Numbers".
