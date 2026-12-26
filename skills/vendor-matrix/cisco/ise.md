@@ -815,8 +815,9 @@ same network devices [9].
 - **Third-party validated list.** The tested devices in the guide's table [10] are older
   models (for example HP 3800 and 2920, Juniper EX3300); current models need a custom
   profile or Cisco's community profiles, which are not after-sales documentation.
-- **Older SNS appliances.** The scale tables still list the SNS 3600 and 3700 series [2]; their
-  sales status was not checked.
+- **Older SNS appliances.** The scale tables still list the SNS 3600 and 3700 series [2]. The SNS 3615,
+  3655 and 3695 are off sale since Aug. 17, 2023, with support until Aug. 31, 2028 [29]. The status of
+  the 3700 series was not checked.
 
 ## References
 
@@ -875,3 +876,5 @@ same network devices [9].
 [27] "Cisco ISE Ecosystem Partner Integration Details," Cisco Community, Security Knowledge Base, edited Jun. 10, 2026. [Online]. Available: https://community.cisco.com/t5/security-knowledge-base/cisco-ise-ecosystem-partner-integration-details/ta-p/3645572 (accessed 2026-12-22). Verification: the introduction (ISE 3.0 the last release with pxGrid v1.0; consult the partner for current documentation) and the partner table (API type, minimum ISE release, RTC type and action, topics and attributes) for the partners named. The same table is published as Cisco support document 216128, which returned HTTP 403 to automated clients.
 
 [28] "Cisco Identity Services Engine Administrator Guide, Release 3.5," chapter "Asset Visibility," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/security/ise/3-5/admin_guide/b_ise_admin_3_5/b_ISE_admin_asset_visibility.html (accessed 2026-12-23). Verification: "Easy Connect" (modes, "Easy Connect Restrictions", "Easy Connect Enforcement Mode Process Flow", "Easy Connect Visibility Mode"); "Active Directory Requirements to Support Easy Connect and Passive Identity services" (all domain controllers in all domains).
+
+[29] "End-of-Sale and End-of-Life Announcement for the Cisco Secure Network Server 3615, 3655 and 3695," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/security/identity-services-engine/secure-network-server-3615-3655-3695-eol.html (accessed 2026-12-26). Verification: Table 1, "End-of-Sale Date" and "Last Date of Support".

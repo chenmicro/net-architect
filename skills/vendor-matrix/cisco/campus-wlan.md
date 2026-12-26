@@ -99,7 +99,7 @@ Limits between the access points and the controller, and inside an HA pair (IOS 
     the controller (see [Forwarding](#forwarding)).
 - **Fabric APs:** the fabric WLC within 20 ms round trip; see
   [catalyst-campus-solution.md](catalyst-campus-solution.md#design-limits).
-- **Local-mode APs:** the configuration guide states no limit; see [Open items](#open-items).
+- **Local-mode APs:** at most 20 ms round trip to the controller, as for fabric APs [40].
 - **HA pair:** the redundancy port (RP) link at most 80 ms round trip, at least 60 Mbps, MTU at
   least 1500 bytes; see [High availability](#high-availability).
 
@@ -149,7 +149,8 @@ mechanisms are in [capwap.md](../../techniques/capwap.md#controller-failover).
     switchover (see [Roaming](#roaming)).
   - From IOS XE 17.18.2, FlexConnect APs keep enforcing SGACLs through a switchover (see
     [Wireless policy enforcement](#wireless-policy-enforcement)).
-- **Switchover time:** the configuration guide states none; see [Open items](#open-items).
+- **Switchover time:** the configuration guide states none; a Cisco Live session of 2023 gives less than a
+  second for the APs [41]. Measure it; see [Open items](#open-items).
 
 **Backup controllers (N+1)** (IOS XE 26.x) [36]:
 - **Order.** Each AP has a primary, secondary and tertiary controller, which it actively
@@ -804,6 +805,13 @@ Catalyst 9800, IOS XE 26.x [34].
   default (`qos-map trust-dscp-upstream`), so the client DSCP is kept end to end, and the
   802.11 user priority is set from the DSCP. This follows the RFC 8325 rule
   ([qos.md](../../techniques/qos.md#mapping-between-layers)).
+- **Outer CAPWAP header, local mode** [42]:
+  - *To the client:* the controller copies the DSCP of the packet to the outer header, up to the ceiling
+    of the metal policy. The AP derives the user priority from the outer header.
+  - *From the client:* the AP takes the outer DSCP from the packet when it trusts the upstream DSCP, else
+    from the user priority. The same ceiling applies.
+  - The DSCP inside stays as it is, unless an AVC policy changes it.
+  - *On the switch ports* of controller and AP, trust DSCP. Trusting CoS rewrites the outer header.
 - **Custom DSCP-to-UP map**: the controller's custom QoS map (DSCP ranges to user priorities,
   with one-to-one exceptions) applies to Hotspot 2.0 WLANs only.
 - **Unclassified traffic**: an AVC policy should end with a default DSCP marking, so that
@@ -865,7 +873,8 @@ settles them.
   802.15.4, but their features tables name no 802.15.4 radio [3], [29], [7].
 - **Wi-Fi 7 APs on the 9800-L.** Its data sheet lists Aironet 802.11ac and Catalyst 9100 AX
   APs [13]; the Wi-Fi 7 sheets list "Catalyst 9800 Series Wireless Controllers (physical
-  or virtual)" [18], [3].
+  or virtual)" [18], [3]. The IOS XE 17.15 release notes cover the 9800-L and the first Wi-Fi 7 APs, and
+  name no exception [43]. Support is likely; have Cisco confirm the AP model.
 - **SGACL scale of the Wi-Fi 7 APs.** The Group Based Policy capability matrix (Nov. 2026)
   gives limits for "91xx" APs and older series, and lists no CW9171–CW9179 row [33]. See
   [Wireless policy enforcement](#wireless-policy-enforcement).
@@ -874,13 +883,9 @@ settles them.
 - **AVC on the Wi-Fi 7 APs.** The AVC restrictions list Catalyst 9100 and Aironet APs and no
   CW9171–CW9179; the SD-AVC feature history names Wi-Fi 7 APs [34]. See
   [Application recognition](#application-recognition).
-- **CAPWAP outer DSCP in local mode.** The configuration guide does not state how the AP and
-  controller mark the outer header of CAPWAP data packets [34]. POC check: send EF and AF41
-  from a client on a local-mode SSID and capture the CAPWAP data packets on the AP's switch
-  port; expected, if the tunnel follows the uniform model, an outer DSCP equal to the inner.
-  See [Classification and marking](#classification-and-marking).
 - **SSO switchover time.** The IOS XE 26.x configuration guide states what an SSO pair keeps
-  and how it detects a failure, but no switchover time for APs or clients [36]. POC check: run
+  and how it detects a failure, but no switchover time for APs or clients [36]; the figure under
+  [High availability](#high-availability) comes from a conference session. POC check: run
   traffic from clients in local mode and FlexConnect local switching, force a switchover
   (`redundancy force-switchover`), and measure the loss on each client. Then pull the RP link
   and the active unit's uplink in turn. Expected: no AP leaves the run state
@@ -889,9 +894,6 @@ settles them.
   says that they rejoin in waves [36]. POC check: with the heartbeat and fast heartbeat values
   planned for the design, power off the primary controller. Then time the last AP's join on the
   secondary and its fallback when the primary returns.
-- **AP to controller latency in local mode.** The guide gives limits for FlexConnect (300 ms),
-  the HA link (80 ms) and, in the SD-Access CVD, fabric (20 ms), but none for local-mode APs
-  [36]. See [Latency](#latency).
 - **FlexConnect clients when the AP rejoins (‡).** The guide says both that locally switched
   sessions are kept when the AP rejoins its primary or an identically configured secondary
   controller, and that the AP disassociates its clients and applies the new configuration on
@@ -982,3 +984,11 @@ settles them.
 [38] "Cisco Catalyst Center AI-Enhanced RRM Deployment Guide," Cisco, Apr. 8, 2026. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/ai-enhanced-rrm-dg.html (accessed 2026-12-22). Verification: "Cisco AI-Enhanced RRM Data Flows and Functional Components" (telemetry through Catalyst Center to the AI Analytics Cloud; Resource Analytics Engine: DCA, TPC, FRA, DBS; Edge Compute Engine on the WLC: optimized roaming, DFS, CHD, ED-RRM); "Recommended Software"; Table 1 (controllers and minimum releases, embedded wireless with device provisioning only); Table 2 (APs and minimum releases, CW9172I, CW9172H, CW9176, CW9178, CW9179); "Day-0 configuration" (maintenance window, AI Network Analytics package, automatic RF grouping).
 
 [39] "Cisco Catalyst Assurance User Guide, Release 3.3.x," section "Cisco AI Network Analytics licensing and deployment," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/cloud-systems-management/network-automation-and-management/catalyst-center-assurance/3-3-x/cisco-catalyst-assurance-user-guide-3-3-x/b_cisco_catalyst_assurance_3_2_x_ug_chapter_010/c_cisco_ai_analytics_licensing_and_deployment.html (accessed 2026-12-22). Verification: part of the Advantage licence; Catalyst Center appliance and HTTPS to the AI Network Analytics cloud, proxy supported; data usage 150 to 200 MB a day below 500 APs, 500 to 700 MB a day for 1,800 APs.
+
+[40] "Cisco Catalyst 9800 Series Configuration Best Practices," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/c9800-best-practices.html (accessed 2026-12-26). Verification: "AP-to-controller round-trip latency".
+
+[41] J. Loo, "High Availability Design with Cisco Catalyst 9800 Wireless Controllers," BRKEWN-2846, Cisco Live EMEA, 2023 (a conference session, not product documentation). [Online]. Available: https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2023/pdf/BRKEWN-2846.pdf (accessed 2026-12-26). Verification: the slides on SSO failover ("AP failover takes order of sub seconds").
+
+[42] "Understand & Troubleshoot QoS over Wireless 9800 WLC (Quick Reference)," document 221906, Cisco. [Online]. Available: https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/221906-understand-troubleshoot-qos-over-wirel.html (accessed 2026-12-26). Verification: the downstream and upstream packet flows; "trust DSCP Upstream"; the note on trusting CoS or DSCP at the switch; the purpose of the QoS profiles.
+
+[43] "Release Notes for Cisco Catalyst 9800 Series Wireless Controller, Cisco IOS XE Release 17.15.x," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/17-15/release-notes/rn-17-15-9800.html (accessed 2026-12-26). Verification: the title list of controllers; the sections on the CW9172I, CW9176 and CW9178I; "Supported Hardware".

@@ -650,8 +650,9 @@ from it:
   [33]. Use it for a WLAN that carries phones only. It cannot move a single DSCP value.
 
 **From the client to the network** the client chooses its class; the override has no effect here
-[43]. Whether the access point leaves the client's DSCP unchanged is not stated; see
-[Open items](#open-items).
+[43]. Two pages of the older Mist documentation disagree on the client's DSCP: one says that the access
+point overwrites it by Wi-Fi class [44], the other that it is left as it is [45]. Plan as if it
+is overwritten; see [Open items](#open-items).
 
 **Behind the access point:**
 - *Bridged WLAN:* turn on QoS in the port profile of the access point's switch port
@@ -737,8 +738,8 @@ or a test settles them.
   choosing Mist for battery devices that depend on them.
 - **Latency.** No limit is stated between access point and Mist Edge, or toward the cloud. Ask HPE
   for a Mist Edge in a distant data center.
-- **DSCP from the client.** No document read says whether the access point passes on the DSCP that a
-  client sets, or writes its own. Ask HPE before relying on marks from Wi-Fi phones.
+- **DSCP from the client.** The older pages disagree [44], [45], and the current guide does not say.
+  POC check: send DSCP 46 from a client and capture it at the switch port of the access point.
 - **Rogue mitigation by itself.** HPE's Marvis page lists it as a self-driving action; the guide
   describes the manual way only. See [juniper-mist.md](juniper-mist.md#open-items).
 - **WxLAN scale.** No number of rules or labels per access point was found.
@@ -833,3 +834,7 @@ or a test settles them.
 [42] "HPE Mist AI-Native Operations Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-aiops/mist-aiops.pdf (accessed 2026-12-23). Verification: Table 13, "Security Alerts by Severity".
 
 [43] "HPE Mist Wired Assurance Configuration Guide," HPE Juniper Networking, published Dec. 16, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-wired/mist-wired.pdf (accessed 2026-12-23). Verification: "QoS Configuration", "Override QoS" (downstream traffic only).
+
+[44] "DSCP Mapping," Mist documentation (older site, undated). [Online]. Available: https://www.mist.com/documentation/dscp-mapping/ (accessed 2026-12-26). Verification: the paragraph on upstream traffic.
+
+[45] "QoS Override," Mist documentation (older site, undated). [Online]. Available: https://www.mist.com/documentation/qos-override/ (accessed 2026-12-26). Verification: the last paragraph (downstream and upstream).

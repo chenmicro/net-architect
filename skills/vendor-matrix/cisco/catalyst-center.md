@@ -74,8 +74,9 @@ Round trip, from the data sheet's latency figure [3]:
 
 ## Licensing
 
-Catalyst Center's features are unlocked by the licence tier of each managed device; whether the
-appliance needs a licence of its own is open (see [Open items](#open-items)). The tiers and
+Catalyst Center's features are unlocked by the licence tier of each managed device. The
+appliance has a licence of its own: a new physical or virtual appliance puts one into the customer's
+Smart Account, and registering the appliance there uses it [20], [21]. The tiers and
 models are in [catalyst-campus-solution.md](catalyst-campus-solution.md#business-model). The assurance features
 split as follows:
 
@@ -604,8 +605,8 @@ the second is in [agenticops.md](agenticops.md).
   whose scale table lists the DN3 appliances only [3]. Table 12 of the same sheet names
   "DNx" models for Campus Automation, which suggests DN4 matches DN3, but no scale figure is
   stated for DN4.
-- **Catalyst Center's own licence.** No after-sales document read states whether the appliance or
-  virtual appliance needs a software licence of its own beyond the device subscriptions.
+- **Price of the virtual appliance's licence.** Its ordering guide treats the licence as an order line
+  and gives no price [21]. Ask Cisco for a quote.
 - **Can the AI Assistant change the network?** The data sheet says that it can "take action across
   your network" [3]. The assistant's own article rules this out for deep reasoning mode and does not
   say for the default mode [13]. POC check: ask it in default mode to change a port description on
@@ -650,3 +651,7 @@ the second is in [agenticops.md](agenticops.md).
 [18] "Meraki and Catalyst Center Global Overview," Cisco Meraki Documentation, updated Dec. 17, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Product_Information/Overviews_and_Datasheets/Meraki_and_Catalyst_Center_Global_Overview (accessed 2026-12-24). Verification: opening note (general availability); "Prerequisites"; "Global Search"; "Catalyst Center Authorization"; "Adding Organization Administrators to Catalyst Center Organizations" (no configuration).
 
 [19] "Manage Catalyst Center Controllers in Dashboard," Cisco Meraki Documentation, updated Oct. 28, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Product_Information/Overviews_and_Datasheets/Monitor_Catalyst_Center_Controllers_in_Dashboard (accessed 2026-12-24). Verification: "Controller Administration"; "Controller Backups" (note on the controlled beta); "Organization Summary for Catalyst Center".
+
+[20] "Cisco Catalyst Center Gen 3 Appliance Ordering Guide," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/dna-center/catalyst-formerly-gen-app-og.html (accessed 2026-12-26). Verification: "Catalyst Center appliance license" and its table of licences.
+
+[21] "Catalyst Center Virtual Appliance Ordering Guide," Cisco. [Online]. Available: https://www.cisco.com/c/en/us/products/collateral/networking/catalyst-center/catalyst-center-virtual-appliance-og.html (accessed 2026-12-26). Verification: "Ordering the DN-SW-APL license"; Table 2.

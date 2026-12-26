@@ -715,7 +715,9 @@ document or a test settles them.
 - **AP3020 series in the cloud.** IQ Engine 10.9.2a leaves them out [19]; the Platform ONE device
   support table gives IQ Engine 10.9.2 for them [20]. The Platform ONE user guide (25.14.0) says
   that cloud management does not support the AP3020, AP3020X and AP3020W, and in a table of the same
-  chapter that it does [40]. **Have Extreme confirm it before an order for a cloud-managed site.**
+  chapter that it does [40]. Two release notes point to support: IQ Engine 10.9.2 lists the AP3020W as
+  supported [45], and Platform ONE 25.14.0 corrects faults in configuring the AP3020 [20]. **Have
+  Extreme confirm it before an order for a cloud-managed site.**
 - **AP4000U-WW and AP5010U-WW.** The IQ Controller list names them [15]; the AP4000 and AP5010
   data sheets do not [34], [32]. They are not listed until a data sheet or product page
   describes them.
@@ -894,3 +896,5 @@ document or a test settles them.
     Networks, PDF modified Dec. 9, 2026. [Online]. Available:
     https://documentation.extremenetworks.com/Extreme_Agent_ONE_Coworker_10_2_0_User_Guide.pdf
     (accessed 2026-12-24). Verification: "Extreme Agent ONE Coworker Skills" (four skills).
+
+[45] "Extreme IQ Engine v10.9.2 Release Notes," Extreme Networks, Sep. 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme%20IQ%20Engine%20v10.9.2%20Release%20Notes/downloads/IQ_Engine_10_9_2_Release_Notes.pdf (accessed 2026-12-26). Verification: the list of supported access points; "New Hardware Support" (AP3020W from 10.9.1).

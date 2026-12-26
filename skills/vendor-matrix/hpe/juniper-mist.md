@@ -89,8 +89,8 @@ the guides say that each function runs:
 | Fast roaming with 802.11r | Not stated; see [Open items](#open-items) |
 | Wireless rules (WxLAN) | Continue: the access point enforces them [2] |
 | Radio tuning | The access point still reacts to radar, interference and a lost neighbour; the nightly plan stops [2] |
-| Tunnels to a Mist Edge | Not stated; see [Open items](#open-items). Moving back to the first Mist Edge stops, since the cloud does it [4] |
-| Location of BLE tags and phones | Stops: the cloud computes it [7]. Tag data sent straight to your own server does not pass the cloud [2] |
+| Tunnels to a Mist Edge | Existing ones keep carrying traffic [7]; new ones: see [Open items](#open-items). Moving back to the first Mist Edge stops, since the cloud does it [4] |
+| Location of BLE tags and phones | Stops: the cloud computes it [8]. Tag data sent straight to your own server does not pass the cloud [2] |
 | Portal, monitoring, configuration, onboarding, Marvis | Stop |
 
 ## Licensing
@@ -132,9 +132,9 @@ with the access point included.
 | Flex subscription (S-EX-A or S-EX-P) | Wired Assurance, Marvis and the Advanced or Premium tier, which Mist activates | Included |
 
 Flex subscriptions cover EX switches of classes 1 to 3. A perpetual Flex licence, S-EX-A or S-EX-P
-with the suffix -P, gives the tier without Mist [8].
+with the suffix -P, gives the tier without Mist [9].
 
-**Tiers of an EX switch, classes 1 to 3** [8]:
+**Tiers of an EX switch, classes 1 to 3** [9]:
 
 | Tier | Adds | Needed for |
 |---|---|---|
@@ -143,9 +143,9 @@ with the suffix -P, gives the tier without Mist [8].
 | Premium | BGP, IS-IS, EVPN-VXLAN, ESI-LAG, group-based policy | Every switch that is a fabric node |
 
 - **EZ-LAG on access switches** works on the EX4400 only [3].
-- **Virtual Chassis:** each member needs its own licence of the same tier [8].
+- **Virtual Chassis:** each member needs its own licence of the same tier [9].
 - **MACsec is a licence apart**, by class, and so is flow-based telemetry on the EX4100, EX4400 and
-  EX5200 [8].
+  EX5200 [9].
 - **The EX4650 and EX9200 use older licences** with other names; see
   [juniper-campus-switch.md](juniper-campus-switch.md#distribution-and-core).
 
@@ -197,7 +197,7 @@ How Mist builds a campus fabric. What the fabric is, its roles and its size are 
 - **Changes take up to 10 minutes** to reach a switch. A switch that is offline gets them when it
   returns [5].
 - **LAG numbers** (*AE index*) go from 0 to 255 in a fabric. In CRB and ERB they have to be unique
-  only within a pod since Nov. 2026 [9]. Outside a fabric the range is 0 to 4,091 [10].
+  only within a pod since Nov. 2026 [10]. Outside a fabric the range is 0 to 4,091 [11].
 - **Loops.** For fabrics created since May 2025, Mist reports loops, duplicate MAC addresses and
   VLAN IDs used both in the overlay and beneath it. Loop detection on access ports needs Junos OS
   24.4R1 [5].
@@ -209,27 +209,27 @@ point layout are in [juniper-campus-wlan.md](juniper-campus-wlan.md#location).
 
 | Service | What it gives | Subscription |
 |---|---|---|
-| Asset Visibility | BLE tags on the map, with names, filters and history [7] | SUB-AST |
-| User Engagement | Position of phones that run an app with the Mist SDK: indoor navigation, messages at a virtual beacon [7] | SUB-ENG |
-| Occupancy and movement reports | Dashboards on zones and visits [7] | SUB-PMA |
+| Asset Visibility | BLE tags on the map, with names, filters and history [8] | SUB-AST |
+| User Engagement | Position of phones that run an app with the Mist SDK: indoor navigation, messages at a virtual beacon [8] | SUB-ENG |
+| Occupancy and movement reports | Dashboards on zones and visits [8] | SUB-PMA |
 
-- **The app is the customer's.** Mist supplies an SDK for Android and iOS, not a finished app [7].
+- **The app is the customer's.** Mist supplies an SDK for Android and iOS, not a finished app [8].
 - **Data to other systems.** Webhooks send positions about every second, and entry to and exit from
-  zones and virtual beacons [7].
+  zones and virtual beacons [8].
 - **The floor plan decides the accuracy:** scale, and position, height and orientation of each
-  access point [7]. Plans can be imported from Ekahau, Hamina and iBwave [7].
-- **Beta** (Nov. 2026) [9]: assigning access points to floors for a whole site, assets named for the
+  access point [8]. Plans can be imported from Ekahau, Hamina and iBwave [8].
+- **Beta** (Nov. 2026) [10]: assigning access points to floors for a whole site, assets named for the
   whole organization, and the new Live View.
 
 ## How policy reaches the network devices
 
 | What | How it reaches the device | Goes to |
 |---|---|---|
-| Group tags and the rules between them | Configuration pushed by Mist, from the switch template [5] | Access switches; also distribution and core, where they do nothing [11] |
+| Group tags and the rules between them | Configuration pushed by Mist, from the switch template [5] | Access switches; also distribution and core, where they do nothing [12] |
 | The group of a wired client | RADIUS, from Access Assurance or another server [5] | The access switch |
-| The group of a wireless client | RADIUS to the access point, which announces it to the switch (ZTIS) [12] | Access point, then switch |
+| The group of a wireless client | RADIUS to the access point, which announces it to the switch (ZTIS) [13] | Access point, then switch |
 
-Use a template, not single switches: every access switch must hold the same tags and rules [13].
+Use a template, not single switches: every access switch must hold the same tags and rules [14].
 
 ## Policy model
 
@@ -237,19 +237,19 @@ Use a template, not single switches: every access switch must hold the same tags
 
 | Rules written with | Match | When no rule matches |
 |---|---|---|
-| Group tags (group-based policy, ZTIS) | Tag to tag, or tag to address, port and protocol [5] | Permitted [12] |
+| Group tags (group-based policy, ZTIS) | Tag to tag, or tag to address, port and protocol [5] | Permitted [13] |
 | Labels (port profile, RADIUS role or filter ID) | Addresses, ports and protocols [5] | Denied [5] |
 
 - **A new rule permits** until it is changed to deny [5].
 - **Order counts.** With ZTIS, put the tag-to-tag rules first, then the prefixes from the longest to
-  the shortest [14].
-- **Rules work in one direction.** Check that the replies are permitted too [14].
-- **Near the limit,** remove the rules that only permit, where the default already does [14]. The
+  the shortest [15].
+- **Rules work in one direction.** Check that the replies are permitted too [15].
+- **Near the limit,** remove the rules that only permit, where the default already does [15]. The
   limits are in [juniper-campus-solution.md](juniper-campus-solution.md#wired-policy-enforcement).
 - **Not in the portal** (CLI lines in the template): a default deny, tags by port, and IPv6 prefixes
-  [13], [14].
+  [14], [15].
 - **Wireless rules are separate.** They are written in the WLAN templates, not with the switch rules
-  [13], and work differently; see
+  [14], and work differently; see
   [juniper-campus-wlan.md](juniper-campus-wlan.md#wireless-policy-enforcement).
 
 ## Security
@@ -260,13 +260,13 @@ What the Mist cloud itself adds. Most functions are in the NAC
 ### Endpoint identification
 
 Mist recognises manufacturer, type and operating system of wireless clients from their browser and
-DHCP data [15]. The guides describe this for monitoring, not as a condition in the NAC's rules; see
+DHCP data [16]. The guides describe this for monitoring, not as a condition in the NAC's rules; see
 [juniper-access-assurance.md](juniper-access-assurance.md#open-items). The Marvis Client adds
-operating system version and radio driver for the devices that run it [15].
+operating system version and radio driver for the devices that run it [16].
 
 ### Threat containment
 
-- **Security alerts** of access points, switches and SRX firewalls are on one page [15]. Turn on the
+- **Security alerts** of access points, switches and SRX firewalls are on one page [16]. Turn on the
   types you want, since rogue and honeypot access points need an alert to be listed [2].
 - **Foreign DHCP server:** Marvis can turn off the switch port by itself; see
   [juniper-campus-switch.md](juniper-campus-switch.md#threat-containment).
@@ -280,14 +280,14 @@ What the cloud adds. The devices' own part is in
 ### Application recognition
 
 - **Which applications run:** a list with clients and traffic, for a site, an access point, a client
-  or a WAN edge [15]. Switches are not among them.
+  or a WAN edge [16]. Switches are not among them.
 - **How well calls run.** The *Marvis Large Experience Model* (LEM) predicts poor minutes of Teams
-  and Zoom, and ranks the causes in the Wi-Fi, the WAN and the client [15]. It needs Marvis for
-  wireless [15].
+  and Zoom, and ranks the causes in the Wi-Fi, the WAN and the client [16]. It needs Marvis for
+  wireless [16].
   - *With Teams or Zoom connected* to Mist, it uses their own call data. This works from cloud to
-    cloud [15].
-  - *Without them,* it estimates from the Wi-Fi data of all clients [15].
-- **Wired calls.** The list of single meetings, still in beta, also covers wired clients [15]. The
+    cloud [16].
+  - *Without them,* it estimates from the Wi-Fi data of all clients [16].
+- **Wired calls.** The list of single meetings, still in beta, also covers wired clients [16]. The
   prediction is described for the wireless network only.
 
 ### Application policy
@@ -336,7 +336,7 @@ portal belong to the WAN edge.
 ### Features
 
 **Service levels (SLE)** are the core of Mist: the share of user time that met a target, with the
-causes of the rest [15].
+causes of the rest [16].
 
 | Area | Measured |
 |---|---|
@@ -344,22 +344,22 @@ causes of the rest [15].
 | Wired | Successful connects, throughput, bandwidth, switch health, fabric health or routing health |
 | Application | Minutes of poor calls |
 
-Source: [15].
+Source: [16].
 
 | Function | What it gives | Limits |
 |---|---|---|
-| Alerts | Infrastructure, Marvis, security and certificates; by e-mail, for some types with your own limit [15]. New organizations start with the critical ones on [16] | Set per site or organization, not per client |
-| Marvis Actions | List of faults with cause and advice: bad cable, missing VLAN, loop, failed logins, coverage, capacity [15] | Marvis for each device |
-| Potential anomalies | Early signs, such as a sudden rise of failed DNS, DHCP or ARP; on the Insights page of the service levels [15] | — |
-| Anomaly Detection Event Card | For failed logins, DNS and DHCP: course over time, likely cause, and the access point, WLAN or band most involved [15] | Opens from a Marvis action |
-| Marvis Minis | Tests without users: login, DHCP, ARP, DNS and web addresses, every hour [15] | See below |
+| Alerts | Infrastructure, Marvis, security and certificates; by e-mail, for some types with your own limit [16]. New organizations start with the critical ones on [17] | Set per site or organization, not per client |
+| Marvis Actions | List of faults with cause and advice: bad cable, missing VLAN, loop, failed logins, coverage, capacity [16] | Marvis for each device |
+| Potential anomalies | Early signs, such as a sudden rise of failed DNS, DHCP or ARP; on the Insights page of the service levels [16] | — |
+| Anomaly Detection Event Card | For failed logins, DNS and DHCP: course over time, likely cause, and the access point, WLAN or band most involved [16] | Opens from a Marvis action |
+| Marvis Minis | Tests without users: login, DHCP, ARP, DNS and web addresses, every hour [16] | See below |
 | Automatic capture | Packets of a failed Wi-Fi connection, kept in the cloud [2] | Wireless clients |
 | Capture on demand | Access points [2]; switches with CloudX [5] | Traffic passing through a switch: EX4000, EX4100 and EX4400 only, incoming only [5] |
-| Client's own view | Signal, roaming and drivers from the Marvis Client [15] | A subscription per client |
-| Fabric | BGP and OSPF neighbours, isolated switches, moving MAC addresses [15] | Fabrics built by Mist |
-| Reports | 30 days; more than 13 months with Premium Analytics [17] | The alerts page goes back 7 days [15] |
+| Client's own view | Signal, roaming and drivers from the Marvis Client [16] | A subscription per client |
+| Fabric | BGP and OSPF neighbours, isolated switches, moving MAC addresses [16] | Fabrics built by Mist |
+| Reports | 30 days; more than 13 months with Premium Analytics [18] | The alerts page goes back 7 days [16] |
 
-**Marvis Minis,** the only continuous test in the solution [15]:
+**Marvis Minis,** the only continuous test in the solution [16]:
 
 | | Wireless | Wired |
 |---|---|---|
@@ -368,12 +368,12 @@ Source: [15].
 | On demand | Yes | No |
 | Networks | The VLANs in use | Up to 16 VLANs, the busiest first; those tested over Wi-Fi are left out [5] |
 
-- **One old access point stops the tests of the whole site** [15]. Keep the firmware of a site
+- **One old access point stops the tests of the whole site** [16]. Keep the firmware of a site
   equal.
-- **By default** it tests Teams, Office and two connectivity pages [15]. Add your own applications.
-- **It is no sensor in the room.** One access point per switch runs the tests [15], so they do not
+- **By default** it tests Teams, Office and two connectivity pages [16]. Add your own applications.
+- **It is no sensor in the room.** One access point per switch runs the tests [16], so they do not
   show the signal at a user's seat.
-- **Continuous tests** of critical applications are in beta, on the AP64, AP45, AP34 and AP24 [15].
+- **Continuous tests** of critical applications are in beta, on the AP64, AP45, AP34 and AP24 [16].
 
 **Priority users.** No function watches or alarms for a named person. Look the client up, or set
 stricter limits for the site.
@@ -383,9 +383,9 @@ stricter limits for the site.
 | Method | Where it is set | Feeds |
 |---|---|---|
 | The device's own connection to Mist, TCP 443 [5] | Automatic | State, statistics, events |
-| 802.1X events and DHCP snooping on switches | Port profile | Successful connects of wired clients [15] |
+| 802.1X events and DHCP snooping on switches | Port profile | Successful connects of wired clients [16] |
 | DNS answers seen by access points [2] | Automatic | Application names |
-| Teams and Zoom | Link between the two clouds [15] | Call quality |
+| Teams and Zoom | Link between the two clouds [16] | Call quality |
 | SNMP and syslog of switches [5] | Switch template | Your own systems |
 | Webhooks [3] | Organization or site | Alarms and events to your own systems |
 
@@ -407,7 +407,7 @@ the site needs no inbound firewall rule and no collector for Mist's own monitori
 
 **DHCP snooping decides what you see of wired clients.** Turn it on in every access profile.
 
-**Older pages and an API go away** [9]. Check them where a customer feeds Mist data to other systems:
+**Older pages and an API go away** [10]. Check them where a customer feeds Mist data to other systems:
 
 | Old | Replaced by | Dates given by HPE |
 |---|---|---|
@@ -421,7 +421,7 @@ the site needs no inbound firewall rule and no collector for Mist's own monitori
 - **AOS-CX switches:** without fabric, group policy, automatic capture and most self-driving actions
   [5].
 - **Other switches:** Marvis shows PoE, VLAN faults and uptime of a switch to which a Mist access
-  point is connected [15]. It is not managed.
+  point is connected [16]. It is not managed.
 
 ## AI assistant
 
@@ -434,13 +434,13 @@ described elsewhere: the tests of *Marvis Minis* under
 
 | Function | What it does | Starts |
 |---|---|---|
-| Conversational assistant | Finds causes and advises, from live data and documentation; since June 2026 with several AI agents and language models [16] | When asked |
-| Query language | The same data by fixed commands [15] | When asked |
-| Marvis for Teams | Questions and searches from Microsoft Teams [15] | When asked |
-| Marvis Actions, *driver-assist* | Names a fault and the repair [15] | By itself; people repair |
-| Marvis Actions, *self-driving* | Repairs by itself [15] | By itself, if permitted |
+| Conversational assistant | Finds causes and advises, from live data and documentation; since June 2026 with several AI agents and language models [17] | When asked |
+| Query language | The same data by fixed commands [16] | When asked |
+| Marvis for Teams | Questions and searches from Microsoft Teams [16] | When asked |
+| Marvis Actions, *driver-assist* | Names a fault and the repair [16] | By itself; people repair |
+| Marvis Actions, *self-driving* | Repairs by itself [16] | By itself, if permitted |
 
-**What Marvis may change by itself** [15]:
+**What Marvis may change by itself** [16]:
 
 | Action | What it does | At delivery |
 |---|---|---|
@@ -454,29 +454,29 @@ described elsewhere: the tests of *Marvis Minis* under
 
 - **Decide on *Port stuck* before the handover.** It is on without a question. The guide does not
   say whether the restart also interrupts the PoE of the device.
-- **Permission** is given per action, for the organization or a site; the site's setting wins [15].
+- **Permission** is given per action, for the organization or a site; the site's setting wins [16].
 - **Good first candidates** are the foreign DHCP server and the loop: both stop damage to others.
   Leave *Missing VLAN* off where VLANs are changed by procedure only.
-- **It checks itself.** A repair is marked as validated only after the fault has stayed away [15].
+- **It checks itself.** A repair is marked as validated only after the fault has stayed away [16].
 
 ### Data
 
-- **Where it runs:** in the Mist cloud, on the telemetry of the organization [15].
-- **Language models:** the assistant uses them [16]. Which ones, where they run and whether
+- **Where it runs:** in the Mist cloud, on the telemetry of the organization [16].
+- **Language models:** the assistant uses them [17]. Which ones, where they run and whether
   customer data trains them is not stated; see [Open items](#open-items).
 - **What is kept:** no period for conversations was found.
 
 ### Conditions
 
-- **Marvis for each device,** wireless and wired apart, on top of the base subscription [15]. See
+- **Marvis for each device,** wireless and wired apart, on top of the base subscription [16]. See
   [Licensing](#licensing).
 - **Who sees Marvis Actions:** super users, and other roles with access to the whole organization
-  [15].
+  [16].
 - **The customer's own assistant.** HPE runs an MCP server that connects tools such as Claude or
-  ChatGPT to Mist. It is read-only [15].
+  ChatGPT to Mist. It is read-only [16].
   - *HPE warns* that it can hand out pre-shared keys, RADIUS secrets and SNMP passwords, and that
-    the answers go to the provider of the AI model [15].
-  - *Use* a read-only token with few rights, and an AI service that the customer has approved [15].
+    the answers go to the provider of the AI model [16].
+  - *Use* a read-only token with few rights, and an AI service that the customer has approved [16].
 
 ## Open items
 
@@ -484,19 +484,19 @@ described elsewhere: the tests of *Marvis Minis* under
   cannot use a cloud. Also in [juniper-campus-solution.md](juniper-campus-solution.md#open-items).
 - **Switches without the cloud.** No document read says how a Mist-managed switch behaves while the
   cloud is out of reach. Ask HPE for a statement before relying on it.
-- **Mist Edge tunnels and 802.11r without the cloud.** The guides do not say whether tunnels stay up
-  or can be built anew while a Mist Edge has lost the cloud, nor how 802.11r keys reach the next
-  access point then. Ask HPE. The second point is also in
+- **Mist Edge tunnels and 802.11r without the cloud.** Existing tunnels keep
+  carrying traffic [7]. Not stated: whether new ones can be built while a Mist Edge has lost the
+  cloud, and how 802.11r keys reach the next access point then. Ask HPE. The second point is also in
   [juniper-campus-wlan.md](juniper-campus-wlan.md#open-items).
 - **What Marvis may change by itself.** The guide of Dec. 2026 lists seven self-driving actions for
-  Wi-Fi and switches [15]. HPE's product page adds more: rogue access points, duplicate addresses,
-  loops at access points, IP settings and the protection of the switch's processor [18]. Look at
+  Wi-Fi and switches [16]. HPE's product page adds more: rogue access points, duplicate addresses,
+  loops at access points, IP settings and the protection of the switch's processor [19]. Look at
   the portal of the organization, and check what is on.
 - **Marvis and customer data.** No document read says which language models the assistant uses,
   where they run, what is kept and whether customer data trains them. Ask HPE in writing before a
   customer with strict data rules turns it on. Also in
   [juniper-campus-solution.md](juniper-campus-solution.md#open-items).
-- **Marvis Minis on the QFX5120.** One answer in the guide lists it, another leaves it out [15].
+- **Marvis Minis on the QFX5120.** One answer in the guide lists it, another leaves it out [16].
 - **Bandwidth of the monitoring data.** The Wireless Assurance Guide gives 14.4 kbps for an access
   point with ten clients and, in the same answer, 10 to 20 kbps per client [2]. Ask HPE before sizing
   a slow link.
@@ -505,7 +505,7 @@ described elsewhere: the tests of *Marvis Minis* under
 - **Limits per organization, and latency to the cloud.** The Management Guide gives neither [3]. Ask
   HPE for large deployments.
 - **EX4000 and EX5200 order numbers.** The Management Guide's subscription tables list neither
-  series [3]; the licensing guide puts both in the Flex classes 1 to 3 [8]. Confirm the order number
+  series [3]; the licensing guide puts both in the Flex classes 1 to 3 [9]. Confirm the order number
   with HPE.
 
 ## References
@@ -522,26 +522,28 @@ described elsewhere: the tests of *Marvis Minis* under
 
 [6] "HPE Mist Access Assurance Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-access/mist-access.pdf (accessed 2026-12-23). Verification: the question "What happens if I lose connectivity to the HPE Mist cloud?".
 
-[7] "HPE Mist Location Services Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/location-services/location-services.pdf (accessed 2026-12-23). Verification: "Location Services Overview"; "Find Equipment Use Case" (location engine in the cloud); "View and Manage BLE Clients"; "Juniper Mist SDK"; "Webhooks for Location Services"; "Analytics Overview"; "Use Wireless Design Tools for Location Setup".
+[7] "Mist Edge Getting Started Guide," Mist documentation (older site, undated). [Online]. Available: https://mist.com/documentation/mist-edge-getting-started-guide-2 (accessed 2026-12-26). Verification: "How it works" (the datapath is maintained when the Mist Edge or access point loses the cloud).
 
-[8] "Juniper Licensing User Guide," HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/juniper-licensing-user-guide.pdf (accessed 2026-12-23). Verification: Table 15 (perpetual order numbers), Table 16 (EX classes), Table 17 (features per tier) with the Virtual Chassis note before it, Tables 18 and 19 (MACsec, flow-based telemetry).
+[8] "HPE Mist Location Services Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/location-services/location-services.pdf (accessed 2026-12-23). Verification: "Location Services Overview"; "Find Equipment Use Case" (location engine in the cloud); "View and Manage BLE Clients"; "Juniper Mist SDK"; "Webhooks for Location Services"; "Analytics Overview"; "Use Wireless Design Tools for Location Setup".
 
-[9] "November 30, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/november-30th-2026-updates.html (accessed 2026-12-23). Verification: "Support for AE index reuse across PODs in campus fabric"; "Site-level auto map assignment (beta)"; "Enhancements to the new Live View (beta)"; "Manage BLE assets across sites at the organization level (beta)"; "Legacy Marvis Insights (Events page) API and UI"; "Marvis Minis page".
+[9] "Juniper Licensing User Guide," HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/license/juniper-licensing-user-guide/juniper-licensing-user-guide.pdf (accessed 2026-12-23). Verification: Table 15 (perpetual order numbers), Table 16 (EX classes), Table 17 (features per tier) with the Virtual Chassis note before it, Tables 18 and 19 (MACsec, flow-based telemetry).
 
-[10] "July 23, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/july-23rd-2026-updates.html (accessed 2026-12-23). Verification: "Expanded AE Index range for improved scalability".
+[10] "November 30, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/november-30th-2026-updates.html (accessed 2026-12-23). Verification: "Support for AE index reuse across PODs in campus fabric"; "Site-level auto map assignment (beta)"; "Enhancements to the new Live View (beta)"; "Manage BLE assets across sites at the organization level (beta)"; "Legacy Marvis Insights (Events page) API and UI"; "Marvis Minis page".
 
-[11] "JVD Test Report Brief: Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," test-report-brief-IPCLOS-GBP-01-01, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/test-report-brief-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "Known limitations", first item.
+[11] "July 23, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/july-23rd-2026-updates.html (accessed 2026-12-23). Verification: "Expanded AE Index range for improved scalability".
 
-[12] "EVPN User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/evpn/evpn.pdf (accessed 2026-12-23). Verification: "ZTIS Access-Point Role"; "Explicit Default Discard" (default accept).
+[12] "JVD Test Report Brief: Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," test-report-brief-IPCLOS-GBP-01-01, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/test-report-brief-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "Known limitations", first item.
 
-[13] "Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," Juniper Validated Design Extension, HPE Juniper Networking, published June 5, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "Known Juniper Mist Portal Restrictions"; "Wireless and Wired Client Segmentation Policies Use Different Sections"; "Recommendations".
+[13] "EVPN User Guide," Junos OS, HPE Juniper Networking, published Dec. 17, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/junos/evpn/evpn.pdf (accessed 2026-12-23). Verification: "ZTIS Access-Point Role"; "Explicit Default Discard" (default accept).
 
-[14] "Zero Trust Inline Segmentation in Distributed Enterprise Branch Designs," Network Configuration Example, HPE Juniper Networking, published Apr. 23, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/nce/nce-513-microsegmentation-wired-enterprise-branch-deployment-guide/nce-513-microsegmentation-wired-enterprise-branch-deployment-guide.pdf (accessed 2026-12-23). Verification: "Microsegmentation with Zero Trust Inline Segmentation" (rule order, one direction); "Optimize the Number of Policies Created"; "Known Juniper Mist Portal Restrictions".
+[14] "Microsegmentation with VXLAN Group-Based Policies in IP Clos Fabric," Juniper Validated Design Extension, HPE Juniper Networking, published June 5, 2025. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/jvd/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp/jvd-campus-fabric-ipclos-microsegmentation-vxlan-gbp.pdf (accessed 2026-12-23). Verification: "Known Juniper Mist Portal Restrictions"; "Wireless and Wired Client Segmentation Policies Use Different Sections"; "Recommendations".
 
-[15] "HPE Mist AI-Native Operations Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-aiops/mist-aiops.pdf (accessed 2026-12-23). Verification: "Security Alerts", Table 13; the topic on the HPE Marvis client ("Detailed wireless properties"); "View Potential Anomalies on the Insights Page"; "Anomaly Detection Event Card".
+[15] "Zero Trust Inline Segmentation in Distributed Enterprise Branch Designs," Network Configuration Example, HPE Juniper Networking, published Apr. 23, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/nce/nce-513-microsegmentation-wired-enterprise-branch-deployment-guide/nce-513-microsegmentation-wired-enterprise-branch-deployment-guide.pdf (accessed 2026-12-23). Verification: "Microsegmentation with Zero Trust Inline Segmentation" (rule order, one direction); "Optimize the Number of Policies Created"; "Known Juniper Mist Portal Restrictions".
 
-[16] "June 2, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/june-2nd-2026-updates.html (accessed 2026-12-23). Verification: "Agentic AI-driven troubleshooting using the Marvis conversational assistant"; "Marvis Minis for wired networks"; "Critical Infrastructure Alert template".
+[16] "HPE Mist AI-Native Operations Guide," HPE Juniper Networking, published Dec. 10, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-aiops/mist-aiops.pdf (accessed 2026-12-23). Verification: "Security Alerts", Table 13; the topic on the HPE Marvis client ("Detailed wireless properties"); "View Potential Anomalies on the Insights Page"; "Anomaly Detection Event Card".
 
-[17] "HPE Mist Networking Premium Analytics Guide," HPE Juniper Networking, published Nov. 2, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-analytics/mist-analytics.pdf (accessed 2026-12-23). Verification: Table 8, "Feature Comparison" (30 days; more than 13 months).
+[17] "June 2, 2026 Updates," Mist Product Updates, HPE Juniper Networking. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/product-updates/2026/june-2nd-2026-updates.html (accessed 2026-12-23). Verification: "Agentic AI-driven troubleshooting using the Marvis conversational assistant"; "Marvis Minis for wired networks"; "Critical Infrastructure Alert template".
 
-[18] "HPE Marvis," product page, HPE. [Online]. Available: https://www.hpe.com/us/en/products/networking/marvis.html (accessed 2026-12-23). Verification: "Explore HPE Marvis self-driving actions" (tabs Wireless, Wired, WAN).
+[18] "HPE Mist Networking Premium Analytics Guide," HPE Juniper Networking, published Nov. 2, 2026. [Online]. Available: https://networkingdocs.hpe.com/documentation/us/en/software/mist/mist-analytics/mist-analytics.pdf (accessed 2026-12-23). Verification: Table 8, "Feature Comparison" (30 days; more than 13 months).
+
+[19] "HPE Marvis," product page, HPE. [Online]. Available: https://www.hpe.com/us/en/products/networking/marvis.html (accessed 2026-12-23). Verification: "Explore HPE Marvis self-driving actions" (tabs Wireless, Wired, WAN).

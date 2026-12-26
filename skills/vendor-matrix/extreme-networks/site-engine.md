@@ -90,8 +90,16 @@ The sizes of an ExtremeControl engine are in [extreme-nac.md](extreme-nac.md#sca
 
 ## High availability
 
-No cluster or standby mode of Site Engine was found in the guides read; see [Open
-items](#open-items). Recovery is by restoring the database backup [1].
+Site Engine has no standby server of its own. Extreme's guide (26.08.10) builds the redundancy in the
+virtual platform instead [5]:
+
+- **How it works:** one Site Engine virtual machine on shared storage, in a cluster of hosts. When a host
+  or the Site Engine services fail, the machine restarts or moves to another host.
+- **Platforms described:** Microsoft Hyper-V 2025 with Failover Clustering, and VMware vSphere 6.5 or 6.0.
+  Ask Extreme about later vSphere releases.
+- **Interruption:** the user interface takes about 10 minutes to restart.
+- **What it does not cover:** a damaged database or the loss of the shared storage. Keep the database
+  backup for that [1].
 
 ## Licensing
 
@@ -113,7 +121,7 @@ Navigator [1]. The tiers are in [extreme-platform-one.md](extreme-platform-one.m
 - **Buy perpetual Premier licences for the switches** of a site that Site Engine manages without the
   cloud; see [extreme-campus-solution.md](extreme-campus-solution.md#business-model).
 
-**Versions.** Releases 24.2 and older reached the end of service life on Nov. 29, 2025 [5]. An
+**Versions.** Releases 24.2 and older reached the end of service life on Nov. 29, 2025 [6]. An
 upgrade from them needs a data migration to a new database first, by way of 25.08 [2]. Check the
 release early in any project that takes over an existing Site Engine.
 
@@ -166,14 +174,14 @@ decide which user gets which role ([extreme-nac.md](extreme-nac.md)).
 
 | Step | How |
 |---|---|
-| The switch sends | The first packets of each flow, chosen by fixed rules, in a GRE tunnel, and sFlow counters (*Application Telemetry*) [6] |
-| The engine | Looks into the packets, recognizes the application and measures response times [1], [6] |
+| The switch sends | The first packets of each flow, chosen by fixed rules, in a GRE tunnel, and sFlow counters (*Application Telemetry*) [7] |
+| The engine | Looks into the packets, recognizes the application and measures response times [1], [7] |
 | Reports | Applications and clients per location; warning when a tracked application answers more slowly than usual for three minutes [1] |
 
 - **Which switches:** Switch Engine and ExtremeXOS [1]; Fabric Engine on all series except the 7830
-  [6].
-- **On Fabric Engine it works on all ports or none,** and uses filter entries of the switch [6]. On
-  the 4220, 5320 and 5420 it excludes IPv6 security filters [6].
+  [7].
+- **On Fabric Engine it works on all ports or none,** and uses filter entries of the switch [7]. On
+  the 4220, 5320 and 5420 it excludes IPv6 security filters [7].
 - **Turn on jumbo frames** all the way to the engine [1].
 - **Older models or other sources:** the Application Analytics Traffic Sensor, from a mirror port.
 
@@ -185,7 +193,7 @@ It gives reports. No function that sets priorities from its results is described
 802.1p priority and, if wanted, a DSCP, a rate limit and a queue; a rule or a role assigns it [1].
 
 - **Reaches Switch Engine switches.** Turning on classes of service there also creates all eight
-  queues and maps the 802.1p priorities to them [7]. This is the easiest cure for the default with
+  queues and maps the 802.1p priorities to them [8]. This is the easiest cure for the default with
   one queue; see [campus-switch.md](campus-switch.md#application-experience).
 - **Fabric Engine** needs its own settings, by script or template.
 - **Access points** follow the roles of the IQ Controller, a second place to maintain.
@@ -194,18 +202,18 @@ It gives reports. No function that sets priorities from its results is described
 
 A switch without a configuration finds Site Engine by itself (*ZTP+*):
 
-1. It gets an address by DHCP and looks up the name `extremecontrol` in the domain it was given [6],
-   [7]. **Enter this name in the DNS.**
-2. It connects over HTTPS and reports its serial number and model [6].
+1. It gets an address by DHCP and looks up the name `extremecontrol` in the domain it was given [7],
+   [8]. **Enter this name in the DNS.**
+2. It connects over HTTPS and reports its serial number and model [7].
 3. Site Engine puts it into a site, by IP range or by its LLDP neighbour, and sends the firmware and
    the settings of that site [1].
 4. If the new settings cut the connection, a Fabric Engine switch restarts without them and tries
-   again [6].
+   again [7].
 
 - **Prepare per site:** management address, DNS and NTP, passwords, port templates, and for a fabric
   the topology and service definitions.
 - **What it sets on Fabric Engine** includes the subscription licence, Auto-sense values and the DvR
-  role [6].
+  role [7].
 - **Not with FIPS mode** on Switch Engine [1].
 - **Access points** join the IQ Controller instead: by DHCP, DNS or search in the subnet. New ones
   ask the cloud first, which tells them to change their operating system [3]. In a site without
@@ -220,14 +228,14 @@ A switch without a configuration finds Site Engine by itself (*ZTP+*):
 | Alarms and events | From polling, traps and syslog; actions such as e-mail [1] |
 | PortView | Everything about one port or client: device, login, history, flows [1] |
 | ExtremeAnalytics | Applications, flows and response times |
-| Packet capture of one host | Started from a flow, collected through the switch by the analytics engine; IPv4 hosts [6] |
+| Packet capture of one host | Started from a flow, collected through the switch by the analytics engine; IPv4 hosts [7] |
 | Archives | Saved configurations of the devices, with dates and comparison [1] |
 | Tasks | Scripts and workflows, at a set time or on request [1] |
 | Reports | Devices, ports, clients, policy, wireless [1] |
 
 **Wireless:** the IQ Controller has the finer tools: packet capture per access point or site, live
 into Wireshark, and *Smart Poll*, a repeated test of delay and loss from the access points to a
-target [8].
+target [9].
 
 **Priority users.** No function for named persons is described. *PortView* finds a user's device.
 
@@ -247,9 +255,8 @@ target [8].
 
 ## Open items
 
-- **High availability of Site Engine.** Neither the user guide (26.11.10) nor the installation guide
-  of that release describes a redundant pair. Ask Extreme what it recommends besides backup and
-  virtual machine recovery.
+- **High availability on current vSphere.** The guide (26.08.10) describes vSphere 6.5 and 6.0 only
+  [5]. Ask Extreme whether the procedure holds for the release in use.
 - **Subscription Premier in an air gap.** See
   [extreme-campus-solution.md](extreme-campus-solution.md#open-items).
 - **Licence for VRFs.** The user guide (26.11.10) says a Fabric Manager licence is needed to
@@ -295,13 +302,15 @@ target [8].
     (Fabric Engine 9.3.4 on the 7830 and others); "Device Support Information" (minimum versions,
     homogeneous stacks, Tables 4 to 6, Site Engine features).
 
-[5] "End of Service Announcement for ExtremeCloud IQ Site Engine version 24.2 and older," Extreme
+[5] "ExtremeCloud IQ Site Engine v26.08.10 High Availability Configuration Guide," Extreme Networks, Aug. 2026. [Online]. Available: https://documentation.extremenetworks.com/netsight/XIQ-SE/26.08.10/ExtremeCloud_IQ_Site_Engine_26_08_10_High_Availabilty_Configuration_Guide.pdf (accessed 2026-12-26). Verification: "Abstract"; "High Availability Support for ExtremeCloud IQ Site Engine with Hyper-V 2025" and the two chapters on vSphere.
+
+[6] "End of Service Announcement for ExtremeCloud IQ Site Engine version 24.2 and older," Extreme
     Networks, Oct. 15, 2025. [Online]. Available:
     https://extr-p-001.sitecorecontenthub.cloud/api/public/content/22f486545c7c4978843817078d2f9a02?v=77a9f971
     (accessed 2026-12-24). Verification: "Affected Product and Dates" (EOSM 10/30/2025, EOSL
     11/29/2025).
 
-[6] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00
+[7] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00
     Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available:
     https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf
     (accessed 2026-12-24). Verification: chapter "Licensing": Tables 178 to 181 (perpetual, Premier
@@ -309,14 +318,14 @@ target [8].
     Default Premier Trial License"; "Application Telemetry"; "Host Monitoring"; "Zero Touch
     Provisioning Plus".
 
-[7] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB,
+[8] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB,
     Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available:
     https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf
     (accessed 2026-12-24). Verification: "BGP Auto-peering Feature Limitations"; "EVPN Limitations";
     "Policy and VXLAN"; "Fabric Attach Overview" and its limitations; chapter "ONEPolicy";
     "ExtremeCloud IQ Agent and Cloud Connector"; "CoS Global Enable Action".
 
-[8] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations,"
+[9] "ExtremeCloud IQ Controller v10.21.01 User Guide: Configuration, Management, and Operations,"
     9041314-00 Rev. AA, Extreme Networks, PDF modified Dec. 4, 2026. [Online]. Available:
     https://documentation.extremenetworks.com/ExtremeCloud%20IQ%20Controller%20v10.21.01%20User%20Guide/downloads/ExtremeCloud_IQ_Controller_10_21_01_User_Guide.pdf
     (accessed 2026-12-24). Verification: "Product Subscription License"; "Air Gap Licensing File";
