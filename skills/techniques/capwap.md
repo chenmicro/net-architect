@@ -301,7 +301,7 @@ ordinary traffic to a WLC outside it [11]. The access tunnel, roaming and policy
 ## Cross-vendor / variants
 
 Of the five campus vendors in
-[scenarios/campus-network.md](../scenarios/campus-network.md), Cisco (Catalyst 9800) and Huawei run
+[scenarios/network-design.md](../scenarios/network-design.md), Cisco (Catalyst 9800) and Huawei run
 CAPWAP between AP and controller, and Extreme's cloud-managed APs use CAPWAP toward ExtremeCloud IQ.
 Cisco Meraki, HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 

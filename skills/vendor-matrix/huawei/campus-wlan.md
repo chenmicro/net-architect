@@ -3,7 +3,7 @@
 **Scope: AirEngine access controllers and access points on sale, V600R026C00 for the Wi-Fi 7 models
 [1] and V200R026C00 for the Wi-Fi 6 models and the first Wi-Fi 7 model [2].** This file lists the
 controllers and groups the access points as set out in
-[campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for each
+[network-design.md](../../scenarios/network-design.md#wi-fi), so a design can pick the AP for each
 place and the switch port that feeds it. After the hardware come the controller's latency and high
 availability, then its parts of the campus solution: forwarding, roaming, wireless policy
 enforcement, RF optimization, power saving, location, IoT, the Security sections and Application
@@ -160,7 +160,7 @@ backup between a switch and a standalone WAC [1]; V200 allows N+1 only [2].
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi): Wi-Fi standard,
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi): Wi-Fi standard,
 then form factor, then maximum rate, highest first. The rate class is BE (Wi-Fi 7) or AX
 (Wi-Fi 6 and 6E) followed by the maximum rate Huawei publishes, in Mbps.
 
@@ -318,7 +318,7 @@ Rail transport APs, mounted on board [1], [2]:
 ## Zero-roaming systems
 
 For the solution decision see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection). All antennas behind
+[network-design.md](../../scenarios/network-design.md#solution-selection). All antennas behind
 one system share a channel, so a client moving between rooms does not roam; intranet,
 extranet and IoT are physically isolated [3].
 

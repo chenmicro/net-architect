@@ -3,7 +3,7 @@
 **Scope: the HPE Mist cloud (Juniper Mist), the management platform of the HPE Juniper Networking
 campus**, checked Dec. 23, 2026. Mist configures and monitors the access points and the EX and QFX
 switches, and builds the campus fabric. The file follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution as a whole, and how to choose between its designs, is in
 [juniper-campus-solution.md](juniper-campus-solution.md#business-model). Mist's NAC service has its

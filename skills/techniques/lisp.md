@@ -202,7 +202,7 @@ VLAN has its own Instance ID [3].
 
 The other campus vendors build their fabric edge on VXLAN with BGP EVPN or other control
 planes, or on a vendor fabric, not on LISP
-([campus-network.md](../scenarios/campus-network.md)).
+([network-design.md](../scenarios/network-design.md)).
 
 ## Design considerations
 

@@ -6,7 +6,7 @@ switches, the access points and the Campus Gateway, builds the campus fabric, an
 service. The file covers the cloud regions, scale, behaviour in an outage, licensing, the fabric
 workflow, the policy model, application recognition, administration, onboarding, monitoring and the
 AI assistant. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 How to choose between the designs is in
 [meraki-campus-solution.md](meraki-campus-solution.md#business-model). The NAC service has its own

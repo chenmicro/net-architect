@@ -3,7 +3,7 @@
 **Scope: Cisco's cloud-managed campus: cloud-managed Catalyst, C9000 Smart and MS switches, Cisco
 access points and the Campus Gateway, all run from the Meraki dashboard, with Access Manager or ISE
 as the NAC**, checked Dec. 24, 2026. It follows the solution layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file).
+[network-design.md](../../scenarios/network-design.md#solution-file).
 Each product has its own file, listed in [Components](#components).
 
 Cisco's other campus solution, SD-Access with Catalyst Center, is in
@@ -239,7 +239,7 @@ The two designs [4]:
 
 ### Fabric roles by level
 
-Levels are the [switch levels](../../scenarios/campus-network.md#switch-levels). The series and the
+Levels are the [switch levels](../../scenarios/network-design.md#switch-levels). The series and the
 first release of each role are in
 [meraki-campus-switch.md](meraki-campus-switch.md#catalyst-switches-in-the-dashboard).
 

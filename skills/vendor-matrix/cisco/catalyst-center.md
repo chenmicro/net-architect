@@ -8,7 +8,7 @@ the matrix and its synchronization with ISE), its part in the Security sections 
 templates, AI Endpoint Analytics), application recognition and application policy, Plug and Play
 onboarding, monitoring and troubleshooting with Catalyst Assurance, and the AI Assistant. It
 follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 The fabric it builds, and the business model of the whole solution, are in
 [catalyst-campus-solution.md](catalyst-campus-solution.md); see the [Cisco hub](cisco.md) for
 other product lines.

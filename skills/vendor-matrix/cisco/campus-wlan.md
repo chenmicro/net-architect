@@ -4,7 +4,7 @@
 file covers the Catalyst 9800 and CW9800 controllers, the Cisco Wireless 9171-9179 (Wi-Fi 7)
 and Catalyst 9100 (Wi-Fi 6 and 6E) access points, and the Catalyst IW industrial APs. It lists
 the controllers and groups the access points as set out in
-[campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
+[network-design.md](../../scenarios/network-design.md#wi-fi), so a design can pick the AP for
 each place and the switch port that feeds it. After the hardware come the controller's latency and high availability, then its parts of
 the campus solution: forwarding, roaming, wireless policy enforcement, RF optimization, power
 saving, location, IoT, the Security sections (endpoint
@@ -41,7 +41,7 @@ Left out:
 
 None of the series on the support index is a zero-roaming system (one radio set feeding many
 rooms through antenna units) [1], so this file has no section for it; see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection). URWB, which the
+[network-design.md](../../scenarios/network-design.md#solution-selection). URWB, which the
 9177 and Catalyst IW APs can run, gives moving vehicles seamless handoffs over a wireless
 backhaul [3], [8], a different problem.
 
@@ -175,7 +175,7 @@ mechanisms are in [capwap.md](../../techniques/capwap.md#controller-failover).
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi): Wi-Fi standard,
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi): Wi-Fi standard,
 then form factor, then maximum rate, highest first. The rate class is BE (Wi-Fi 7) or AX
 (Wi-Fi 6 and 6E) followed by the maximum PHY rate the data sheet gives, in Mbps.
 

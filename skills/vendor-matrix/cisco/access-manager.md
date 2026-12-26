@@ -5,7 +5,7 @@ Dec. 24, 2026. It is a cloud service inside the Meraki dashboard that authentica
 devices by 802.1X, MAC address or individual pre-shared key [1]. The file covers deployment models,
 platforms, scale, placement, high availability, licensing, the policy model and its part of the
 solution's Security sections. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The dashboard itself is in [meraki-dashboard.md](meraki-dashboard.md). Cisco's other NAC, which runs
 on the customer's own servers, is in [ise.md](ise.md). The mechanisms (802.1X, MAB, RADIUS) are in

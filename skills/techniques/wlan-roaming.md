@@ -114,7 +114,7 @@ The non-FT AKMs and where WPA3 requires them are in
   scan, a Beacon or a Probe Response takes precedence [1].
 - The same request can ask for the location of the neighboring APs (LCI or civic) when the AP
   advertises FTM responder and location capabilities [1]; see the WLAN.8 Location section of
-  [campus-network.md](../scenarios/campus-network.md#solution-file).
+  [network-design.md](../scenarios/network-design.md#solution-file).
 
 ## BSS transition management (802.11v)
 
@@ -139,7 +139,7 @@ for load or quality, and warn them before their BSS ends or they are disassociat
 
 How vendors use 802.11k and 802.11v to steer clients (band steering, load balancing, optimized
 roaming) is RF optimization: WLAN.6 in
-[campus-network.md](../scenarios/campus-network.md#solution-file).
+[network-design.md](../scenarios/network-design.md#solution-file).
 
 ## Multi-link operation (Wi-Fi 7)
 
@@ -240,7 +240,7 @@ out.
 - [capwap.md](capwap.md): AP and controller split the 802.11 MAC; key management stays on the
   controller, which therefore handles roaming keys.
 - [qos.md](qos.md): voice and video, the traffic for which roaming time matters.
-- [scenarios/campus-network.md](../scenarios/campus-network.md): WLAN.4 Roaming and WLAN.6 RF
+- [scenarios/network-design.md](../scenarios/network-design.md): WLAN.4 Roaming and WLAN.6 RF
   optimization in the solution file layout.
 - Vendor roaming: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#roaming),
   [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md#roaming),

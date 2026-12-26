@@ -227,7 +227,7 @@ application, is what the vendors share.
 - [npm-apm.md](npm-apm.md): flow export, where IPFIX carries the recognised application.
 - [multipath-load-balancing.md](multipath-load-balancing.md): Cisco policy-driven dynamic load
   balancing selects traffic through QoS classification.
-- [campus-network.md](../scenarios/campus-network.md#campus-solutions): the campus
+- [network-design.md](../scenarios/network-design.md#solution-topics): the campus
   Application experience sections (application recognition, classification and marking,
   queuing and scheduling, application policy) and where each vendor file holds them.
 

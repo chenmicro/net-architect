@@ -143,7 +143,7 @@ two TDOA cases of 802.15.4 [3], [6].
 - [wlan-security.md](wlan-security.md): the PTKSA from which secure FTM ranging derives its key.
 - [capwap.md](capwap.md): how APs reach the controller that relays location data to the
   location service.
-- [scenarios/campus-network.md](../scenarios/campus-network.md): WLAN.8 Location and WLAN.9
+- [scenarios/network-design.md](../scenarios/network-design.md): WLAN.8 Location and WLAN.9
   IoT in the solution file layout.
 - Vendor location: [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md#location),
   [cisco/spaces.md](../vendor-matrix/cisco/spaces.md#location),

@@ -146,7 +146,7 @@ NetConductor personas are in the table above.
 ## Distribution and core
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+[network-design.md](../../scenarios/network-design.md#switch-levels): distribution (D) and core
 (C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. HPE positions
 the 8100, 8325 and 8360 v2 for the "core and aggregation layer" [21]–[23]; the 9300
 is the campus core named for 8400 replacements (see [Generations](#generations)). Capacity
@@ -197,7 +197,7 @@ VXLAN, IPv4 multicast in the VXLAN/EVPN overlay, MSDP, PBR, GRE, NAE and dynamic
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+[network-design.md](../../scenarios/network-design.md#switch-levels): the tier (A1 to A3) comes
 from the series' features, the speed (1G, 2.5G/5G, 10G) from each model's downlink ports.
 Capacity is the QuickSpecs' "model switching capacity" of the largest model at that speed,
 which equals the port sum in both directions.

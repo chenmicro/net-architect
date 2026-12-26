@@ -7,7 +7,7 @@ scores, issues with likely causes, client history and application quality. The f
 attaches, platforms, scale, placement, high availability, licensing, and its part in the solution's
 RF optimization, Monitoring and troubleshooting and AI assistant sections. It follows the product
 file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The controller is in [nce-campus.md](nce-campus.md), the solution as a whole in
 [campus-solution.md](campus-solution.md); see the [Huawei hub](huawei.md) for other product lines.

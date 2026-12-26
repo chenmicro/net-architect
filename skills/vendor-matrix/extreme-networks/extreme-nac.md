@@ -3,7 +3,7 @@
 **Scope: the NAC of the Extreme Networks campus in its two forms: Extreme Platform ONE Security
 26.11.10 in the cloud, and ExtremeControl 26.11.11 on the site**, checked Dec. 24, 2026. One
 subscription covers both, so one file does too. The file follows the product file layout of
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution is in [extreme-campus-solution.md](extreme-campus-solution.md), and the management of
 ExtremeControl in [site-engine.md](site-engine.md). The mechanisms (802.1X, MAB, RADIUS, RadSec) are

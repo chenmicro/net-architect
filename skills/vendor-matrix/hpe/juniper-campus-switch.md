@@ -158,7 +158,7 @@ multicast VPN and nonstop active routing for the EX9200 and for no fixed series 
 ## Distribution and core
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+[network-design.md](../../scenarios/network-design.md#switch-levels): distribution (D) and core
 (C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. Juniper positions
 both series for "campus distribution deployments" [14], [17]; the EX4600 data sheet adds that
 it "easily meets enterprise core switch requirements" [17]. Capacity is that of the largest
@@ -223,7 +223,7 @@ EVPN L2 VXLAN gateway support" [17].
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+[network-design.md](../../scenarios/network-design.md#switch-levels): the tier (A1 to A3) comes
 from the series' features, the speed (1G, 2.5G/5G, 10G) from each model's downlink ports.
 Capacity is the data sheet's packet-switching capacity of the largest model at that speed,
 "(bidirectional)" in every data sheet [8], [9], [10], [11], [13], [15], [16].

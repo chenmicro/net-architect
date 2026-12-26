@@ -3,7 +3,7 @@
 **Scope: Extreme Platform ONE Networking 25.14.0, the cloud management platform of the Extreme
 Networks campus**, checked Dec. 24, 2026. It configures and monitors the switches and access points
 and holds the subscriptions, the inventory and the assistant. The file follows the product file
-layout in [campus-network.md](../../scenarios/campus-network.md#product-files).
+layout in [network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution as a whole, and how to choose between its designs, is in
 [extreme-campus-solution.md](extreme-campus-solution.md#business-model). The NAC, sold as Extreme

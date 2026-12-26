@@ -7,7 +7,7 @@ Wi-Fi 6 AP43, AP33 and AP32. It adds the AP12 and AP63, which the page does not 
 Mist's supported-hardware list carries [2] and the HPE Store sells [3], [4]. It also covers the Mist
 cloud, the Mist Edge appliances and, checked Dec. 23, 2026, how the WLAN forwards, roams, enforces
 policy, tunes its radios, locates devices, is secured and treats applications. It groups the access
-points as set out in [campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can
+points as set out in [network-design.md](../../scenarios/network-design.md#wi-fi), so a design can
 pick the AP for each place and the switch port that feeds it. See the [HPE hub](hpe.md) for other
 product lines; the EX switches are in [juniper-campus-switch.md](juniper-campus-switch.md), the
 campus solution in [juniper-campus-solution.md](juniper-campus-solution.md) and the Mist cloud with
@@ -35,7 +35,7 @@ table [10].
 
 HPE Juniper Networking has no zero-roaming system (one radio set feeding many rooms through
 antenna units), so this file has no section for it; see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection).
+[network-design.md](../../scenarios/network-design.md#solution-selection).
 
 ## Software
 
@@ -126,7 +126,7 @@ What works without the cloud is in [juniper-mist.md](juniper-mist.md#high-availa
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi): Wi-Fi standard,
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi): Wi-Fi standard,
 then form factor, then maximum rate, highest first. The rate class is BE (Wi-Fi 7) or AX
 (Wi-Fi 6 and 6E) followed by the "combined highest supported data rate" the data sheet gives,
 in Mbps.

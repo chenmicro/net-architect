@@ -7,7 +7,7 @@ a Cisco campus, as documented for release 7.6.1, checked Dec. 12, 2026.** SNA is
 threats. In the [Cisco campus solution](catalyst-campus-solution.md) it identifies users and devices
 behind the flows through [Cisco ISE](ise.md), and has ISE quarantine an endpoint. It is sold
 and run apart from the network and from ISE. The file follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files); see the
+[network-design.md](../../scenarios/network-design.md#product-files); see the
 [Cisco hub](cisco.md) for other product lines.
 
 Left out: SNA's detections and their tuning, the Data Store sizing, Security Analytics and

@@ -6,7 +6,7 @@ High-Quality 10 Gbps CloudCampus Solution V100R026C00** [1], checked Dec. 23, 20
 detection. The file covers how it attaches to the network, platforms, scale, latency, high
 availability, licensing, and its part in the solution's Security sections (endpoint
 authentication, posture, guest and BYOD onboarding, threat containment). It follows the product
-file layout in [campus-network.md](../../scenarios/campus-network.md#product-files).
+file layout in [network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution is in [campus-solution.md](campus-solution.md) and the NAC server it works with,
 iMaster NCE-Campus, in [nce-campus.md](nce-campus.md); see the [Huawei hub](huawei.md) for other

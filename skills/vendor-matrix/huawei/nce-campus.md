@@ -10,7 +10,7 @@ reaches the devices, its part in the solution's Security sections (endpoint auth
 identification, posture, guest and BYOD onboarding, unauthorized access handling, WLAN PHY
 protection, threat containment), application recognition and policy, zero-touch onboarding, and
 monitoring and troubleshooting. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution as a whole is in [campus-solution.md](campus-solution.md). The network devices
 it manages are in [campus-switch.md](campus-switch.md) and

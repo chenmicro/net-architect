@@ -113,7 +113,7 @@ may, choose by the size of the fabric and by what the NAC must do; the limits ar
   [ise.md](ise.md), [spaces.md](spaces.md), [thousandeyes.md](thousandeyes.md),
   [secure-client.md](secure-client.md) and
   [secure-network-analytics.md](secure-network-analytics.md). See
-  [scenarios/campus-network.md](../../scenarios/campus-network.md#solution-selection).
+  [scenarios/network-design.md](../../scenarios/network-design.md#solution-selection).
 - The cloud-managed campus has its own files: [meraki-campus-solution.md](meraki-campus-solution.md),
   [meraki-dashboard.md](meraki-dashboard.md), [access-manager.md](access-manager.md),
   [meraki-campus-switch.md](meraki-campus-switch.md) and
@@ -136,7 +136,7 @@ may, choose by the size of the fabric and by what the NAC must do; the limits ar
 - **Catalyst** is the campus/enterprise-access product line — IOS-XE based,
   optimized for port density, PoE, wireless integration (Catalyst 9800 controllers, embedded wireless),
   and NAC/802.1X feature depth. Default choice for
-  [scenarios/campus-network.md](../../scenarios/campus-network.md#architecture),
+  [scenarios/network-design.md](../../scenarios/network-design.md#architecture),
   [campus-wlan.md](campus-wlan.md), [nac.md](../../techniques/nac.md), and
   [poe.md](../../techniques/poe.md). Series on sale and their generations (chassis,
   enterprise fixed, industrial), and the Catalyst 9300 application recognition and QoS, are in

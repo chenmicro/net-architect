@@ -4,7 +4,7 @@
 Platform ONE in the cloud, with Extreme Platform ONE Security as the NAC, and the same campus
 managed on the site**, checked Dec. 24, 2026. The cloud is the baseline; a line marked
 **On-premises** says where a site without it differs. The file follows the solution layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file). Each product has its own file,
+[network-design.md](../../scenarios/network-design.md#solution-file). Each product has its own file,
 listed in [Components](#components); see the [Extreme Networks hub](extreme-networks.md) for other
 product lines.
 
@@ -262,7 +262,7 @@ What the management configures is in [extreme-platform-one.md](extreme-platform-
 
 ### Fabric roles by level
 
-Levels are the [switch levels](../../scenarios/campus-network.md#switch-levels). The series for each
+Levels are the [switch levels](../../scenarios/network-design.md#switch-levels). The series for each
 role are in [campus-switch.md](campus-switch.md) ([Distribution and
 core](campus-switch.md#distribution-and-core), [Access](campus-switch.md#access)).
 

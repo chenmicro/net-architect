@@ -9,7 +9,7 @@ its licences are in [meraki-dashboard.md](meraki-dashboard.md); see the [Cisco h
 other product lines.
 
 It follows the layout in
-[campus-network.md](../../scenarios/campus-network.md#applying-the-levels-in-a-vendor-file). There
+[network-design.md](../../scenarios/network-design.md#applying-the-levels-in-a-vendor-file). There
 is no chassis ladder, since no MS chassis exists.
 
 ## Series on sale
@@ -126,7 +126,7 @@ checks the gateway (*Uplink Auto-Configuration*) [11]. Design for that:
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels). The MS130 is a Layer 2 switch
+[network-design.md](../../scenarios/network-design.md#switch-levels). The MS130 is a Layer 2 switch
 and the MS150 adds static routes [2], so **both are A1**. Neither appears among the models that run
 OSPF [12], and neither can be a fabric node [10]. Every model has at most half its ports faster than
 1G, so all are A1-1G.

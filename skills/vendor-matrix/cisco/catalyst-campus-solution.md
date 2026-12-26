@@ -7,7 +7,7 @@ their files, and the SD-Access fabric: overlay, roles by level, virtual networks
 handoff to a Cisco ACI data center, wireless forwarding, fabric wireless and roaming, RF optimization, power saving, location and IoT, the Security sections across products,
 application recognition and QoS end to
 end, site models, per-role scale and design limits. It applies the solution layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file).
+[network-design.md](../../scenarios/network-design.md#solution-file).
 Each component that Cisco sells and runs on its own has its own file, listed in
 [Components](#components). See the [Cisco hub](cisco.md) for other product lines and for
 [choosing between the two campus solutions](cisco.md#campus-catalyst-or-meraki).
@@ -140,7 +140,7 @@ all new fabrics over the original LISP/BGP [7].
 
 A fabric site has its own control plane, border and edge nodes, and for wireless a fabric WLC
 dedicated to the site [7]. The table places each role on the
-[switch levels](../../scenarios/campus-network.md#switch-levels); the series that can carry
+[switch levels](../../scenarios/network-design.md#switch-levels); the series that can carry
 each role are in the SD-Access rows of the gate tables in
 [campus-switch.md](campus-switch.md) ([Chassis ladder](campus-switch.md#chassis-ladder),
 [Distribution and core](campus-switch.md#distribution-and-core), [Access](campus-switch.md#access)).

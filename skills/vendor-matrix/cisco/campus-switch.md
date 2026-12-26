@@ -8,7 +8,7 @@ and an industrial ladder, then the switch's part of the campus Security sections
 authentication and identification, infrastructure device authentication, link encryption,
 first-hop security) and Application experience sections
 (application recognition, classification and marking, queuing and scheduling, application
-policy) as the [campus guide](../../scenarios/campus-network.md#product-files) lays them out,
+policy) as the [design guide](../../scenarios/network-design.md#product-files) lays them out,
 for the Catalyst 9300 on IOS XE 26.x. The Meraki MS switches, and what the Meraki dashboard manages
 on the series below, are in [meraki-campus-switch.md](meraki-campus-switch.md). Embedded switches
 (ESS) are out of scope. See the [Cisco hub](cisco.md) for other product lines; data center
@@ -150,7 +150,7 @@ available".
 ## Distribution and core
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+[network-design.md](../../scenarios/network-design.md#switch-levels): distribution (D) and core
 (C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. Capacity is that
 of the largest model, in both directions. Cisco gives C9550 capacity "(full duplex)", which
 is one direction, so it is doubled; the C9350 sheet gives a per-model "bandwidth
@@ -215,7 +215,7 @@ sheet lists it but Feature Navigator does not.
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+[network-design.md](../../scenarios/network-design.md#switch-levels): the tier (A1 to A3) comes
 from the series' features, the speed (1G, 2.5G/5G, 10G) from each model's downlink ports.
 Capacity is that of the largest model at that speed, in both directions; C9350 figures are
 the per-model "bandwidth specification" of the C9350 data sheet, which equals the port sum in

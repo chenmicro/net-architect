@@ -9,7 +9,7 @@ posture [2]. HPE now also writes the name as HPE Networking ClearPass [1].
 The file covers deployment models, platforms, scale, placement, high availability, licensing, how
 policy reaches the network devices, the policy model, and its part of the solution's Security
 sections. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files). Release 6.14 (May 27, 2026) is
+[network-design.md](../../scenarios/network-design.md#product-files). Release 6.14 (May 27, 2026) is
 a Long Support Release, supported for at least three years [3].
 
 ClearPass is bought and run apart from Central. A NetConductor fabric takes its roles from ClearPass

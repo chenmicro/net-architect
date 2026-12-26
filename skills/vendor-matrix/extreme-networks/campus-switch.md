@@ -173,7 +173,7 @@ with 24 × 10/25G SFP28, 16 × 100G QSFP28, 8 × 400G QSFP-DD or 24 × 100G SFP-
 ## Distribution and core
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+[network-design.md](../../scenarios/network-design.md#switch-levels): distribution (D) and core
 (C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. Capacity is that
 of the largest model. The 7520, 7720, 7830, 8520, 8720 and 8730 sheets give it as ingress plus
 egress, and the 8820 sheet "in each direction", so both directions are counted; the SLX 9540
@@ -272,7 +272,7 @@ BGP Flowspec, RPKI, data center bridging, install scripts) are in the four sourc
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+[network-design.md](../../scenarios/network-design.md#switch-levels): the tier (A1 to A3) comes
 from the series' features under each operating system, the speed (1G, 2.5G/5G, 10G) from
 each model's downlink ports. Capacity is the data sheet's "aggregated switch bandwidth" or
 "switching capacity" of the largest model at that speed.

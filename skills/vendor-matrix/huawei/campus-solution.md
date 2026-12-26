@@ -9,7 +9,7 @@ IoT), NAC (deployment, how policy reaches the devices, policy model), Security (
 authentication to threat containment), application experience (recognition to policy), O&M
 (management platform, zero-touch onboarding, monitoring) and sizing (site models, fabric scale,
 design limits). It follows the solution layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file); a section is added when it has
+[network-design.md](../../scenarios/network-design.md#solution-file); a section is added when it has
 been studied. Each product has its own file, listed in [Components](#components); see the [Huawei
 hub](huawei.md) for other product lines.
 
@@ -129,7 +129,7 @@ How NCE-Campus builds the underlay and the EVPN control plane is in
 
 ### Fabric roles by level
 
-Levels are the [switch levels](../../scenarios/campus-network.md#switch-levels); the series that
+Levels are the [switch levels](../../scenarios/network-design.md#switch-levels); the series that
 support VXLAN are in the gate tables of [campus-switch.md](campus-switch.md#access).
 
 | Role | Level | What it does | Design rules |

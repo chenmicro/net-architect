@@ -6,7 +6,7 @@ CW916x (Wi-Fi 6E) access points as the Meraki dashboard manages them, with forwa
 policy, radio planning, power saving, location, IoT, security and QoS. The radios, ports and power
 of the CW access points are in [campus-wlan.md](campus-wlan.md#access-points), since both Cisco
 campus solutions use them. The access points are grouped as in
-[campus-network.md](../../scenarios/campus-network.md#wi-fi). The dashboard and its licences are in
+[network-design.md](../../scenarios/network-design.md#wi-fi). The dashboard and its licences are in
 [meraki-dashboard.md](meraki-dashboard.md); see the [Cisco hub](cisco.md) for other product lines.
 
 An MR model is listed when Cisco's end-of-life list gives no passed end-of-sale date for it [1].
@@ -19,7 +19,7 @@ controllers, also where they are connected to the dashboard, which are in
 
 Meraki has no zero-roaming system (one radio set feeding many rooms through antenna units), so this
 file has no section for it; see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection).
+[network-design.md](../../scenarios/network-design.md#solution-selection).
 
 ## Software
 
@@ -135,7 +135,7 @@ points over both [4]:
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi). The columns are those of
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi). The columns are those of
 [campus-wlan.md](campus-wlan.md#access-points), with these differences:
 
 - **Rate class**: AX and the "aggregate frame rate" of the data sheet, in Mbps.

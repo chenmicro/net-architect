@@ -3,7 +3,7 @@
 **Scope: the HPE Juniper Networking campus: EX switches and Mist access points managed by the HPE
 Mist cloud, with Mist Access Assurance as the NAC**, checked Dec. 23, 2026. It follows the solution
 layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file). Each product has its own file,
+[network-design.md](../../scenarios/network-design.md#solution-file). Each product has its own file,
 listed in [Components](#components); see the [HPE hub](hpe.md) for other product lines.
 
 Named only for their role in the campus fabric: QFX switches and the MX204, MX301 and MX304
@@ -184,7 +184,7 @@ What Mist configures and what stays manual is in [juniper-mist.md](juniper-mist.
 
 ### Fabric roles by level
 
-Levels are the [switch levels](../../scenarios/campus-network.md#switch-levels). The EX series of
+Levels are the [switch levels](../../scenarios/network-design.md#switch-levels). The EX series of
 each role are in [juniper-campus-switch.md](juniper-campus-switch.md)
 ([Distribution and core](juniper-campus-switch.md#distribution-and-core),
 [Access](juniper-campus-switch.md#access)); the QFX5120 can take every role [1].

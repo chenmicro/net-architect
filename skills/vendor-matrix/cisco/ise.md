@@ -8,7 +8,7 @@ policy model (how a session gets its security group, the matrix, SGACLs), pxGrid
 standard status, nodes, client control, partners), its part in the solution's Security sections (endpoint authentication and
 identification, posture, guest and BYOD onboarding, threat containment), and the integration
 with Cisco ACI. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 ISE is bought and run apart from the campus fabric: the SD-Access fabric of the
 [Catalyst campus solution](catalyst-campus-solution.md) uses it for group-based policy, and a network
 without a fabric uses it for 802.1X, MAB and guest access. The

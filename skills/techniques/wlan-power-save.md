@@ -140,7 +140,7 @@ traffic [3].
   protects against reinstallation.
 - [poe.md](poe.md): the PoE class that decides what an AP can run, behind vendor AP power
   policies.
-- [scenarios/campus-network.md](../scenarios/campus-network.md): WLAN.7 Power saving in the
+- [scenarios/network-design.md](../scenarios/network-design.md): WLAN.7 Power saving in the
   solution file layout.
 
 ## References

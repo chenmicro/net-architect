@@ -5,7 +5,7 @@
 Appliance, and the access points on HPE's access point portfolio page [1]: the 7xx (Wi-Fi 7)
 and 5xx and 6xx (Wi-Fi 6 and 6E) series for campus, hospitality, outdoor, hardened and
 hazardous locations. It lists the controllers and groups the access points as set out in
-[campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
+[network-design.md](../../scenarios/network-design.md#wi-fi), so a design can pick the AP for
 each place and the switch port that feeds it. It then describes how the AOS-10 WLAN works, up to
 AOS 10.8 (checked Dec. 23, 2026): gateway clusters, latency, high availability, forwarding, roaming,
 policy, RF, power saving, location, IoT, service discovery, security and application experience. See
@@ -32,7 +32,7 @@ base series. Left out:
 
 No series on the portfolio page is a zero-roaming system (one radio set feeding many rooms
 through antenna units) [1], so this file has no section for it; see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection).
+[network-design.md](../../scenarios/network-design.md#solution-selection).
 
 ## Software trains
 
@@ -182,7 +182,7 @@ Gateways and access points may run different releases [46]; HPE recommends the s
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi): Wi-Fi standard,
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi): Wi-Fi standard,
 then form factor, then maximum rate, highest first. The rate class is BE (Wi-Fi 7) or AX
 (Wi-Fi 6 and 6E) followed by the maximum aggregate rate the QuickSpecs gives, in Mbps.
 

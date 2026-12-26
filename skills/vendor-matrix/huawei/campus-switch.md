@@ -105,7 +105,7 @@ place of stacking, and lacks 1588v2 and unauthorized access prevention [1], [5].
 ## Distribution and core
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): distribution (D) and core
+[network-design.md](../../scenarios/network-design.md#switch-levels): distribution (D) and core
 (C) are split by switching capacity, D below 3 Tbps and C at 3 Tbps or more. Capacity is that
 of the largest model, in both directions; Huawei datasheets give it as "device/system", and
 the device value is used [6].
@@ -155,7 +155,7 @@ licence control [1].
 ## Access
 
 Levels follow the cross-vendor rules in
-[campus-network.md](../../scenarios/campus-network.md#switch-levels): the tier (A1 to A3) comes
+[network-design.md](../../scenarios/network-design.md#switch-levels): the tier (A1 to A3) comes
 from the series' features, the speed (1G, 2.5G/5G, 10G) from each model's downlink ports.
 Capacity is the device value of the largest model at that speed [6].
 

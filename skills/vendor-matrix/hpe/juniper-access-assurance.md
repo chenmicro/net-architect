@@ -5,7 +5,7 @@ Juniper Networking campus**, checked Dec. 23, 2026. It is a cloud service in HPE
 authenticates users and devices by 802.1X, MAC address or individual pre-shared key [1], [2]. The
 file covers deployment models, platforms, scale, placement, high availability, licensing, the policy
 model and its part of the solution's Security sections. It follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The Mist cloud itself is in [juniper-mist.md](juniper-mist.md), and the solution in
 [juniper-campus-solution.md](juniper-campus-solution.md). The mechanisms (802.1X, MAB, RADIUS,

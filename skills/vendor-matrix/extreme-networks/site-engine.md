@@ -4,7 +4,7 @@
 campus**, checked Dec. 24, 2026. It manages switches, hosts the management of the NAC
 (ExtremeControl) and of the traffic analytics (ExtremeAnalytics), and works with or without the
 cloud. The file follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The solution is in [extreme-campus-solution.md](extreme-campus-solution.md#business-model), cloud
 management in [extreme-platform-one.md](extreme-platform-one.md) and the NAC in

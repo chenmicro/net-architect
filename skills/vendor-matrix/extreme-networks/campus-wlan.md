@@ -7,7 +7,7 @@ universal APs, which run either of Extreme's two AP operating systems, and the A
 older non-universal line. It also covers ExtremeCloud IQ Controller on Universal Compute Platform
 (UCP) hardware or as a virtual appliance, and cloud management. It lists the controllers and
 groups the access points as set out in
-[campus-network.md](../../scenarios/campus-network.md#wi-fi), so a design can pick the AP for
+[network-design.md](../../scenarios/network-design.md#wi-fi), so a design can pick the AP for
 each place and the switch port that feeds it. The sections from [Forwarding](#forwarding) on describe
 how they work under Platform ONE and the IQ Controller; the solution as a whole is in
 [extreme-campus-solution.md](extreme-campus-solution.md#wlan). See the [Extreme Networks hub](extreme-networks.md)
@@ -44,7 +44,7 @@ except in Israel. Support of the AP360i/e ends on Apr. 15, 2032 [37].
 Extreme has no zero-roaming system (one radio set feeding many rooms through antenna units).
 Extreme Multi-Beam Wireless is directional high-density coverage for stadiums and venues, not
 zero-roaming [17]. So this file has no section for it; see
-[campus-network.md](../../scenarios/campus-network.md#solution-selection).
+[network-design.md](../../scenarios/network-design.md#solution-selection).
 
 ## Software trains
 
@@ -126,7 +126,7 @@ models that run ExtremeCloud Edge (1130C, 2130C, 3150C, 3160C, 4120C) [20].
 
 ## Access points
 
-Groups follow [campus-network.md](../../scenarios/campus-network.md#wi-fi): Wi-Fi standard,
+Groups follow [network-design.md](../../scenarios/network-design.md#wi-fi): Wi-Fi standard,
 then form factor, then maximum rate, highest first. The rate class is BE (Wi-Fi 7) or AX
 (Wi-Fi 6 and 6E) followed by the maximum aggregate rate the data sheet gives, in Mbps.
 

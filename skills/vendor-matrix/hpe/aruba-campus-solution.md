@@ -5,7 +5,7 @@ Networking Central, with ClearPass or Central NAC**, checked Dec. 23, 2026. Clou
 the baseline; Central On-Premises 3.x (3.0.4.5) is covered beside it. The file covers the business
 model, the components, the wired LAN, the WLAN, NAC and security, the transits between sites,
 application experience, O&M and the sizing. It follows the solution layout in
-[campus-network.md](../../scenarios/campus-network.md#solution-file). Each product has its own file,
+[network-design.md](../../scenarios/network-design.md#solution-file). Each product has its own file,
 listed in
 [Components](#components); see the [HPE hub](hpe.md) for other product lines.
 
@@ -170,7 +170,7 @@ How Central builds the fabric, and which form of Central can, is in
 
 ### Fabric roles by level
 
-Levels are the [switch levels](../../scenarios/campus-network.md#switch-levels). HPE calls a fabric
+Levels are the [switch levels](../../scenarios/network-design.md#switch-levels). HPE calls a fabric
 role a *persona*; the series that can take each one are in the persona columns of
 [aruba-campus-switch.md](aruba-campus-switch.md) ([Chassis
 ladder](aruba-campus-switch.md#chassis-ladder), [Distribution and

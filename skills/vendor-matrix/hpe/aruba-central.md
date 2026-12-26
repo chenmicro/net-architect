@@ -8,7 +8,7 @@ platforms, scale, latency, high availability, licensing, fabric automation, the 
 Central's part of Security (its NAC service, Central NAC, and its endpoint profiling, Client
 Insights), application experience, zero-touch onboarding, monitoring and the AI assistant. It
 follows the product file layout in
-[campus-network.md](../../scenarios/campus-network.md#product-files).
+[network-design.md](../../scenarios/network-design.md#product-files).
 
 The cloud service is the baseline. A line that starts with **On-premises** gives what differs
 there, with its release. The solution as a whole, and how to choose between the three forms, is in
