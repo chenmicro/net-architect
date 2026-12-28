@@ -2,8 +2,8 @@
 
 **Scope: routers with IOS XE as WAN edge of the Catalyst SD-WAN, checked Dec. 26, 2026, release
 26.2.1 for the routers and the control components.** The file covers the models, their ports,
-performance, limits and roles. Left out: the 8000 series with MX OS (names ending in *-G2-MX*);
-IOS XE routers run from the Meraki dashboard; vEdge routers and the
+performance, limits and roles. Left out: the 8000 series with MX OS (names ending in *-G2-MX*), in
+[meraki-mx.md](meraki-mx.md); IOS XE routers run from the Meraki dashboard; vEdge routers and the
 uCPE, which are no choice for a new network; voice. The network they form is in
 [catalyst-sd-wan-solution.md](catalyst-sd-wan-solution.md), its control components in
 [catalyst-sd-wan-manager.md](catalyst-sd-wan-manager.md), and other products are in the

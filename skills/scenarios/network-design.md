@@ -1025,8 +1025,8 @@ A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, 
 ### Router and WAN edge files
 
 `<vendor>/wan-router.md` for routers, or the name of the product line (`cisco/secure-router.md`). A
-firewall or gateway that is the vendor's SD-WAN edge keeps its own file (`fortinet/fortigate.md`)
-and uses the same sections, beside those for its other work. Skip a
+firewall or gateway that is the vendor's SD-WAN edge keeps its own file (`fortinet/fortigate.md`,
+`cisco/meraki-mx.md`) and uses the same sections, beside those for its other work. Skip a
 section the product does not have. The sections, in this order:
 
 - **Layout.5.1 Scope**: the software release and the documents covered, and the models left out with
@@ -1178,10 +1178,12 @@ question can name it. The first word tells what it is about:
    cloud.
 8. [fortinet/fortinet-sd-wan-solution.md](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md), with
    [fortinet/fortigate.md](../vendor-matrix/fortinet/fortigate.md) as its WAN edge;
-   and [cisco/catalyst-sd-wan-solution.md](../vendor-matrix/cisco/catalyst-sd-wan-solution.md), with
+   [cisco/catalyst-sd-wan-solution.md](../vendor-matrix/cisco/catalyst-sd-wan-solution.md), with
    [cisco/catalyst-sd-wan-manager.md](../vendor-matrix/cisco/catalyst-sd-wan-manager.md) as its
-   controllers and [cisco/secure-router.md](../vendor-matrix/cisco/secure-router.md) as its WAN edge:
-   the vendors' SD-WAN solutions, laid out
+   controllers and [cisco/secure-router.md](../vendor-matrix/cisco/secure-router.md) as its WAN edge;
+   and [cisco/meraki-sd-wan-solution.md](../vendor-matrix/cisco/meraki-sd-wan-solution.md), with
+   [cisco/meraki-dashboard.md](../vendor-matrix/cisco/meraki-dashboard.md) and
+   [cisco/meraki-mx.md](../vendor-matrix/cisco/meraki-mx.md): the vendors' SD-WAN solutions, laid out
    as in [Solution file](#solution-file) and [Router and WAN edge files](#router-and-wan-edge-files).
    [cisco/secure-firewall.md](../vendor-matrix/cisco/secure-firewall.md#sd-wan) adds the simple SD-WAN
    of the Cisco firewalls, for sites that need the firewall anyway.

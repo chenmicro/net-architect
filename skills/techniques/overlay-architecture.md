@@ -22,6 +22,7 @@
 | | Routes from | Keys of the tunnels from | Direct tunnels between branches | When the central part is lost |
 |---|---|---|---|---|
 | [Cisco Catalyst](../vendor-matrix/cisco/catalyst-sd-wan-solution.md#sd-wan-control-model) | Controllers | Each router; the Controllers pass them on | Full mesh by default; on demand with the higher tier | Traffic goes on for 12 hours by default; a router that restarts is cut off |
+| [Cisco Meraki](../vendor-matrix/cisco/meraki-sd-wan-solution.md#sd-wan-control-model) | The cloud, or BGP between the devices | The cloud | Full mesh of a few sites; none on demand | Tunnels stay up for some hours; an MX restarts after 8 hours without the cloud |
 | [Cisco Secure Firewall](../vendor-matrix/cisco/secure-firewall.md#sd-wan) | The hubs, by BGP | Each pair of devices, by IKE | None from the wizard | No controller; the Management Center only writes the configuration |
 | [Fortinet](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#sd-wan-control-model) | The hubs, by BGP | Each pair of devices, by IKE | On demand | No controller; FortiManager only writes the configuration |
 
@@ -80,6 +81,7 @@ choose a new port for each session.
 | Vendor | The edge learns its public side from | If the port changes with the destination | Details |
 |---|---|---|---|
 | Cisco Catalyst | The Validator | The other end needs a public address or one-to-one NAT | [Underlay](../vendor-matrix/cisco/catalyst-sd-wan-solution.md#underlay) |
+| Cisco Meraki | The registry in the cloud | *NAT type: Unfriendly*; forward a fixed port | [Underlay](../vendor-matrix/cisco/meraki-sd-wan-solution.md#underlay) |
 | Cisco Secure Firewall | Not needed: the branch calls the hub | No effect; all tunnels go to the hub | [NAT in front of a site](../vendor-matrix/cisco/secure-firewall.md#nat-in-front-of-a-site) |
 | Fortinet | The hub | Tunnels to the hub work; no direct tunnel between branches | [Underlay](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#underlay) |
 

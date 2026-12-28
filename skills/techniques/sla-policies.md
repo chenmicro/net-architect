@@ -25,6 +25,7 @@
 |---|---|---|---|
 | [Cisco Catalyst](../vendor-matrix/cisco/catalyst-sd-wan-solution.md#application-aware-path-selection), default | BFD, every second | 10 to 60 minutes | Move |
 | The same with *Enhanced Application-Aware Routing*, *Aggressive* | The user traffic itself | 10 to 60 seconds | Move |
+| [Cisco Meraki](../vendor-matrix/cisco/meraki-sd-wan-solution.md#application-aware-path-selection) | About 100 bytes, every second | About 0.5 seconds with a loss limit below 5 percent; another page says up to 30 seconds | Move |
 | [Cisco Secure Firewall](../vendor-matrix/cisco/secure-firewall.md#path-selection-and-breakout) | Ping every second, or HTTP every 10 | New values every 30 seconds | **Stay**; only new connections are steered |
 | [Fortinet](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#redundancy-and-failover) | Ping, every 0.5 seconds | 2.5 seconds; 10 minutes with HTTP probes | Move |
 
@@ -35,6 +36,7 @@
 | | Packet duplication | Error correction |
 |---|---|---|
 | [Cisco Catalyst](../vendor-matrix/cisco/catalyst-sd-wan-solution.md#repair) | Always on, for the traffic named; one copy, up to 4 from 26.1.1 | Always, or above a set loss |
+| [Cisco Meraki](../vendor-matrix/cisco/meraki-sd-wan-solution.md#repair) | None described | None described |
 | [Cisco Secure Firewall](../vendor-matrix/cisco/secure-firewall.md#path-selection-and-breakout) | None described | None described |
 | [Fortinet](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#repair) | Always or on demand; up to four links | Adapts to the loss |
 

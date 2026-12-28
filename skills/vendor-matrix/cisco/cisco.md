@@ -217,6 +217,14 @@ The routers with IOS XE that form the edge of the Catalyst SD-WAN: 8000 Series S
 Catalyst 8000V, the older Catalyst 8000, ISR and ASR models, and the industrial routers, with ports,
 performance, tunnel limits, roles and licences: [secure-router.md](secure-router.md).
 
+The Meraki SD-WAN as a whole, with business model, limits, Auto VPN, hubs, internet access with Secure
+Access, the interconnect with the Catalyst SD-WAN, and Secure Routers with IOS XE run from the
+dashboard: [meraki-sd-wan-solution.md](meraki-sd-wan-solution.md). It is managed by the
+[Meraki dashboard](meraki-dashboard.md).
+
+The WAN edge of the Meraki SD-WAN: the MX appliances, the 8000 Series Secure Routers with MX OS, the
+virtual vMX, the Z4 for home offices and the MG cellular gateways: [meraki-mx.md](meraki-mx.md).
+
 The Secure Firewalls have a simple hub-and-spoke SD-WAN of their own, for sites that need the firewall
 anyway: [When to choose it](secure-firewall.md#when-to-choose-it).
 

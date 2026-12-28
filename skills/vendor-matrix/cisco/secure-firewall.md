@@ -64,7 +64,7 @@ All nodes of a cluster are the same model [1].
 The firewalls can join branches to a head office without a router or a separate SD-WAN product. The
 Management Center builds the tunnels and the routing with a wizard; there is no controller beside
 it. It is a good firewall with a simple SD-WAN, not a third full SD-WAN next to
-[Catalyst](catalyst-sd-wan-solution.md) and Meraki.
+[Catalyst](catalyst-sd-wan-solution.md) and [Meraki](meraki-sd-wan-solution.md).
 
 ### When to choose it
 
@@ -73,7 +73,7 @@ it. It is a good firewall with a simple SD-WAN, not a third full SD-WAN next to
 | Every branch needs this firewall anyway, traffic runs mostly to one or two head offices, and the security team runs the WAN | **Secure Firewall alone** |
 | Direct tunnels between branches, regions, or repair of lost packets | [Catalyst SD-WAN](catalyst-sd-wan-solution.md) |
 | Voice over narrow lines, where the hub must slow down for each branch | [Catalyst SD-WAN](catalyst-sd-wan-solution.md#queuing-and-scheduling) |
-| Many small sites with few network staff | Meraki SD-WAN |
+| Many small sites with few network staff | [Meraki SD-WAN](meraki-sd-wan-solution.md) |
 | Deep inspection and a demanding WAN at one site | An SD-WAN router with the firewall behind it |
 
 This table is the file's own advice, from the limits below.

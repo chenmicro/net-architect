@@ -223,7 +223,9 @@ application, is what the vendors share.
    the carrier then drops voice as well. Check the vendor for it: Cisco Catalyst SD-WAN shapes each
    tunnel to the speed of the branch, in hub and spoke only [38]; Fortinet can shape each tunnel at
    the hub ([Queuing and
-   scheduling](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#queuing-and-scheduling)). QoS of
+   scheduling](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#queuing-and-scheduling)). For the
+   Cisco Meraki MX no such function is described ([Queuing and
+   scheduling](../vendor-matrix/cisco/meraki-sd-wan-solution.md#queuing-and-scheduling)), and QoS of
    the Cisco Secure Firewall only limits rates and does not work on tunnel interfaces [49].
 7. **Data center versus campus.** A data center fabric usually has few classes and a lossless
    class for RoCEv2 ([roce.md](roce.md)); a campus has more classes, trust boundaries at the

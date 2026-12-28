@@ -544,7 +544,7 @@ a few days where branches must survive a long outage of the hosting.
 |---|---|
 | Sites on plain MPLS | Through a hub with a leg in the MPLS network; BGP between the hub and the MPLS router [4] |
 | Partner or other vendor's router | Standard IPsec or GRE to a hub [3], routes by BGP or static. No path selection |
-| Cisco Meraki SD-WAN | IPsec and BGP between a Meraki hub and at most two routers of a site, built from the Meraki dashboard. Needs a Manager hosted by Cisco |
+| Cisco Meraki SD-WAN | IPsec and BGP between a Meraki hub and at most two routers of a site, built from the Meraki dashboard. Needs a Manager hosted by Cisco; see [Interworking](meraki-sd-wan-solution.md#interworking-and-migration) |
 
 ## Application experience
 

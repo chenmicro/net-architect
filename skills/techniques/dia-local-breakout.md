@@ -32,5 +32,6 @@
 | Settings and limits | |
 |---|---|
 | Cisco Catalyst | [Internet and cloud access](../vendor-matrix/cisco/catalyst-sd-wan-solution.md#internet-and-cloud-access) |
+| Cisco Meraki | [Internet and cloud access](../vendor-matrix/cisco/meraki-sd-wan-solution.md#internet-and-cloud-access) |
 | Cisco Secure Firewall | [Path selection and breakout](../vendor-matrix/cisco/secure-firewall.md#path-selection-and-breakout) |
 | Fortinet | [Internet and cloud access](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md#internet-and-cloud-access) |

@@ -11,8 +11,8 @@ Cisco's other campus solution, SD-Access with Catalyst Center, is in
 [Cisco hub](cisco.md#campus-catalyst-or-meraki) compares the two.
 
 Named only for their role in the campus: MX appliances, as a wireless concentrator or as the router
-outside the fabric. Left out: their own functions and sizes, SD-WAN, Z, MG, MV and MT products,
-Meraki Go, industrial switches and the functions for managed service providers.
+outside the fabric. Their own functions and the WAN are in
+[meraki-sd-wan-solution.md](meraki-sd-wan-solution.md). Left out: MV and MT products, Meraki Go, industrial switches and the functions for managed service providers.
 
 ## Business model
 
@@ -737,7 +737,7 @@ WPA3, keys per device, Enhanced Open and Air Marshal are in
 |---|---|---|---|
 | One fabric over several sites | Yes, and stretched subnets | Yes | An underlay with OSPF and MTU 9100 between the sites; all sites count toward one [fabric's size](#fabric-scale) |
 | Separate fabrics, VRF-lite to the WAN | One session per VRF at each border [4] | Only if every hop carries the CMD header [6] | A WAN that keeps VRFs apart. Cisco validated Catalyst SD-WAN routers in this place [12] |
-| MX appliances with AutoVPN | Not covered here | Yes, from MX 18.1 [56] | *Peer SGT capable* at both ends |
+| MX appliances with Auto VPN | Yes, from MX 26.1, on routed hubs only; see [Segmentation across the WAN](meraki-sd-wan-solution.md#segmentation-across-the-wan) | Yes, from MX 18.1 [56] | *Peer SGT capable* at both ends |
 
 - **Separate fabrics cannot be joined by VXLAN from the dashboard.** The workflow offers BGP
   VRF-lite as the only dynamic handoff [4] (Dec. 2026). There is no counterpart to the SD-Access
