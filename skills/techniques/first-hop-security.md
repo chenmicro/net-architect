@@ -80,14 +80,14 @@ the DHCP snooping bindings, on untrusted ports. The ARP mechanism itself is in
 
 ## Cross-vendor / variants
 
-| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) | Huawei CloudEngine S (V600R026C00) [8] | HPE Aruba CX 6300 (AOS-CX 10.19) [9] | HPE Juniper EX (Junos OS) [10] | Cisco Meraki, cloud configuration | Extreme Networks (Fabric Engine 9.4 [13], Switch Engine 34.1.1 [14]) |
-|---|---|---|---|---|---|---|
-| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN | DHCP snooping table and a separate ND snooping table; static entries by hand | IP binding table, filled by DHCP and ND snooping; static entries by hand | DHCP snooping table and a separate DHCPv6 table; SLAAC snooping entries | DHCP snooping table; entries by hand through an allow list [11] | DHCP snooping table for IPv4 and IPv6; static entries by hand |
-| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) | DHCP snooping, with IPSG (any mix of IP, MAC, interface and VLAN, on ports or VLANs) | DHCP snooping, with IP source lockdown (VLAN, IP, MAC and port) | DHCP snooping, with IP source guard (IP and MAC, on untrusted access ports) | DHCP servers blocked by MAC address [12]; no IP source guard described | DHCP snooping, with IP source guard (*Source IP lockdown* on Switch Engine) |
-| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings | ND snooping: binds an address from its DAD message, if the prefix was announced on a trusted port; SAVI | ND snooping, with IPv6 source lockdown | SLAAC snooping, which can run DAD for the client; IPv6 source guard; neighbor discovery inspection | Not described | Not described: neighbor discovery inspection and IPv6 source guard use DHCPv6 and static entries |
-| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN | IPv6 RA guard; ND snooping also drops RAs on untrusted ports | RA guard as part of ND snooping, with policies | RA guard by policy: source MAC and address, prefix, hop limit, preference | RA guard by MAC address, on MS switches only [12] | RA guard: by port role, address and prefix on Fabric Engine, by trusted port on Switch Engine |
-| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard | DHCPv6 snooping with trusted interfaces | DHCPv6 snooping, with a DHCPv6 guard policy | DHCPv6 snooping with trusted interfaces | DHCPv6 guard, on MS switches only [12] | DHCPv6 guard on Fabric Engine; DHCPv6 snooping with trusted ports on Switch Engine |
-| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the binding table | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the DHCP snooping table [11] | Dynamic ARP inspection (*ARP validation* on Switch Engine) against the DHCP snooping table |
+| Standard method | Cisco Catalyst 9300 (IOS XE 26.x) | Huawei CloudEngine S (V600R026C00) [8] | HPE Aruba CX 6300 (AOS-CX 10.19) [9] | HPE Juniper EX (Junos OS) [10] | Cisco Meraki, cloud configuration | Extreme Networks (Fabric Engine 9.4 [13], Switch Engine 34.1.1 [14]) | Fortinet FortiSwitch (FortiSwitchOS 8.0.2) [15] |
+|---|---|---|---|---|---|---|---|
+| Binding table (RFC 7039 anchors) | SISF device tracking: one table shared by the first-hop features, 802.1X, web authentication, TrustSec, LISP and EVPN | DHCP snooping table and a separate ND snooping table; static entries by hand | IP binding table, filled by DHCP and ND snooping; static entries by hand | DHCP snooping table and a separate DHCPv6 table; SLAAC snooping entries | DHCP snooping table; entries by hand through an allow list [11] | DHCP snooping table for IPv4 and IPv6; static entries by hand | DHCP snooping table; static entries by hand |
+| SAVI-DHCP (RFC 7513) | DHCP snooping, with IP source guard (IP or IP plus MAC filtering, on access and trunk ports) | DHCP snooping, with IPSG (any mix of IP, MAC, interface and VLAN, on ports or VLANs) | DHCP snooping, with IP source lockdown (VLAN, IP, MAC and port) | DHCP snooping, with IP source guard (IP and MAC, on untrusted access ports) | DHCP servers blocked by MAC address [12]; no IP source guard described | DHCP snooping, with IP source guard (*Source IP lockdown* on Switch Engine) | DHCP snooping; IP source guard for IPv4 on the 200, 400E and T1024F-FPOE |
+| FCFS SAVI (RFC 6620) | IPv6 source guard and prefix guard over SISF bindings | ND snooping: binds an address from its DAD message, if the prefix was announced on a trusted port; SAVI | ND snooping, with IPv6 source lockdown | SLAAC snooping, which can run DAD for the client; IPv6 source guard; neighbor discovery inspection | Not described | Not described: neighbor discovery inspection and IPv6 source guard use DHCPv6 and static entries | Not described |
+| RA-Guard (RFC 6105, 7113) | IPv6 RA guard policy per port, EtherChannel or VLAN | IPv6 RA guard; ND snooping also drops RAs on untrusted ports | RA guard as part of ND snooping, with policies | RA guard by policy: source MAC and address, prefix, hop limit, preference | RA guard by MAC address, on MS switches only [12] | RA guard: by port role, address and prefix on Fabric Engine, by trusted port on Switch Engine | RA guard, standalone mode only; not on the 100 series |
+| DHCPv6-Shield (RFC 7610) | IPv6 DHCP guard | DHCPv6 snooping with trusted interfaces | DHCPv6 snooping, with a DHCPv6 guard policy | DHCPv6 snooping with trusted interfaces | DHCPv6 guard, on MS switches only [12] | DHCPv6 guard on Fabric Engine; DHCPv6 snooping with trusted ports on Switch Engine | DHCPv6 snooping, standalone mode only; not on the 100 series |
+| No standard | Dynamic ARP inspection (DHCP snooping bindings or ARP ACLs) | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the binding table | Dynamic ARP inspection against the DHCP snooping table | Dynamic ARP inspection against the DHCP snooping table [11] | Dynamic ARP inspection (*ARP validation* on Switch Engine) against the DHCP snooping table | Dynamic ARP inspection against the DHCP snooping table; **not on the 300G and 600F** |
 
 The facts and limits are in [cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md#first-hop-security)
 and [huawei/campus-switch.md](../vendor-matrix/huawei/campus-switch.md#first-hop-security), with Huawei's limits in
@@ -106,6 +106,9 @@ its MS switches too; see
 On Extreme's Fabric Engine these functions exclude private VLANs and switches that relay DHCP; on Switch
 Engine the IPv6 functions exist from 34.1.1. See
 [campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md#first-hop-security).
+
+On FortiSwitches under a FortiGate there are no IPv6 guards; blocking the traffic between the hosts of a VLAN
+is the substitute. See [campus-switch.md](../vendor-matrix/fortinet/campus-switch.md#first-hop-security).
 
 ## Design considerations
 
@@ -160,3 +163,8 @@ Engine the IPv6 functions exist from 34.1.1. See
 [13] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00 Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf (accessed 2026-12-24). Verification: chapter "Layer 2 Security" (Tables 172 to 177; restrictions).
 
 [14] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB, Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-24). Verification: "IP Security"; "IPv6 First-Hop Security".
+
+[15] "FortiSwitchOS Feature Matrix," release 8.0.2, Fortinet, PDF dated Dec. 21, 2026. [Online].
+    Available: https://docs.fortinet.com/document/fortiswitch/8.0.2/fortiswitchos-feature-matrix
+    (accessed 2026-12-24). Verification: rows for DHCP snooping, ARP inspection, source guard, RA
+    guard and DHCPv6 snooping; note 15.

@@ -188,6 +188,11 @@ part in group policy [15]:
   Switch Engine offers TLS only [31]. Its cloud NAC, Platform ONE Security, knows EAP-TLS and EAP-TTLS only, and
   needs a proxy on the site to admit anybody without the cloud [32]. See
   [extreme-campus-solution.md](../vendor-matrix/extreme-networks/extreme-campus-solution.md#nac).
+- **Fortinet** has no group tag in the frame. RADIUS returns a VLAN, a user group or filter rules [33], and the
+  FortiGate enforces between VLANs by user, group or a tag from its NAC server. Managed FortiSwitches speak
+  RADIUS over UDP only; RadSec exists on standalone ones, over TLS or DTLS [34]. The FortiGate, which
+  is the RADIUS client for Wi-Fi, offers TLS only [35], so it does not meet ISE 3.5. See
+  [fortinet-campus-solution.md](../vendor-matrix/fortinet/fortinet-campus-solution.md#nac).
 - What ISE sends to network devices (SGTs, SGACLs, IP-SGT bindings over SXP) is in
   [cisco/ise.md](../vendor-matrix/cisco/ise.md).
 
@@ -305,3 +310,16 @@ part in group policy [15]:
 [31] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB, Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-24). Verification: chapter "RADIUS over TLS".
 
 [32] "Extreme Platform ONE Security v26.11.10 User Guide: Identity-Based Secure Access Configuration and Integration," 9041338-00 Rev AD, Extreme Networks, PDF modified Dec. 15, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme%20Platform%20ONE%20Security%20v26.11.10%20User%20Guide/downloads/Extreme_Platform_ONE_Security_26_11_10_User_Guide.pdf (accessed 2026-12-24). Verification: "Extreme Platform ONE Security Authentication"; "Local User Authentication"; "Deploy RadSec Proxies".
+
+[33] "FortiSwitchOS 8.0.1 FortiLink Guide (FortiOS 8.0.1)," Fortinet, Nov. 18, 2026. [Online].
+    Available: https://docs.fortinet.com/document/fortiswitch/8.0.1/fortilink-guide (accessed
+    2026-12-24). Verification: "FortiSwitch security policies" (802.1X, attributes returned by
+    RADIUS).
+
+[34] "FortiSwitchOS Feature Matrix," release 8.0.2, Fortinet, PDF dated Dec. 21, 2026. [Online].
+    Available: https://docs.fortinet.com/document/fortiswitch/8.0.2/fortiswitchos-feature-matrix
+    (accessed 2026-12-24). Verification: "802.1X: RadSec (IPv4)".
+
+[35] "FortiOS 8.0.3 Administration Guide," Fortinet, Dec. 9, 2026. [Online]. Available:
+    https://docs.fortinet.com/document/fortigate/8.0.3/administration-guide (accessed 2026-12-24).
+    Verification: "Configuring a RADSEC client".

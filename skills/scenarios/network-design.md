@@ -2,7 +2,7 @@
 
 **Scope: one design guide for an enterprise network: the campus, the SD-WAN that joins its sites,
 and the interconnection between campus, SD-WAN, data center, cloud and partners, built from Huawei,
-Cisco, HPE Aruba, HPE Juniper or Extreme products, alone or mixed.** It goes from what the
+Cisco, HPE Aruba, HPE Juniper, Extreme or Fortinet products, alone or mixed.** It goes from what the
 customer needs to the device that is bought:
 
 1. [Design rules](#design-rules) start from the requirements: what to ask, then how to choose the
@@ -41,11 +41,11 @@ guide, not a standard.
 | **Need.4** | Existing network | What stays, which vendors, what must work together during the migration and for how long | Design.2.6, Design.2.8, Design.6.7, Design.6.8, Design.6.10, Design.6.15 | LAN.5, WAN.1, WAN.10 | Spec.1.6, Spec.3.5 |
 | **Need.5** | Budget and licences | Purchase or subscription, contract term, features that may come later | Design.2.1, Design.3.5, Design.3.8 | General.2 | Spec.1.9, Spec.2.7, Spec.3.8, Spec.4.5 |
 | **Need.6** | Operations | Who runs the network, with how many people; cloud or on-premises management | Design.2.3, Design.2.8, Design.6.9 | O&M.1 to O&M.5 | Spec.1.8, Spec.3.7, Spec.4.4 |
-| **Need.7** | Availability | How long each kind of site may be down, and what must keep working without the WAN or the controller | Design.1.6, Design.1.7, Design.5.2, Design.5.3, Design.6.18 | O&M.5, WAN.9, Security.1 | Spec.1.7, Spec.3.6, Spec.4.3 |
+| **Need.7** | Availability | How long each kind of site may be down, and what must keep working without the WAN or the controller; applications that must not lose a packet when a link fails | Design.1.6, Design.1.7, Design.5.2, Design.5.3, Design.6.18 | O&M.5, WAN.9, Application.5.4, Security.1 | Spec.1.7, Spec.3.6, Spec.4.3 |
 | **Need.8** | Security and compliance | Where traffic must be inspected or encrypted; rules on where data is kept; use of cloud services | Design.2.9, Design.6.12, Design.6.14 | Security.6 to Security.10, O&M.1, O&M.4 | Spec.1.6, Spec.3.1, Spec.3.5 |
 | **Need.9** | Segmentation | Which groups must be kept apart, and whether they span sites and the data center | Design.1.3, Design.1.4, Design.2.1, Design.3.4, Design.6.12, Design.6.13 | LAN.1 to LAN.5, WLAN.5, NAC.3, WAN.7 | Spec.1.1, Spec.1.6, Spec.3.4 |
 | **Need.10** | Access control | Who and what may connect: employees, guests, personal devices, unmanaged devices; the existing directory | Design.2.2 | NAC.1 to NAC.3, Security.1 to Security.5 | Spec.1.6, Spec.4.1, Spec.4.4 |
-| **Need.11** | WAN, internet and cloud | Links and carriers at each site, bandwidth, SaaS and public clouds in use | Design.1.7, Design.1.9, Design.2.9, Design.5.1, Design.5.4, Design.6.5, Design.6.6 | WAN.2 to WAN.8 | Spec.3.1 to Spec.3.4 |
+| **Need.11** | WAN, internet and cloud | Links and carriers at each site, bandwidth, SaaS and public clouds in use; for each link a public address of its own, or NAT, and whose NAT it is | Design.1.7, Design.1.9, Design.1.10, Design.2.9, Design.5.1, Design.5.4, Design.6.5, Design.6.6 | WAN.2 to WAN.8 | Spec.3.1 to Spec.3.4 |
 | **Need.12** | Wi-Fi | Areas to cover, clients per area and their Wi-Fi standard, voice or vehicles that move | Design.2.3, Design.2.7, Design.4.1, Design.4.2 | WLAN.1 to WLAN.7, Security.8 | Spec.2.1 to Spec.2.4, Spec.4.1 |
 | **Need.13** | Location and IoT | What to locate and how exactly; devices that use BLE or IEEE 802.15.4 | Design.4.1 | WLAN.8, WLAN.9 | Spec.2.6 |
 | **Need.14** | Power and surroundings | Power and cooling in the closets, outdoor or hot areas, saving targets | Design.3.9, Design.4.1, Design.4.3 | WLAN.7 | Spec.1.4, Spec.2.3, Spec.2.5 |
@@ -98,6 +98,18 @@ limit, such as the size of a fabric site, can send the design back to this step.
   edges to two core switches in a site that needs redundancy. In a campus fabric it connects to the
   border, one link or VLAN per virtual network. In a small branch the edge is the default gateway
   itself, and the switches behind it stay at Layer 2 (A1).
+- **Design.1.10 NAT on the links.** Many internet lines, and most LTE or 5G lines, put the edge behind
+  NAT: the carrier's router, a firewall, or the carrier's own network. A tunnel then depends on both
+  ends ([NAT between the sites](../techniques/overlay-architecture.md#nat-between-the-sites)):
+  - **Hubs:** a fixed public address, or a static one-to-one NAT, on every internet link. A line
+    behind the carrier's NAT cannot serve a hub.
+  - **Branches:** any NAT will do for tunnels to such a hub. No public address is needed.
+  - **Direct tunnels between branches:** only where the NAT keeps one public port for all
+    destinations. Test this per carrier and per firewall model. Where it fails, change the NAT, or
+    send this traffic through the hub and size the hub for it (Design.5.2).
+  - **Two edges behind one public address:** give each its own ports, as the vendor file says.
+  - **Firewall in front of the edge:** list the ports of the solution, and allow them outbound, and
+    inbound at a hub.
 
 ### Solution selection
 
@@ -159,7 +171,8 @@ It decides the controller, the device family at the edge of every site, and wher
 is inspected:
 
 - **Design.2.8 Same vendor as the campus, or not.** An SD-WAN edge works with its own vendor's
-  controller and edges only, as a fabric edge does. A different vendor can join the campus with
+  controller and edges only, as a fabric edge does. The same holds between two SD-WANs of one vendor,
+  such as Cisco Catalyst and Cisco Meraki. A different vendor can join the campus with
   routed links; one vendor can be worth more where users' groups must cross the WAN or one
   controller should manage both. Transits (WAN.1) says what crosses.
 - **Design.2.9 Router or firewall as the edge.** With local internet breakout every branch needs
@@ -340,7 +353,7 @@ The library is modular, on two levels:
   each other, the data center, the cloud and the internet. Both are at the same level; how they meet
   is in [Interconnection](#interconnection).
 - **The table shows the usual combination.** Vendors cut their products differently: one product can
-  be several modules (a firewall can also be WLAN controller, switch controller and WAN edge) or serve both
+  be several modules (a FortiGate is WLAN controller, switch controller and WAN edge) or serve both
   solutions (Huawei iMaster NCE-Campus). Files are therefore compared through the solution, not
   product by product.
 - **A solution can be changed module by module** where the interfaces are standard: a NAC from another
@@ -448,8 +461,31 @@ Each device holds its own part of every section in its own file.
     thresholds, load sharing over several links, and what happens when no path meets the target.
   - **Application.5.3 Switching**: how fast traffic moves, what stops it from moving back and
     forth, whether running sessions move, and whether both directions take the same path.
-  - **Application.5.4 Repair**: forward error correction, packet duplication and other means to
-    keep a poor path usable, with the bandwidth they cost.
+  - **Application.5.4 Repair**: packet duplication, forward error correction and other means that
+    protect an application while a link is poor or fails, with the bandwidth they cost. A change of
+    link takes seconds, and minutes on a poor one; packets are lost in that time.
+    - **Choose by application**, and agree the critical ones with the customer (Need.3, Need.7):
+
+      | Traffic | Protection |
+      |---|---|
+      | Must not lose a packet: emergency calls, control of machines, payments | Packet duplication, always on |
+      | Ordinary voice and video over the internet | Error correction, above a set loss |
+      | Business applications | Path selection only |
+      | Downloads, backup, updates, web | None. TCP sends a lost packet again by itself |
+
+    - **Packet duplication** sends each packet over two links, and the far edge forwards one copy. A link
+      can fail completely, and the application does not notice. It costs the full bandwidth again, so
+      no rule may match all traffic. Started only on demand, it does not cover the first moments of a
+      sudden failure.
+    - **The copy must take another link,** from another carrier (Design.1.7). Two tunnels over one line
+      lose the same packets.
+    - **Error correction** sends extra packets from which a lost one is computed. It works on one link
+      for a part of the bandwidth, but does not help when the link fails.
+    - **Count the copies** in the bandwidth of the links and in the throughput of the edges, above all
+      at the hub (Design.5.1).
+    - **The vendor file states** whether duplication can be set for each application, how the second
+      path is chosen, how many copies are possible, whether it can start on demand, what the
+      receiving edge needs, and the traffic and models it excludes.
 
 ### Security
 
@@ -574,8 +610,10 @@ an SD-WAN; the links under it (MPLS, internet, leased lines, LTE or 5G) are its 
   share their links, and how the edge joins the LAN (Layer 2 with a virtual gateway, Layer 3
   with a routing protocol, or as controller of the switches and access points).
 - **WAN.4 Underlay**: the links (MPLS, internet, leased line, LTE or 5G, satellite) and how the
-  solution groups them into transport networks; addressing, NAT traversal, separate routing
-  for the WAN side, MTU, and links that are metered or used only as a backup.
+  solution groups them into transport networks; addressing, separate routing for the WAN side,
+  MTU, and links that are metered or used only as a backup. **NAT traversal** (Design.1.10): how an
+  edge learns its public address, and from what; what a hub needs; which NAT prevents a direct
+  tunnel, and what happens then; two edges behind one address; the ports to open.
 - **WAN.5 WAN overlay**: the tunnel protocol, encryption and key distribution; how tunnels are
   created; the topologies (hub and spoke, full or partial mesh, regions) and dynamic tunnels
   between branches. The mechanisms are in
@@ -592,7 +630,8 @@ an SD-WAN; the links under it (MPLS, internet, leased lines, LTE or 5G) are its 
   virtual edges in public clouds, and the connection to a cloud security service
   ([sase.md](../techniques/sase.md)).
 - **WAN.9 Redundancy and failover**: loss of a link, an edge, a hub and a controller: what
-  detects it, what takes over, the time the vendor states, and whether sessions survive.
+  detects it, what takes over, the time the vendor states, and whether sessions survive; whether
+  packet duplication bridges that time (Application.5.4).
 - **WAN.10 Interworking and migration**: sites and partners outside the overlay (plain MPLS
   sites, third-party IPsec, DMVPN), how both reach each other during a migration, and the
   order of moving hubs and branches.
@@ -676,7 +715,9 @@ so check the boundary when a new series appears.
   gate tables and per-platform source. The fabric edge role is: Cisco SD-Access edge, or leaf of the
   Meraki cloud fabric; Huawei VXLAN; HPE Aruba the NetConductor Edge persona or BGP EVPN; Extreme
   VXLAN with MBGP (Switch Engine), VXLAN with EVPN (ExtremeXOS, X465) or a Fabric Engine (VOSS)
-  fabric node; HPE Juniper EVPN-VXLAN. An access switch
+  fabric node; HPE Juniper EVPN-VXLAN. Fortinet has no campus fabric (FortiSwitchOS 8.0.2), so no
+  FortiSwitch is A3, even where it supports VXLAN with BGP EVPN; see
+  [fortinet/campus-switch.md](../vendor-matrix/fortinet/campus-switch.md#access). An access switch
   attaches users to the fabric as an edge; border, control-plane and route-reflector roles belong to
   distribution and core, so they are not tier gates and go in the gate tables. An extended edge with
   static VXLAN tunnels only, without the fabric control plane (HPE Aruba 6200 Extended Edge), does
@@ -690,7 +731,8 @@ so check the boundary when a new series appears.
   multi-GE ports) counts at that speed; note the licence.
 - **Level.1.7** BGP is not a gate: record it in the vendor file's gate tables.
 - **Level.1.8** The tier counts what the switch can do in any operating mode. Where a mode removes a
-  function, the vendor file says so.
+  function, the vendor file says so: a FortiSwitch managed by a FortiGate runs no OSPF, whatever its
+  tier.
 - **Level.1.9** D and C differ only in capacity. Feature differences between distribution and core
   series do not line up with capacity, so they go in each vendor file's gate tables, not in the
   level.
@@ -982,8 +1024,9 @@ A vendor WLAN file (`<vendor>/campus-wlan.md` and the like) has these sections, 
 
 ### Router and WAN edge files
 
-`<vendor>/wan-router.md` for routers. A firewall or gateway that is the vendor's SD-WAN edge keeps its
-own file and uses the same sections, beside those for its other work. Skip a
+`<vendor>/wan-router.md` for routers, or the name of the product line (`cisco/secure-router.md`). A
+firewall or gateway that is the vendor's SD-WAN edge keeps its own file (`fortinet/fortigate.md`)
+and uses the same sections, beside those for its other work. Skip a
 section the product does not have. The sections, in this order:
 
 - **Layout.5.1 Scope**: the software release and the documents covered, and the models left out with
@@ -1058,8 +1101,9 @@ question can name it. The first word tells what it is about:
 1. [huawei/campus-switch.md](../vendor-matrix/huawei/campus-switch.md),
    [cisco/campus-switch.md](../vendor-matrix/cisco/campus-switch.md),
    [hpe/aruba-campus-switch.md](../vendor-matrix/hpe/aruba-campus-switch.md),
-   [hpe/juniper-campus-switch.md](../vendor-matrix/hpe/juniper-campus-switch.md) and
-   [extreme-networks/campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md):
+   [hpe/juniper-campus-switch.md](../vendor-matrix/hpe/juniper-campus-switch.md),
+   [extreme-networks/campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md) and
+   [fortinet/campus-switch.md](../vendor-matrix/fortinet/campus-switch.md):
    the series on sale, their per-platform feature support, positioning and spec documents.
    The [switch levels](#switch-levels) are tested against those sources.
    [cisco/meraki-campus-switch.md](../vendor-matrix/cisco/meraki-campus-switch.md) adds the Meraki
@@ -1072,11 +1116,13 @@ question can name it. The first word tells what it is about:
 4. [huawei/campus-wlan.md](../vendor-matrix/huawei/campus-wlan.md),
    [cisco/campus-wlan.md](../vendor-matrix/cisco/campus-wlan.md),
    [hpe/aruba-campus-wlan.md](../vendor-matrix/hpe/aruba-campus-wlan.md),
-   [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md) and
-   [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md): the
+   [hpe/juniper-campus-wlan.md](../vendor-matrix/hpe/juniper-campus-wlan.md),
+   [extreme-networks/campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md) and
+   [fortinet/campus-wlan.md](../vendor-matrix/fortinet/campus-wlan.md): the
    access controllers and access points on sale, grouped as in [Wi-Fi](#wi-fi), with their
    uplink and PoE. [cisco/meraki-campus-wlan.md](../vendor-matrix/cisco/meraki-campus-wlan.md) adds
-   the Meraki MR access points and the Campus Gateway.
+   the Meraki MR access points and the Campus Gateway. With Fortinet the firewall is the controller
+   of switches and access points: [fortinet/fortigate.md](../vendor-matrix/fortinet/fortigate.md).
 5. [capwap.md](../techniques/capwap.md): how access points and controllers talk, the
    tunnel and local forwarding modes behind WLAN control, and controller failover;
    [wlan-roaming.md](../techniques/wlan-roaming.md): the 802.11 roaming mechanisms (fast BSS
@@ -1104,12 +1150,18 @@ question can name it. The first word tells what it is about:
    [hpe/aruba-uxi.md](../vendor-matrix/hpe/aruba-uxi.md),
    [hpe/juniper-campus-solution.md](../vendor-matrix/hpe/juniper-campus-solution.md) with
    [hpe/juniper-mist.md](../vendor-matrix/hpe/juniper-mist.md) and
-   [hpe/juniper-access-assurance.md](../vendor-matrix/hpe/juniper-access-assurance.md), and
+   [hpe/juniper-access-assurance.md](../vendor-matrix/hpe/juniper-access-assurance.md),
    [extreme-networks/extreme-campus-solution.md](../vendor-matrix/extreme-networks/extreme-campus-solution.md)
    with
    [extreme-networks/extreme-platform-one.md](../vendor-matrix/extreme-networks/extreme-platform-one.md),
    [extreme-networks/site-engine.md](../vendor-matrix/extreme-networks/site-engine.md) and
-   [extreme-networks/extreme-nac.md](../vendor-matrix/extreme-networks/extreme-nac.md): the vendors'
+   [extreme-networks/extreme-nac.md](../vendor-matrix/extreme-networks/extreme-nac.md), and
+   [fortinet/fortinet-campus-solution.md](../vendor-matrix/fortinet/fortinet-campus-solution.md) with
+   [fortinet/fortimanager.md](../vendor-matrix/fortinet/fortimanager.md),
+   [fortinet/fortimanagement-cloud.md](../vendor-matrix/fortinet/fortimanagement-cloud.md),
+   [fortinet/fortinac.md](../vendor-matrix/fortinet/fortinac.md),
+   [fortinet/fortiauthenticator.md](../vendor-matrix/fortinet/fortiauthenticator.md) and
+   [fortinet/fortiaiops.md](../vendor-matrix/fortinet/fortiaiops.md): the vendors'
    campus solutions, with their business model, fabric roles by level and scale, and one file per
    product, laid out as in [Solution file](#solution-file). The
    [nac.md](../techniques/nac.md) technique holds the authentication mechanisms (802.1X, EAP,
@@ -1124,6 +1176,15 @@ question can name it. The first word tells what it is about:
    [sase.md](../techniques/sase.md): the SD-WAN overlay, path selection by measured quality, local
    internet breakout, tunnel encryption, dynamic tunnels between branches, and security from the
    cloud.
+8. [fortinet/fortinet-sd-wan-solution.md](../vendor-matrix/fortinet/fortinet-sd-wan-solution.md), with
+   [fortinet/fortigate.md](../vendor-matrix/fortinet/fortigate.md) as its WAN edge;
+   and [cisco/catalyst-sd-wan-solution.md](../vendor-matrix/cisco/catalyst-sd-wan-solution.md), with
+   [cisco/catalyst-sd-wan-manager.md](../vendor-matrix/cisco/catalyst-sd-wan-manager.md) as its
+   controllers and [cisco/secure-router.md](../vendor-matrix/cisco/secure-router.md) as its WAN edge:
+   the vendors' SD-WAN solutions, laid out
+   as in [Solution file](#solution-file) and [Router and WAN edge files](#router-and-wan-edge-files).
+   [cisco/secure-firewall.md](../vendor-matrix/cisco/secure-firewall.md#sd-wan) adds the simple SD-WAN
+   of the Cisco firewalls, for sites that need the firewall anyway.
 
 ## References
 

@@ -10,7 +10,7 @@ specifications. It never touches live infrastructure.
 - Design, review, size, and compare data center fabrics (including AI/GPU), campus
   networks, SD-WAN/SASE, and WAN/MPLS/segment routing.
 - Evaluate or choose between vendors: Cisco, Arista, Juniper, Huawei, Extreme Networks,
-  Cato, IBM, Netis, Dynatrace, and NETSCOUT.
+  Fortinet, Cato, IBM, Netis, Dynatrace, and NETSCOUT.
 - Pull in an IETF RFC or draft, or a current vendor spec sheet, when the library doesn't
   cover a claim, then save what it learns back into the library.
 - Read, edit, and create network topology figures in draw.io format.

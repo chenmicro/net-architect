@@ -213,6 +213,12 @@ interface and asks for it on the member ports follows this model.
   - **Between the two systems, Switch Engine must be the key server,** or traffic is lost.
   - Port support varies by model; see
     [campus-switch.md](../vendor-matrix/extreme-networks/campus-switch.md#link-encryption).
+- **Fortinet** (FortiSwitchOS 8.0.2):
+  - Under a FortiGate, MACsec runs between switches only, on the 600F and the 1000 class models; on standalone
+    switches also with a shared key or a key by RADIUS [11].
+  - **The link from the FortiGate to the switches** is never encrypted [12].
+  - Access points of the G and K series take keys from 802.1X only [13]. See
+    [campus-switch.md](../vendor-matrix/fortinet/campus-switch.md#link-encryption).
 - **Cisco Secure Client Network Access Manager** is the host-side 802.1X supplicant with
   MACsec on wired links, on Windows; see [cisco/secure-client.md](../vendor-matrix/cisco/secure-client.md).
 
@@ -273,3 +279,16 @@ interface and asks for it on the member ports follows this model.
 [9] "Fabric Engine v9.4 User Guide: Features and Configuration for Universal Platforms," 9039513-00 Rev AC, Extreme Networks, PDF modified July 23, 2026. [Online]. Available: https://documentation.extremenetworks.com/Fabric%20Engine%20v9.4%20User%20Guide/downloads/Fabric_Engine_9_4_User_Guide.pdf (accessed 2026-12-24). Verification: chapter "MACsec" (Tables 199 and 200; "MKA Interoperability with ExtremeXOS and Switch Engine"); "Extensible Authentication Protocol over LAN" (limitations of ports with EAP).
 
 [10] "Switch Engine v34.1.1 User Guide: Configuration, Commands, and Features," 9041284-00 Rev AB, Extreme Networks, PDF modified Dec. 3, 2026. [Online]. Available: https://documentation.extremenetworks.com/Switch%20Engine%20v34.1.1%20User%20Guide/downloads/Switch_Engine_34_1_1_User_Guide.pdf (accessed 2026-12-24). Verification: "MACsec (Media Access Control Security)" (Table 138; "Configuring MACSec with Pre-shared Keys").
+
+[11] "FortiSwitchOS Feature Matrix," release 8.0.2, Fortinet, PDF dated Dec. 21, 2026. [Online].
+    Available: https://docs.fortinet.com/document/fortiswitch/8.0.2/fortiswitchos-feature-matrix
+    (accessed 2026-12-24). Verification: "MACsec" rows and note 6; "FortiLink encryption".
+
+[12] "FortiSwitchOS 8.0.1 FortiLink Guide (FortiOS 8.0.1)," Fortinet, Nov. 18, 2026. [Online].
+    Available: https://docs.fortinet.com/document/fortiswitch/8.0.1/fortilink-guide (accessed
+    2026-12-24). Verification: "FortiLink secure fabric" with "Requirements and limitations".
+
+[13] "FortiWiFi and FortiAP 8.0.1 Configuration Guide," Fortinet, Nov. 5, 2026. [Online].
+    Available:
+    https://docs.fortinet.com/document/fortiap/8.0.1/fortiwifi-and-fortiap-configuration-guide
+    (accessed 2026-12-24). Verification: "Media Access Control Security".

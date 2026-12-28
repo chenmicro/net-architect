@@ -23,8 +23,8 @@ The vendor landscape splits on two independent axes, and designs get into
 trouble by conflating them:
 
 1. **Single-vendor SASE vs. best-of-breed.** Single-vendor means one vendor for
-   both SD-WAN and SSE (Palo Alto Prisma SASE, Fortinet, Versa, Cisco+Umbrella,
-   Cato); dual-vendor/best-of-breed pairs an SD-WAN vendor with an SSE vendor
+   both SD-WAN and SSE (Palo Alto Prisma SASE, Fortinet, Versa, Cisco with
+   Secure Access, Cato); dual-vendor/best-of-breed pairs an SD-WAN vendor with an SSE vendor
    (e.g. Zscaler or Netskope). Single-vendor simplifies operations and policy
    consistency; best-of-breed can win on point-feature strength — ask about
    existing security vendor relationships before defaulting to either.

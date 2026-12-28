@@ -300,9 +300,9 @@ ordinary traffic to a WLC outside it [11]. The access tunnel, roaming and policy
 
 ## Cross-vendor / variants
 
-Of the five campus vendors in
-[scenarios/network-design.md](../scenarios/network-design.md), Cisco (Catalyst 9800) and Huawei run
-CAPWAP between AP and controller, and Extreme's cloud-managed APs use CAPWAP toward ExtremeCloud IQ.
+Of the campus vendors in
+[scenarios/network-design.md](../scenarios/network-design.md), Cisco (Catalyst 9800), Huawei and
+Fortinet run CAPWAP between AP and controller, and Extreme's cloud-managed APs use CAPWAP toward ExtremeCloud IQ.
 Cisco Meraki, HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use other protocols:
 
 | Vendor and release | AP to controller or cloud | Client data path when tunnelled | Ports |
@@ -315,6 +315,7 @@ Cisco Meraki, HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use othe
 | HPE Juniper Mist with Mist Edge | Control and management in the Mist cloud | L2TPv3 tunnels to the Mist Edge for tunnelled WLANs, IPsec optional [16] | L2TPv3 UDP 1701; IPsec UDP 500, 4500 [16] |
 | Extreme IQ Engine with ExtremeCloud IQ | CAPWAP to the cloud's redirector and CAPWAP servers | GRE to a Tunnel Concentrator, IPsec optional [17] | UDP 12222, falling back to TCP 80 [18] |
 | Extreme ExtremeCloud IQ Controller 10.20 | WASSP (Extreme's AP protocol) | WASSP data tunnel, inside IPsec by default [19]; also GRE to a Tunnel Concentrator | UDP 13910; registration UDP 13907; secured WASSP UDP 4500; inter-controller mobility UDP 13911 [20] |
+| Fortinet FortiGate + FortiAP, 8.0.1 | CAPWAP, DTLS control; the controller is the firewall | CAPWAP data in clear text by default; IPsec or DTLS as an option, IPsec advised for speed; see [fortinet/campus-wlan.md](../vendor-matrix/fortinet/campus-wlan.md#forwarding) | UDP 5246, 5247 [23] |
 
 - **Cisco Meraki without a gateway.** The access points bridge the traffic. With distributed Layer 3
   roaming they build tunnels among themselves, on UDP 9358, with the user data not encrypted [21].
@@ -426,3 +427,9 @@ Cisco Meraki, HPE Aruba, HPE Juniper Mist and the Extreme IQ Controller use othe
 [21] "Wireless Layer 3 Roaming Best Practices," Cisco Meraki Documentation, updated Dec. 18, 2026. [Online]. Available: https://documentation.meraki.com/Platform_Management/Dashboard_Administration/Design_and_Configure/Architectures_and_Best_Practices/Cisco_Meraki_Best_Practice_Design/Wireless_Layer_3_Roaming_Best_Practices (accessed 2026-12-23). Verification: "Distributed Layer 3 Roaming"; "Tunneling".
 
 [22] "Forwarding modes of operation," AOS 10 > Design fundamentals and concepts, HPE Aruba Networking TechDocs. [Online]. Available: https://arubanetworking.hpe.com/techdocs/aos/aos10/design/forwarding/ (accessed 2026-12-11). Verification: introduction (bridge, tunnel and mixed forwarding per WLAN and downlink wired port profile; mixed by VLAN assignment).
+
+[23] "FortiWiFi and FortiAP 8.0.1 Configuration Guide," Fortinet, Nov. 5, 2026. [Online].
+    Available:
+    https://docs.fortinet.com/document/fortiap/8.0.1/fortiwifi-and-fortiap-configuration-guide
+    (accessed 2026-12-24). Verification: "Data channel security"; addresses with ports in the
+    diagnostic outputs.

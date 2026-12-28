@@ -119,6 +119,12 @@ From the WPA3 specification [1]:
   - **OWE** is offered for 6 GHz only; the guide also describes a transition mode for 2.4 and 5 GHz.
   - **802.11r** needs WPA2 there; the vendor's own controller also has it with WPA3. See
     [campus-wlan.md](../vendor-matrix/extreme-networks/campus-wlan.md#wlan-security).
+- **Fortinet** (FortiOS and FortiAP 8.0.1) [11]. WPA3-SAE, WPA3-Enterprise including 192-bit mode, and OWE,
+  each with a transition mode except 192-bit. What to check:
+  - **Keys per client** (MPSK) work with WPA2 and with WPA3-SAE.
+  - **Transition modes at 6 GHz** are possible from FortiOS 8.0.1 [12].
+  - **Protected management frames** are off by default with WPA2 [13]. See
+    [campus-wlan.md](../vendor-matrix/fortinet/campus-wlan.md#wlan-security).
 
 ## Design considerations
 
@@ -163,3 +169,16 @@ From the WPA3 specification [1]:
 [9] "IPSK with RADIUS Authentication," Cisco Meraki Documentation, updated Oct. 5, 2026. [Online]. Available: https://documentation.meraki.com/Wireless/Design_and_Configure/Configuration_Guides/Encryption_and_Authentication/IPSK_with_RADIUS_Authentication (accessed 2026-12-24). Verification: "Overview"; "Easy PSK"; "MAC Based".
 
 [10] "Extreme Platform ONE Networking v25.14.0 User Guide: Comprehensive Management and Usage Instructions," 9041242-00 Rev AA, Extreme Networks, PDF modified Sep. 24, 2026. [Online]. Available: https://documentation.extremenetworks.com/Extreme_Platform_ONE_Networking_25_14_0_User_Guide.pdf (accessed 2026-12-24). Verification: "SSID Usage in Standard Wireless Networks"; "Configure Enterprise SSID Authentication"; "Transition Mode Overview"; "Configure Private Pre-Shared Key SSID Authentication"; "Customize Voice Enterprise Options".
+
+[11] "FortiWiFi and FortiAP 8.0.1 Configuration Guide," Fortinet, Nov. 5, 2026. [Online].
+    Available:
+    https://docs.fortinet.com/document/fortiap/8.0.1/fortiwifi-and-fortiap-configuration-guide
+    (accessed 2026-12-24). Verification: "WPA3 Security"; "MPSK profiles".
+
+[12] "FortiOS 8.0.0 New Features Guide," Fortinet, Dec. 15, 2026. [Online]. Available:
+    https://docs.fortinet.com/document/fortigate/8.0.0/new-features (accessed 2026-12-24).
+    Verification: transition modes at 6 GHz.
+
+[13] "FortiOS 8.0.0 CLI Reference," Fortinet. [Online]. Available:
+    https://docs.fortinet.com/document/fortigate/8.0.0/cli-reference/304313044/config-wireless-controller-vap
+    (accessed 2026-12-24). Verification: "vap": "pmf".
