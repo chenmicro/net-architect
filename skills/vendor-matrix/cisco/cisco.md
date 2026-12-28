@@ -205,10 +205,26 @@ rather than being a paragraph here.
   See **[aci-vs-nxos-vxlan.md](aci-vs-nxos-vxlan.md)** for the full head-to-head
   comparison, judgment call, and the 2026 Cisco convergence ("Nexus One") update.
 
-## Secure Firewall (Threat Defense clustering)
+## SD-WAN
+
+The Catalyst SD-WAN as a whole, with business model, security, overlay, routing, internet and cloud
+access, failover, path selection by application, operations and sizing:
+[catalyst-sd-wan-solution.md](catalyst-sd-wan-solution.md). Its control components, hosted by Cisco or
+on premises, with sizes, ports, recovery, onboarding, policies, monitoring and the AI assistant:
+[catalyst-sd-wan-manager.md](catalyst-sd-wan-manager.md).
+
+The routers with IOS XE that form the edge of the Catalyst SD-WAN: 8000 Series Secure Routers,
+Catalyst 8000V, the older Catalyst 8000, ISR and ASR models, and the industrial routers, with ports,
+performance, tunnel limits, roles and licences: [secure-router.md](secure-router.md).
+
+The Secure Firewalls have a simple hub-and-spoke SD-WAN of their own, for sites that need the firewall
+anyway: [When to choose it](secure-firewall.md#when-to-choose-it).
+
+## Secure Firewall (Threat Defense)
 
 FTD clustering on the Secure Firewall 3100/4200/6100: cluster sizes, Spanned EtherChannel vs.
-Individual interface mode, inter-site clustering, and site-to-site VPN in a cluster:
+Individual interface mode, inter-site clustering, and site-to-site VPN in a cluster. SD-WAN on the
+firewalls: overlay, path selection, breakout, models and limits:
 [secure-firewall.md](secure-firewall.md).
 
 ## Nexus hardware (platform models, specs & lifecycle)
